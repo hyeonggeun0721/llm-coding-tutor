@@ -29,3 +29,4 @@
 - 2026-11-12: private repo 생성, 기본 폴더 구조와 README/PROGRESS 추가
 - 2026-11-12: gcc로 초보자 C 실수 15종 컴파일 실험(`experiments/`), 오류 6유형 분류, 설계안 초안(`docs/design.md`) 작성
 - 2026-11-12: 역할 분담 확정 (김형근 A, 팀원 B)
+- 2026-11-12: 힌트 생성 실험 3회(1차 시험, 재시험, 단계 실험)와 TEGCER 오류 유형 수 실험 결과 추가 → [docs/logs/2026-11-10_to_11-12_hint_experiments.md](docs/logs/2026-11-10_to_11-12_hint_experiments.md)

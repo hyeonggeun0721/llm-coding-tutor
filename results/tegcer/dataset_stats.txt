@@ -1,0 +1,112 @@
+columns: ['', 'sourceID', 'targetID', 'sourceTime', 'targetTime', 'sourceText', 'targetText', 'sourceAbs', 'targetAbs', 'sourceLineText', 'targetLineText', 'sourceLineAbs', 'targetLineAbs', 'lineNums_Text', 'lineNums_Abs', 'diffAbs_ins', 'diffAbs_del', 'errSet_diffs', 'ErrSet', 'errorClang', 'errorLLVM']
+rows: 21995
+--- : '0'
+--- sourceID: '5780006'
+--- targetID: '5780028'
+--- sourceTime: '2015-08-24 15:41:24'
+--- targetTime: '2015-08-24 15:41:35'
+--- sourceText: (357 chars, 32 lines)
+--- targetText: (356 chars, 32 lines)
+--- sourceAbs: '# include < stdio . h >\n\nint TypeKind.FUNCTIONCALL ( int TypeKind.INT )\n{\nint TypeKind.INT ;\n\nfor ( TypeKind.INT = TokenKind.LITERAL_INT ; TypeKind.INT <= TypeKind.INT - TokenKind.LITERAL_INT ; TypeKi'
+--- targetAbs: '# include < stdio . h >\n\nint TypeKind.FUNCTIONCALL ( int TypeKind.INT )\n{\nint TypeKind.INT ;\n\nfor ( TypeKind.INT = TokenKind.LITERAL_INT ; TypeKind.INT <= TypeKind.INT - TokenKind.LITERAL_INT ; TypeKi'
+--- sourceLineText: 'if ( num % i != = 0 ) \n'
+--- targetLineText: 'if ( num % i == 0 ) \n'
+--- sourceLineAbs: 'if ( TypeKind.INT % TypeKind.INT != = TokenKind.LITERAL_INT ) \n'
+--- targetLineAbs: 'if ( TypeKind.INT % TypeKind.INT == TokenKind.LITERAL_INT ) \n'
+--- lineNums_Text: '10'
+--- lineNums_Abs: '10'
+--- diffAbs_ins: '+ =='
+--- diffAbs_del: '- !=\n- ='
+--- errSet_diffs: '4;\n+ ==\n- !=\n- ='
+--- ErrSet: '4;'
+--- errorClang: "e158_277497.c:10:18: error: expected expression\n       if(num%i!==0)\n                 ^\ne158_277497.c:22:18: warning: format specifies type 'int *' but the argument has type 'int' [-Wformat]\n    scanf"
+--- errorLLVM: "10-18 Parse Issue: expected expression\n22-18 Format String Issue: format specifies type 'int *' but the argument has type 'int'\n22-21 Format String Issue: format specifies type 'int *' but the argumen"
+source lines: median 24 p90 55 max 395
+
+== ErrSet: 453 classes
+  classes with >= 1 examples: 453
+  classes with >= 5 examples: 138
+  classes with >= 10 examples: 101
+  classes with >= 30 examples: 56
+  classes with >= 50 examples: 46
+  classes with >= 100 examples: 25
+  top  10 classes cover 72.7% (smallest of them has 467)
+  top  20 classes cover 82.3% (smallest of them has 119)
+  top  30 classes cover 86.8% (smallest of them has 87)
+  top  40 classes cover 90.0% (smallest of them has 59)
+  top  50 classes cover 92.3% (smallest of them has 42)
+  top  75 classes cover 95.2% (smallest of them has 17)
+  top 100 classes cover 96.6% (smallest of them has 10)
+  top 150 classes cover 98.0% (smallest of them has 4)
+  top 212 classes cover 98.7% (smallest of them has 2)
+  top 12:
+     4333  '2;'
+     3041  '1;'
+     2804  '3;'
+     2652  '4;'
+      706  ';'
+      516  '9;'
+      494  '10;'
+      488  '8;'
+      481  '7;'
+      467  '5; 6;'
+      315  '1; 4;'
+      306  '11;'
+
+== errSet_diffs: 4455 classes
+  classes with >= 1 examples: 4455
+  classes with >= 5 examples: 408
+  classes with >= 10 examples: 211
+  classes with >= 30 examples: 88
+  classes with >= 50 examples: 59
+  classes with >= 100 examples: 25
+  top  10 classes cover 35.2% (smallest of them has 299)
+  top  20 classes cover 43.9% (smallest of them has 120)
+  top  30 classes cover 48.5% (smallest of them has 92)
+  top  40 classes cover 52.2% (smallest of them has 75)
+  top  50 classes cover 55.2% (smallest of them has 57)
+  top  75 classes cover 60.5% (smallest of them has 40)
+  top 100 classes cover 63.8% (smallest of them has 22)
+  top 150 classes cover 67.7% (smallest of them has 13)
+  top 212 classes cover 70.7% (smallest of them has 9)
+  top 12:
+     3888  '2;\n+ ;'
+      731  '3;\n+ TypeKind.INT\n- TypeKind.INVALID'
+      519  '1;\n+ }'
+      475  '1;\n+ )'
+      418  '5; 6;\n- }'
+      404  '8;\n+ ;'
+      389  '1;\n+ ,'
+      309  '10;\n+ ==\n- ='
+      305  '1;\n+ ;'
+      299  '7;\n+ ;\n- ,'
+      286  '3;\n+ TypeKind.CONSTANTARRAY\n- TypeKind.INVALID'
+      263  ';\n+ TypeKind.FUNCTIONCALL\n- TypeKind.FUNCTIONNOPROTO'
+
+== ErrSet top 25 with clang message
+   4333  19.7%  E2;: expected ID after expression
+   3041  33.5%  E1;: expected ID
+   2804  46.3%  E3;: use of undeclared identifier ID
+   2652  58.3%  E4;: expected expression
+    706  61.5%  E;: 
+    516  63.9%  E9;: invalid operands to binary expression (ID)
+    494  66.1%  E10;: expression is not assignable
+    488  68.4%  E8;: expected ID at end of declaration
+    481  70.5%  E7;: expected ID statement specifier
+    467  72.7%  E5; 6;: expected identifier or ID + extraneous closing brace (ID)
+    315  74.1%  E1; 4;: expected ID + expected expression
+    306  75.5%  E11;: redefinition of ID
+    267  76.7%  E12;: use of undeclared identifier ID?
+    266  77.9%  E13;: too few arguments to function call, expected ID, have ID
+    201  78.8%  E16;: expected identifier
+    195  79.7%  E15;: called object type ID is not a function or function pointer
+    183  80.5%  E5;: expected identifier or ID
+    149  81.2%  E1; 14;: expected ID + expected statement
+    121  81.8%  E23;: expected ID after return statement
+    119  82.3%  E20;: indirection requires pointer operand (ID invalid)
+    112  82.8%  E25;: extraneous ID after condition, expected a statement
+    106  83.3%  E19;: extraneous ID
+    105  83.8%  E26;: invalid suffix ID on integer constant
+    104  84.3%  E27;: expected ID after struct
+    103  84.7%  E21;: subscripted value is not an array, pointer, or vector
+rows with more than one error in ErrSet: 2198 10.0%
