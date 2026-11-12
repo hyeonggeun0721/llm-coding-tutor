@@ -1,0 +1,44 @@
+시험 4224개 | 기타 근사 2344개 (55.5%) | 실제 유형이 56개 밖 1817개 (43.0%)
+서로 다른 메시지 틀: 학습 분할 227개
+상위 틀 수 | 기타 근사 덮음 | 56개 밖 유형 덮음 | 시험 전체 덮음
+COV 5 | 59.9% | 52.0% | 62.2%
+COV 10 | 68.6% | 63.4% | 73.0%
+COV 15 | 75.3% | 69.8% | 79.3%
+COV 20 | 79.0% | 73.8% | 81.4%
+COV 25 | 82.3% | 77.7% | 83.6%
+COV 30 | 84.9% | 81.0% | 85.0%
+COV 40 | 88.7% | 85.7% | 87.5%
+
+순위 | 틀 | 학습(전체/56개 밖) | 기타 근사 중 비율 | 가장 흔한 수정(비율) | 컴파일러 줄 = 고친 줄 (기타 근사)
+T1 | expected expression | 2273/1423 | 22.5% | + TypeKind.INT (8%) | 90%
+T2 | expected ')' | 1828/850 | 13.7% | + ) (38%) | 92%
+T3 | use of undeclared identifier 'X' | 2279/833 | 18.1% | + TypeKind.INT (29%) | 91%
+T4 | expected ';' after expression | 3580/419 | 3.5% | + ; (90%) | 99%
+T5 | invalid operands to binary expression ('X' and 'X') | 422/228 | 2.0% | + , (49%) | 94%
+T6 | expected ';' in 'for' statement specifier | 429/192 | 2.0% | + ; (78%) | 100%
+T7 | expected identifier | 185/185 | 1.4% | + ( (31%) | 100%
+T8 | use of undeclared identifier 'X'; did you mean 'X'? | 224/156 | 2.3% | + TypeKind.INT (32%) | 89%
+T9 | expression is not assignable | 393/146 | 1.6% | + == (64%) | 100%
+T10 | expected identifier or '(' | 551/142 | 1.4% | - } (60%) | 73%
+T11 | redefinition of 'X' | 232/111 | 2.2% | - , (37%) | 85%
+T12 | too few arguments to function call, expected N, have N | 217/109 | 2.2% | + TypeKind.INT (30%) | 94%
+T13 | subscripted value is not an array, pointer, or vector | 90/90 | 0.6% | + TypeKind.CONSTANTARRAY (20%) | 62%
+T14 | called object type 'X' is not a function or function pointer | 156/86 | 0.9% | + * (48%) | 86%
+T15 | expected ';' at end of declaration | 417/83 | 0.8% | + ; (88%) | 100%
+T16 | 'X' undeclared (first use in this function) | 79/79 | 0.7% | + TokenKind.LITERAL_INT (18%) | 100%
+T17 | too many arguments to function call, expected N, have N | 74/74 | 1.0% | - , (39%) | 83%
+T18 | 'break' statement not in loop or switch statement | 69/69 | 0.7% | - ; (51%) | 88%
+T19 | expected ')' before 'X' | 102/61 | 0.8% | - TypeKind.INVALID (33%) | 100%
+T20 | indirection requires pointer operand ('X' invalid) | 106/61 | 0.5% | - * (45%) | 91%
+T21 | expected '(' after 'if' | 132/60 | 1.0% | + ( (45%) | 87%
+T22 | void function 'X' should not return a value [-Wreturn-type] | 60/60 | 1.1% | + int (48%) | 44%
+T23 | expected statement | 57/57 | 0.5% | + ; (32%) | 0%
+T24 | invalid digit 'X' in decimal constant | 53/53 | 0.3% | + TokenKind.LITERAL_INT (87%) | 100%
+T25 | expected ']' | 54/52 | 0.5% | + ] (46%) | 64%
+T26 | expected parameter declarator | 48/48 | 0.4% | + ; (29%) | 40%
+T27 | redefinition of 'X' with a different type: 'X' vs 'X' | 52/48 | 0.4% | - ] (13%) | 100%
+T28 | conflicting types for 'X' | 47/47 | 0.4% | + int (30%) | 67%
+T29 | non-void function 'X' should return a value [-Wreturn-type] | 44/44 | 0.7% | + TokenKind.LITERAL_INT (61%) | 75%
+T30 | definition of variable with array type needs an explicit size or an initializer | 43/43 | 0.6% | + TokenKind.LITERAL_INT (70%) | 100%
+
+기타 근사 전체에서 컴파일러 줄 = 고친 줄: 89.8%

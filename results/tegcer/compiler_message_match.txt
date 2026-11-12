@@ -1,0 +1,12 @@
+표본 500개 (TEGCER 무작위)
+clang: 첫 오류 줄 같음 94.4% | 메시지 틀 같음 88.8% | 오류 없음 0.0%
+gcc: 첫 오류 줄 같음 92.6% | 메시지 틀 같음 4.0% | 오류 없음 1.4%
+gcc 메시지가 다른 예 (데이터의 clang 틀 → gcc 틀):
+  56회 | use of undeclared identifier 'X' → 'X' undeclared (first use in this function)
+  40회 | expected ';' after expression → expected ';' before 'return'
+  29회 | expected ';' after expression → expected ';' before '}' token
+  19회 | expected ';' after expression → expected ';' before 'X'
+  18회 | expected ')' → expected ')' before 'X'
+  16회 | expected '}' → expected declaration or statement at end of input
+  15회 | use of undeclared identifier 'X' → 'X' undeclared (first use in this function); did you mean 'X'?
+  12회 | expected ';' in 'for' statement specifier → expected ';' before ')' token
