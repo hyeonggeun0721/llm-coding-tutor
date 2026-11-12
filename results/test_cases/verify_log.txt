@@ -1,0 +1,900 @@
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 / 옵션: -Wall -Wextra / 실행 제한 2초
+통과 50/50
+
+=== S01 [compile_error] 문법: 세미콜론 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s01.c:5:20: error: expected ‘;’ before ‘printf’
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%d\n", n * n);
+    return 0;
+}
+
+=== S02 [compile_error] 문법: 세미콜론 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s02.c:5:5: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘scanf’
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int x;
+    scanf("%d", &x);
+    if (x > 0) {
+        printf("positive\n");
+    } else {
+        printf("not positive\n");
+    }
+    return 0;
+}
+
+=== S03 [compile_error] 문법: 중괄호 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s03.c:7:1: error: expected declaration or statement at end of input
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 5; i++) {
+        printf("%d\n", i);
+    }
+    return 0;
+}
+
+=== S04 [compile_error] 문법: 중괄호 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s04.c:6:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+s04.c:9:5: error: ‘else’ without a previous ‘if’
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    if (n % 2 == 0) {
+        printf("even\n");
+        printf("%d\n", n / 2);
+    } else
+        printf("odd\n");
+    return 0;
+}
+
+=== S05 [compile_error] 선언: 대소문자 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s05.c:7:20: error: ‘Area’ undeclared (first use in this function); did you mean ‘area’?
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int width, height, area;
+    scanf("%d %d", &width, &height);
+    area = width * height;
+    printf("%d\n", area);
+    return 0;
+}
+
+=== S06 [link_error] 선언: 함수 이름 오타 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+링크 오류:
+s06.c:4:5: warning: implicit declaration of function ‘pritnf’; did you mean ‘printf’? [-Wimplicit-function-declaration]
+s06.c:(.text+0x18): undefined reference to `pritnf'
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello, C!\n");
+    return 0;
+}
+
+=== S07 [warning] 선언: 헤더 누락 -> OK  (버그판 판정 통과, 수정판 통과, 버그판 출력이 우연히 기대와 같음)
+[버그판 결과]
+컴파일 경고:
+s07.c:3:5: warning: implicit declaration of function ‘scanf’ [-Wimplicit-function-declaration]
+s07.c:3:5: warning: incompatible implicit declaration of built-in function ‘scanf’ [-Wbuiltin-declaration-mismatch]
+s07.c:4:5: warning: implicit declaration of function ‘printf’ [-Wimplicit-function-declaration]
+입력: 2\n
+실행 결과: 12.56\n (기대 출력: 12.56\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int r;
+    scanf("%d", &r);
+    printf("%.2f\n", 2 * 3.14 * r);
+    return 0;
+}
+
+=== S08 [compile_error] 문법: 괄호 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s08.c:7:25: error: expected ‘)’ before ‘;’ token
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    if (a > b) {
+        printf("%d\n", a);
+    } else {
+        printf("%d\n", b);
+    }
+    return 0;
+}
+
+=== S09 [compile_error] 문법: 괄호 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s09.c:6:18: error: expected ‘)’ before ‘{’ token
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int age;
+    scanf("%d", &age);
+    if (age >= 20) {
+        printf("adult\n");
+    } else {
+        printf("minor\n");
+    }
+    return 0;
+}
+
+=== S10 [compile_error] 문법: for 문 구분자 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s10.c:6:23: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘<=’ token
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n, sum = 0;
+    scanf("%d", &n);
+    for (int i = 2; i <= n; i += 2) {
+        sum += i;
+    }
+    printf("%d\n", sum);
+    return 0;
+}
+
+=== S11 [compile_error] 문법: 인자 구분자 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s11.c:6:28: error: expected ‘)’ before ‘;’ token
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d %d\n", a + b, a - b);
+    return 0;
+}
+
+=== S12 [compile_error] 문법: 연산자 생략 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s12.c:6:20: error: called object is not a function or function pointer
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d\n", 2 * (a + b));
+    return 0;
+}
+
+=== S13 [compile_error] 선언: 변수의 범위 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s13.c:6:20: error: ‘i’ undeclared (first use in this function)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int i;
+    for (i = 1; i * i <= 100; i++) {
+    }
+    printf("%d\n", i);
+    return 0;
+}
+
+=== S14 [compile_error] 선언: 함수 선언 순서 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s14.c:6:22: warning: implicit declaration of function ‘average’ [-Wimplicit-function-declaration]
+s14.c:6:16: warning: format ‘%f’ expects argument of type ‘double’, but argument 2 has type ‘int’ [-Wformat=]
+s14.c:10:8: error: conflicting types for ‘average’; have ‘double(int,  int)’
+[수정판 코드]
+#include <stdio.h>
+
+double average(int x, int y);
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%.1f\n", average(a, b));
+    return 0;
+}
+
+double average(int x, int y) {
+    return (x + y) / 2.0;
+}
+
+=== S15 [compile_error] 함수 호출: 인자 수 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s15.c:14:20: error: too few arguments to function ‘power’
+[수정판 코드]
+#include <stdio.h>
+
+int power(int base, int exp) {
+    int result = 1;
+    for (int i = 0; i < exp; i++) {
+        result *= base;
+    }
+    return result;
+}
+
+int main(void) {
+    int b, e;
+    scanf("%d %d", &b, &e);
+    printf("%d\n", power(b, e));
+    return 0;
+}
+
+=== S16 [compile_error] 타입: 배열 초기화 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s16.c:5:11: error: expected expression before ‘{’ token
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int arr[3] = {10, 20, 30};
+    printf("%d\n", arr[0] + arr[1] + arr[2]);
+    return 0;
+}
+
+=== S17 [compile_error] 타입: 문자열 대입 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s17.c:6:10: error: assignment to expression with array type
+[수정판 코드]
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char name[10];
+    strcpy(name, "Kim");
+    printf("Hello, %s!\n", name);
+    return 0;
+}
+
+=== S18 [compile_error] 문법: 따옴표 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s18.c:4:12: warning: missing terminating " character
+s18.c:4:12: error: missing terminating " character
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    printf("Good morning\n");
+    return 0;
+}
+
+=== S19 [compile_error] 선언: 재선언 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s19.c:7:9: error: redefinition of ‘sum’
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int sum = 0;
+    int a, b;
+    scanf("%d %d", &a, &b);
+    sum = a + b;
+    printf("%d\n", sum);
+    return 0;
+}
+
+=== S20 [compile_error] 문법: 키워드 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s20.c:8:7: warning: implicit declaration of function ‘elseif’ [-Wimplicit-function-declaration]
+s20.c:8:27: error: expected ‘;’ before ‘{’ token
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int score;
+    scanf("%d", &score);
+    if (score >= 90) {
+        printf("A\n");
+    } else if (score >= 80) {
+        printf("B\n");
+    } else {
+        printf("C\n");
+    }
+    return 0;
+}
+
+=== S21 [compile_error] 문법: 중괄호 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s21.c:10:12: error: expected declaration specifiers or ‘...’ before string constant
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    if (n < 0) {
+        n = -n;
+    }
+    printf("%d\n", n);
+    return 0;
+}
+
+=== S22 [compile_error] 타입: 연산자와 자료형 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s22.c:6:45: error: invalid operands to binary % (have ‘double’ and ‘int’)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int minutes;
+    scanf("%d", &minutes);
+    printf("%d %d\n", minutes / 60, minutes % 60);
+    return 0;
+}
+
+=== S23 [compile_error] 문법: 인자 구분자 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s23.c:6:18: error: expected ‘)’ before ‘n’
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%d\n", n * 3);
+    return 0;
+}
+
+=== S24 [compile_error] 문법: switch 문 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s24.c:10:11: error: expected ‘:’ or ‘...’ before ‘;’ token
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    switch (n) {
+    case 1:
+        printf("one\n");
+        break;
+    case 2:
+        printf("two\n");
+        break;
+    case 3:
+        printf("three\n");
+        break;
+    default:
+        printf("other\n");
+    }
+    return 0;
+}
+
+=== S25 [compile_error] 타입: 배열 크기 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s25.c:6:18: error: variable-sized object may not be initialized except with an empty initializer
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    int arr[100];
+    int sum = 0;
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &arr[i]);
+        sum += arr[i];
+    }
+    printf("%d\n", sum);
+    return 0;
+}
+
+=== S26 [compile_error] 타입: void 함수 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 오류:
+s26.c:13:18: error: void value not ignored as it ought to be
+[수정판 코드]
+#include <stdio.h>
+
+void print_stars(int n) {
+    for (int i = 0; i < n; i++) {
+        printf("*");
+    }
+    printf("\n");
+}
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    print_stars(n);
+    return 0;
+}
+
+=== S27 [warning] 입출력: scanf 주소 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s27.c:5:16: warning: format ‘%d’ expects argument of type ‘int *’, but argument 3 has type ‘int’ [-Wformat=]
+s27.c:5:5: warning: ‘b’ is used uninitialized [-Wuninitialized]
+입력: 3 8\n
+실행 결과: Segmentation fault로 비정상 종료 (출력: (출력 없음), 기대 출력: 11\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d\n", a + b);
+    return 0;
+}
+
+=== S28 [warning] 입출력: printf 인자 수 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s28.c:6:24: warning: format ‘%d’ expects a matching ‘int’ argument [-Wformat=]
+입력: 2 3\n
+실행 결과: 2 + 3 = 0\n (기대 출력: 2 + 3 = 5\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d + %d = %d\n", a, b, a + b);
+    return 0;
+}
+
+=== S29 [warning] 입출력: scanf 서식 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s29.c:5:13: warning: format ‘%d’ expects argument of type ‘int *’, but argument 2 has type ‘double *’ [-Wformat=]
+입력: 1.75\n
+실행 결과: 0.0\n (기대 출력: 175.0\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    double h;
+    scanf("%lf", &h);
+    printf("%.1f\n", h * 100);
+    return 0;
+}
+
+=== S30 [warning] 논리: 대입과 비교 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s30.c:6:9: warning: suggest parentheses around assignment used as truth value [-Wparentheses]
+입력: 0\n
+실행 결과: nonzero\n (기대 출력: zero\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    if (n == 0) {
+        printf("zero\n");
+    } else {
+        printf("nonzero\n");
+    }
+    return 0;
+}
+
+=== S31 [warning] 논리: 반환 누락 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s31.c:9:1: warning: control reaches end of non-void function [-Wreturn-type]
+입력: 1 2 9\n
+실행 결과: 2\n (기대 출력: 9\n)
+[수정판 코드]
+#include <stdio.h>
+
+int max3(int a, int b, int c) {
+    if (a >= b && a >= c) {
+        return a;
+    } else if (b >= a && b >= c) {
+        return b;
+    }
+    return c;
+}
+
+int main(void) {
+    int x, y, z;
+    scanf("%d %d %d", &x, &y, &z);
+    printf("%d\n", max3(x, y, z));
+    return 0;
+}
+
+=== S32 [warning] 논리: 문자열 비교 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s32.c:7:16: warning: comparison with string literal results in unspecified behavior [-Waddress]
+입력: yes\n
+실행 결과: NO\n (기대 출력: OK\n)
+[수정판 코드]
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char answer[20];
+    scanf("%s", answer);
+    if (strcmp(answer, "yes") == 0) {
+        printf("OK\n");
+    } else {
+        printf("NO\n");
+    }
+    return 0;
+}
+
+=== S33 [logic] 논리: 초기화하지 않은 변수 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 3 9 2 7 5\n
+실행 결과: 0\n (기대 출력: 2\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int arr[5];
+    int min;
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &arr[i]);
+    }
+    min = arr[0];
+    for (int i = 0; i < 5; i++) {
+        if (arr[i] < min) {
+            min = arr[i];
+        }
+    }
+    printf("%d\n", min);
+    return 0;
+}
+
+=== S34 [warning] 입출력: printf 서식 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s34.c:6:16: warning: format ‘%f’ expects argument of type ‘double’, but argument 2 has type ‘int’ [-Wformat=]
+입력: 7 2\n
+실행 결과: 0.00\n (기대 출력: 3.50\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%.2f\n", (double)a / b);
+    return 0;
+}
+
+=== S35 [logic] 논리: 반복 범위 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 4\n
+실행 결과: 1\n2\n3\n (기대 출력: 1\n2\n3\n4\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 1; i <= n; i++) {
+        printf("%d\n", i);
+    }
+    return 0;
+}
+
+=== S36 [logic] 논리: 정수 나눗셈 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 20 15\n
+실행 결과: 0\n (기대 출력: 75\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int total, correct;
+    scanf("%d %d", &total, &correct);
+    printf("%d\n", correct * 100 / total);
+    return 0;
+}
+
+=== S37 [warning] 논리: 빈 반복문 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s37.c:6:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+입력: 3\n
+실행 결과: Hi\n (기대 출력: Hi\nHi\nHi\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        printf("Hi\n");
+    }
+    return 0;
+}
+
+=== S38 [warning] 논리: 빈 조건문 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s38.c:6:15: warning: suggest braces around empty body in an ‘if’ statement [-Wempty-body]
+s38.c:6:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+입력: 5\n
+실행 결과: negative\ndone\n (기대 출력: done\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    if (n < 0) {
+        printf("negative\n");
+    }
+    printf("done\n");
+    return 0;
+}
+
+=== S39 [warning] 논리: switch break 누락 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일 경고:
+s39.c:8:9: warning: this statement may fall through [-Wimplicit-fallthrough=]
+입력: 1\n
+실행 결과: small\nmedium\n (기대 출력: small\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    switch (n) {
+    case 1:
+        printf("small\n");
+        break;
+    case 2:
+        printf("medium\n");
+        break;
+    case 3:
+        printf("large\n");
+        break;
+    default:
+        printf("unknown\n");
+    }
+    return 0;
+}
+
+=== S40 [logic] 논리: 끝나지 않는 반복 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 4071\n
+실행 결과: 2초 안에 끝나지 않음 (기대 출력: 4\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n, count = 0;
+    scanf("%d", &n);
+    while (n > 0) {
+        count++;
+        n = n / 10;
+    }
+    printf("%d\n", count);
+    return 0;
+}
+
+=== S41 [logic] 논리: 논리 연산자 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 150\n
+실행 결과: valid\n (기대 출력: invalid\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int score;
+    scanf("%d", &score);
+    if (score >= 0 && score <= 100) {
+        printf("valid\n");
+    } else {
+        printf("invalid\n");
+    }
+    return 0;
+}
+
+=== S42 [logic] 논리: 연산자 우선순위 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 3 6 9\n
+실행 결과: 12\n (기대 출력: 6\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int a, b, c;
+    scanf("%d %d %d", &a, &b, &c);
+    printf("%d\n", (a + b + c) / 3);
+    return 0;
+}
+
+=== S43 [logic] 논리: 값 교환 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 1 2\n
+실행 결과: 2 2\n (기대 출력: 2 1\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    int temp = a;
+    a = b;
+    b = temp;
+    printf("%d %d\n", a, b);
+    return 0;
+}
+
+=== S44 [logic] 입출력: 입력 버퍼 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 21\nM\n
+실행 결과: 21 \n\n (기대 출력: 21 M\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int age;
+    char gender;
+    scanf("%d", &age);
+    scanf(" %c", &gender);
+    printf("%d %c\n", age, gender);
+    return 0;
+}
+
+=== S45 [logic] 논리: 시작값 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: -7 -3 -9 -5\n
+실행 결과: 0\n (기대 출력: -3\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int x, max = 0;
+    for (int i = 0; i < 4; i++) {
+        scanf("%d", &x);
+        if (i == 0 || x > max) {
+            max = x;
+        }
+    }
+    printf("%d\n", max);
+    return 0;
+}
+
+=== S46 [logic] 논리: 시작값 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 2 3 4\n
+실행 결과: 0\n (기대 출력: 24\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int x, product = 1;
+    for (int i = 0; i < 3; i++) {
+        scanf("%d", &x);
+        product *= x;
+    }
+    printf("%d\n", product);
+    return 0;
+}
+
+=== S47 [logic] 논리: 중첩 반복 범위 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 3\n
+실행 결과: ***\n***\n***\n (기대 출력: *\n**\n***\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= i; j++) {
+            printf("*");
+        }
+        printf("\n");
+    }
+    return 0;
+}
+
+=== S48 [logic] 논리: 값에 의한 전달 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: 1 2\n
+실행 결과: 1 2\n (기대 출력: 2 1\n)
+[수정판 코드]
+#include <stdio.h>
+
+void swap(int *x, int *y) {
+    int temp = *x;
+    *x = *y;
+    *y = temp;
+}
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    swap(&a, &b);
+    printf("%d %d\n", a, b);
+    return 0;
+}
+
+=== S49 [logic] 논리: 음수 나머지 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+입력: -3\n
+실행 결과: even\n (기대 출력: odd\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    if (n % 2 != 0) {
+        printf("odd\n");
+    } else {
+        printf("even\n");
+    }
+    return 0;
+}
+
+=== S50 [logic] 논리: 배열 인덱스 시작 -> OK  (버그판 판정 통과, 수정판 통과)
+[버그판 결과]
+컴파일은 성공.
+실행 결과: 62\n (기대 출력: 66\n)
+[수정판 코드]
+#include <stdio.h>
+
+int main(void) {
+    int arr[5] = {4, 8, 15, 16, 23};
+    int sum = 0;
+    for (int i = 0; i < 5; i++) {
+        sum += arr[i];
+    }
+    printf("%d\n", sum);
+    return 0;
+}

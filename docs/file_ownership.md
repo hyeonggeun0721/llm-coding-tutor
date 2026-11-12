@@ -12,8 +12,10 @@
 | 공용 | — | `PROGRESS.md`, `docs/design.md`, `docs/file_ownership.md`, `README.md` |
 
 ## 진행 중인 작업
+완료된 작업은 `PROGRESS.md` 작업 로그를 본다.
+
 | 담당 | 작업 | 시작 |
 |---|---|---|
-| 이완석 | 시험 사례 50개 구축 (`experiments/test_cases/`) | 2026-11-12 |
+| 이완석 | 퓨샷 예시 확충 (예정) | — |
 
 참고: `experiments/hint_quality/`의 기존 노트북 3개는 김형근이 만든 실험 기록이다. 힌트 프롬프트는 이완석 담당으로 넘어왔지만, 기록 보존을 위해 기존 노트북은 고치지 않고 새 파일로 이어 간다.
