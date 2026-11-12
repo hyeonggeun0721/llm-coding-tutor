@@ -1,0 +1,37 @@
+[1] 결함 라벨이 있는 오답 334개, 과제 10개, 결함 수 분포 {1: 186, 2: 77, 3: 49, 4: 14, 5: 3, 6: 1, 7: 3, 9: 1}
+     210  Incorrect Output
+     167  Presentation Error
+      35  Uninitialized Variable
+      31  Wrong Expression
+      27  Wrong Comparison Operator
+      15  Variable Misuse
+      14  Incorrect Input
+      13  Wrong Exercise
+      12  Wrong Literal
+      10  Wrong Binary Operation
+       9  Missing Variable
+       8  Wrong Instruction
+       8  Missing Expression
+       7  Incorrect Data Type
+       6  Missing Instruction
+       5  Missing Instructions
+       4  Incomplete Binary Operation
+       3  Non-zero Return
+       2  Missing Loop Decrement
+       2  Missing Loop Increment
+       2  Wrong Initialization
+       1  Missing Output
+       1  Misplaced Expression
+       1  Misplaced Loop Decrement
+       1  Wrong Parameter
+[2] 실행 출력이 있는 오답 2498개
+     1193 (47.8%)  값이 틀림
+      991 (39.7%)  공백·줄바꿈만 다름
+      314 (12.6%)  정답 출력 + 추가 문구
+    규칙 판정 x 사람 라벨에 Presentation Error 포함 여부:
+      ('값이 틀림', False) 96
+      ('값이 틀림', True) 13
+      ('공백·줄바꿈만 다름', False) 8
+      ('공백·줄바꿈만 다름', True) 102
+      ('정답 출력 + 추가 문구', False) 89
+      ('정답 출력 + 추가 문구', True) 15
