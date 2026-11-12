@@ -1,0 +1,381 @@
+"""C 코딩 수업용 한국어 힌트 튜터: 부품 전체를 잇는 모듈 (설계: docs/design.md).
+
+흐름: 학생 코드 → clang 컴파일·테스트 실행 → 진단(컴파일 오류: UniXcoder 분류기 + 유사 사례 검색 /
+논리 오류: 출력 비교 규칙 + 실패한 테스트) → 1·2단계 템플릿, 3단계 Qwen2.5-Coder 7B → 검사기 → 힌트.
+
+사용 예 (Colab):
+    tutor = Tutor(model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv")
+    s = tutor.start(code, task="...", tests=[("입력", "기대 출력"), ...])
+    print(s.hint(1)); print(s.hint(2)); print(s.hint(3))
+모델 없이 흐름만 확인할 때는 Tutor(load_models=False) — 3단계는 LLM 대신 기본 힌트를 낸다."""
+import csv, json, os, re, subprocess, tempfile, time
+
+from other_templates import render as compile_template
+from checker_v3 import check_hint, is_leak, C_TOKEN
+
+ERR = re.compile(r"^[^\n:]*:(\d+):\d+: error: (.*)$", re.M)
+norm_ws = lambda s: re.sub(r"\s+", "", s)
+
+
+# ---------------------------------------------------------------- 1. 컴파일·실행
+def compile_and_run(code, tests, timeout=2.0):
+    """clang으로 컴파일하고 테스트마다 실행한다. 테스트 판정: pass / ws(공백·줄바꿈만 다름) / extra(정답 출력에 문구가 더 붙음)
+    / wrong(값이 틀림) / timeout / crash."""
+    d = tempfile.mkdtemp()
+    src, exe = os.path.join(d, "prog.c"), os.path.join(d, "prog")
+    open(src, "w").write(code)
+    cp = subprocess.run(["clang", "-w", "-o", exe, src, "-lm"], capture_output=True, text=True)
+    if cp.returncode != 0:
+        return {"status": "compile_error", "stderr": cp.stderr, "tests": []}
+    results = []
+    for inp, exp in tests:
+        try:
+            rp = subprocess.run([exe], input=inp, capture_output=True, text=True, timeout=timeout)
+            got = rp.stdout
+            if rp.returncode != 0 and rp.returncode < 0:
+                kind = "crash"
+            elif got == exp or got.rstrip("\n") == exp.rstrip("\n"):
+                kind = "pass"
+            elif norm_ws(got) == norm_ws(exp):
+                kind = "ws"
+            elif norm_ws(exp) and norm_ws(exp) in norm_ws(got):
+                kind = "extra"
+            else:
+                kind = "wrong"
+        except subprocess.TimeoutExpired:
+            got, kind = "", "timeout"
+        results.append({"input": inp, "expected": exp, "actual": got, "kind": kind})
+    status = "pass" if all(r["kind"] == "pass" for r in results) else "fail"
+    return {"status": status, "stderr": "", "tests": results}
+
+
+# ---------------------------------------------------------------- 2. 컴파일 오류 진단 (분류기 + 검색)
+ABSTRACT = {
+    "TypeKind.INVALID": "선언되지 않은 이름", "TypeKind.INT": "정수형 변수", "TypeKind.FLOAT": "실수형 변수",
+    "TypeKind.DOUBLE": "실수형 변수", "TypeKind.LONG": "정수형 변수", "TypeKind.CHAR_U": "문자형 변수",
+    "TypeKind.CHAR_S": "문자형 변수", "TypeKind.CONSTANTARRAY": "배열", "TypeKind.VARIABLEARRAY": "배열",
+    "TypeKind.INCOMPLETEARRAY": "배열", "TypeKind.POINTER": "포인터 변수", "TypeKind.FUNCTIONCALL": "함수 이름",
+    "TypeKind.FUNCTIONNOPROTO": "함수 이름", "TypeKind.RECORD": "구조체", "TokenKind.LITERAL_INT": "정수 상수",
+    "TokenKind.LITERAL_CHAR": "문자 상수", "TokenKind.LITERAL_STRING": "문자열 상수", "TokenKind.LITERAL_DOUBLE": "실수 상수",
+}
+
+
+def describe_label(label):
+    """오류-수정 유형 라벨(예: '4;\\n+ ==\\n- !=\\n- =')을 (넣을 것, 뺄 것, 넣을 실제 기호)로 바꾼다."""
+    add, rem, concrete = [], [], []
+    for line in label.split("\n")[1:]:
+        sign, toks = line[:1], line[2:].split()
+        for t in toks:
+            word = ABSTRACT.get(t, "이름 또는 값" if "Kind." in t else f"'{t.replace(chr(92), '')}'")
+            (add if sign == "+" else rem).append(word)
+            if sign == "+" and "Kind." not in t:
+                concrete.append(t.replace("\\", ""))
+    return add, rem, concrete
+
+
+def clang_view(code, stderr):
+    """분류기·검색 입력: 컴파일러가 가리킨 줄과 윗줄, 오류 메시지 최대 3개 (학습 때와 같은 형식)."""
+    errs = ERR.findall(stderr)
+    if not errs:
+        return None, None
+    ln = int(errs[0][0])
+    lines = code.split("\n")
+    prev = lines[ln - 2] if 0 <= ln - 2 < len(lines) else ""
+    cur = lines[ln - 1] if 0 <= ln - 1 < len(lines) else ""
+    return f"{prev} \n {cur} \n " + " ; ".join(m for _, m in errs[:3]), ln
+
+
+class CompileDiagnoser:
+    """UniXcoder 미세 튜닝 분류기(유형 56개 + 기타, 확신 0.8)와, 같은 인코더로 만든 TEGCER 학습 분할 16,893개 검색 색인."""
+
+    def __init__(self, model_dir, tegcer_csv, device=None):
+        import numpy as np, torch
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        self.np, self.torch = np, torch
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.tok = AutoTokenizer.from_pretrained(model_dir)
+        self.clf = AutoModelForSequenceClassification.from_pretrained(model_dir).to(self.device).eval()
+        meta = json.load(open(os.path.join(model_dir, "labels.json"), encoding="utf-8"))
+        self.names, self.other, self.thresh, self.max_len = meta["names"], meta["other"], meta["threshold"], meta["max_len"]
+        self.index = torch.tensor(np.load(os.path.join(model_dir, "index_embeddings.npy")).astype("float32"), device=self.device)
+        im = json.load(open(os.path.join(model_dir, "index_meta.json"), encoding="utf-8"))
+        self.row_ids, self.index_labels = im["row_ids"], im["labels"]
+        # 색인의 row_ids는 "오류 줄을 읽을 수 있는 행"만 남긴 목록의 순번이다 (학습 노트북과 같은 걸러내기)
+        csv.field_size_limit(10 ** 9)
+        usable = [r for r in csv.DictReader(open(tegcer_csv, newline="", encoding="utf-8", errors="replace")) if ERR.search(r["errorClang"])]
+        self.cases = {i: (usable[i]["sourceLineText"].strip(), usable[i]["targetLineText"].strip()) for i in self.row_ids}
+
+    def __call__(self, code, stderr):
+        text, line = clang_view(code, stderr)
+        if text is None:
+            return None
+        torch = self.torch
+        enc = self.tok([text], truncation=True, max_length=self.max_len, padding="max_length", return_tensors="pt").to(self.device)
+        with torch.no_grad():
+            out = self.clf(**enc, output_hidden_states=True)
+        prob = torch.softmax(out.logits.float(), -1)[0]
+        p, k = float(prob.max()), int(prob.argmax())
+        m = enc["attention_mask"].unsqueeze(-1).float()
+        emb = torch.nn.functional.normalize((out.hidden_states[-1].float() * m).sum(1) / m.sum(1), dim=-1)
+        top = torch.topk(emb @ self.index.T, 3, dim=1).indices[0].cpu().tolist()
+        similar = [dict(zip(("before", "after"), self.cases[self.row_ids[j]])) for j in top]
+        label = self.names[k] if (p >= self.thresh and self.names[k] != self.other) else None
+        return {"line": line, "label": label, "prob": p, "similar": similar}
+
+
+# ---------------------------------------------------------------- 3. 템플릿 (1·2단계, 기본 힌트)
+def show(s):
+    """공백과 줄바꿈이 보이게 바꾼다 (출력 형식 문제 2단계용)."""
+    return s.replace(" ", "␣").replace("\n", "↵\n")
+
+
+LOGIC_T = {
+    "ws": ("값은 맞게 나오는데 출력 모양이 기대와 조금 다릅니다. 공백과 줄바꿈도 출력의 일부라는 점을 알고 있나요?",
+           "아래에서 ␣는 공백, ↵는 줄바꿈입니다.\n입력: {input}\n기대 출력:\n{expected}\n실제 출력:\n{actual}\n두 출력에서 공백과 줄바꿈이 다른 곳은 어디인가요?",
+           "printf의 따옴표 안에 쓴 공백과 \\n이 기대 출력과 한 글자씩 맞는지 비교해 보세요. 어느 printf가 그 차이를 만들고 있을까요?"),
+    "extra": ("정답 값은 출력되지만, 기대 출력에 없는 문구가 함께 나옵니다. 채점은 출력 전체를 글자 그대로 비교한다는 점을 알고 있나요?",
+              "입력: {input}\n기대 출력:\n{expected}\n실제 출력:\n{actual}\n실제 출력에만 있는 문구는 어느 printf에서 나오나요?",
+              "입력을 받기 전에 안내 문구를 출력하거나, 결과 앞에 설명을 붙이는 printf가 있는지 찾아보세요. 과제가 그 문구를 출력하라고 했나요?"),
+    "timeout": ("프로그램이 정해진 시간 안에 끝나지 않았습니다. 반복문이 끝나려면 무엇이 필요할까요?",
+                "입력: {input}\n이 입력에서 프로그램이 끝나지 않았습니다. 각 반복문의 조건에 쓰인 변수가 반복할 때마다 어떻게 바뀌는지 따라가 볼까요?", None),
+    "crash": ("프로그램이 실행 도중 비정상적으로 멈췄습니다. 배열 범위를 벗어나거나, scanf에 변수 주소 대신 값을 넘기면 어떤 일이 생길까요?",
+              "입력: {input}\n이 입력에서 프로그램이 멈췄습니다. 배열 첨자와 scanf 인자를 한 줄씩 확인해 볼까요?", None),
+    "wrong": ("과제가 요구하는 조건(입력 범위, 계산 순서, 경계 값)을 다시 읽어 보세요. 작은 입력 하나를 골라 프로그램이 어떤 순서로 값을 바꾸는지 손으로 따라가 볼 수 있나요?",
+              "다음 테스트에서 결과가 다릅니다.\n입력: {input}\n기대 출력: {expected}\n실제 출력: {actual}\n이 입력으로 프로그램을 한 줄씩 따라가면 어디서 값이 기대와 달라지나요?", None),
+}
+DEFAULT_L3 = "{line}번째 줄을 다시 한 번 천천히 읽어 보세요. 컴파일러 메시지가 말하는 문제가 이 줄의 어느 부분에서 생겼을까요?"
+
+
+# ---------------------------------------------------------------- 4. 3단계 LLM
+L3_RULES = (
+    "너는 대학교 1학년 'C 프로그래밍 기초' 수업의 조교다. 학생이 제출한 코드에는 버그가 하나 있다.\n"
+    "[진단]은 조교만 보는 정보다. 학생이 스스로 버그를 찾아 고치도록 힌트만 준다.\n"
+    "규칙:\n1. 한국어로만 쓴다. 한자나 다른 언어를 섞지 않는다.\n"
+    "2. 고친 코드를 쓰지 않는다. 어떤 기호나 코드를 넣거나 바꾸라고 직접 말하지 않는다.\n"
+    "3. 2~3문장으로 쓴다. 목록이나 제목을 쓰지 않는다.\n4. 마지막 문장은 학생이 스스로 답해 볼 질문으로 끝낸다.\n"
+    "5. 지금은 3단계 힌트다. 무엇이 잘못되었는지 말로 설명한다. 그래도 고친 코드나 넣을 기호는 직접 쓰지 않는다."
+)
+# 퓨샷 예시: 힌트 단계 실험(hint_levels_v3)에서 쓴 4개 중 컴파일 오류와 실행 오류 예시의 3단계 힌트
+FEWSHOT = [
+    ("1부터 10까지의 합을 출력하는 프로그램을 작성하시오. 기대 출력은 55이다.",
+     '#include <stdio.h>\n\nint main(void) {\n    int sum;\n    for (int i = 1; i <= 10; i++) {\n        sum += i;\n    }\n    printf("%d\\n", sum);\n    return 0;\n}',
+     "컴파일은 성공. 실행 결과: 32822 (기대 출력: 55)", "4번째 줄에서 sum을 초기화하지 않고 선언했다.",
+     "4번째 줄에서 합계 변수를 선언만 하고 시작 값을 정해 주지 않았습니다. 그래서 알 수 없는 값에 1부터 10까지가 더해집니다. 합계가 올바르게 나오려면 이 변수는 어떤 값에서 시작해야 할까요?"),
+    ("원의 반지름 2.0으로 넓이를 계산해 출력하는 프로그램을 작성하시오. 기대 출력은 12.56이다.",
+     '#include <stdio.h>\n\nint main(void) {\n    double r = 2.0;\n    double area = 3.14 * r * r;\n    printf("%d\\n", area);\n    return 0;\n}',
+     "실행 결과: 1 (기대 출력: 12.56)", "6번째 줄 printf의 서식 지정자가 double 자료형과 맞지 않는다.",
+     "6번째 줄에서 실수형 변수를 정수용 서식 지정자로 출력하고 있습니다. 서식 지정자가 변수의 자료형과 맞아야 값이 제대로 나옵니다. 실수형 값을 출력할 때는 어떤 서식 지정자가 필요할까요?"),
+    ("1부터 5까지 한 줄에 하나씩 출력하는 프로그램을 작성하시오.",
+     '#include <stdio.h>\n\nint main(void) {\n    int i = 1;\n    while (i <= 5) {\n        printf("%d\\n", i);\n    }\n    return 0;\n}',
+     "실행하면 1이 끝없이 출력되고 프로그램이 끝나지 않음", "5번째 줄에서 시작하는 while 반복문 안에서 i가 증가하지 않는다.",
+     "5번째 줄의 반복문 안에서 조건에 쓰인 변수의 값이 한 번도 바뀌지 않습니다. 그래서 조건이 계속 참이 되어 반복이 끝나지 않습니다. 반복할 때마다 이 변수가 어떻게 변해야 다섯 번만 출력하고 멈출까요?"),
+    ("정수 5개를 입력받아 짝수의 개수를 출력하는 프로그램을 작성하시오.",
+     '#include <stdio.h>\n\nint main(void) {\n    int count = 0, x;\n    for (int i = 0; i < 5; i++) {\n        scanf("%d", &x);\n        if (x % 2 == 0) {\n            cnt++;\n        }\n    }\n    printf("%d\\n", count);\n    return 0;\n}',
+     "컴파일 오류 (8번째 줄): use of undeclared identifier 'cnt'", "8번째 줄에서 선언한 이름 count 대신 cnt를 썼다.",
+     "8번째 줄에서 사용한 이름이 4번째 줄에서 선언한 변수 이름과 다릅니다. 컴파일러는 선언하지 않은 이름을 알 수 없어서 오류를 냅니다. 개수를 세는 변수를 선언할 때 어떤 이름으로 적었나요?"),
+]
+# 논리 오류 위치 찾기: 평가(experiments/logic/logic_localization.ipynb, 조건 C)와 같은 프롬프트
+LOC_SYSTEM = (
+    "너는 대학교 1학년 C 프로그래밍 수업의 조교다. 학생 코드는 컴파일은 되지만 결과가 틀린다.\n"
+    "버그가 있는 줄을 하나 찾아라. 반드시 아래 형식으로만 답한다.\n"
+    "줄: <줄 번호 하나>\n설명: <무엇이 틀렸는지 한국어 1~2문장, 고친 코드는 쓰지 않는다>"
+)
+LOC_EX_USER = (
+    "[과제]\n1부터 N까지의 합을 출력하는 프로그램을 작성하시오.\n\n"
+    "[학생 코드]\n1: #include <stdio.h>\n2: \n3: int main() {\n4:     int n, i, s;\n5:     scanf(\"%d\", &n);\n"
+    "6:     for (i = 1; i <= n; i++)\n7:         s += i;\n8:     printf(\"%d\\n\", s);\n9:     return 0;\n10: }\n\n"
+    "[실패한 테스트]\n입력: 3\n기대 출력: 6\n실제 출력: 32767\n\n버그가 있는 줄과 이유를 알려 줘."
+)
+LOC_EX_ANSWER = "줄: 4\n설명: 합계를 저장하는 변수 s에 처음 값을 정해 주지 않아서, 알 수 없는 값에서 더하기가 시작됩니다."
+DIRECTIVE = re.compile(r"바꾸|바꿔|바꿉|수정|추가|넣어|넣으|고치|고쳐|써야|쓰세요|사용해야|사용하세요|변경|대신|교체")
+
+
+def numbered(code):
+    return "\n".join(f"{i}: {l}" for i, l in enumerate(code.split("\n"), 1))
+
+
+class HintLLM:
+    def __init__(self, name="Qwen/Qwen2.5-Coder-7B-Instruct"):
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+        self.torch = torch
+        self.tok = AutoTokenizer.from_pretrained(name)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            name, device_map="auto",
+            quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)).eval()
+
+    def chat(self, messages, max_new=200, sample=False, seed=0):
+        torch = self.torch
+        text = self.tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        inputs = self.tok(text, return_tensors="pt").to(self.model.device)
+        kw = dict(do_sample=True, temperature=0.7, top_p=0.9) if sample else dict(do_sample=False)
+        if sample:
+            torch.manual_seed(seed)
+        with torch.no_grad():
+            out = self.model.generate(**inputs, max_new_tokens=max_new, repetition_penalty=1.05, **kw)
+        new = out[0][inputs.input_ids.shape[1]:]
+        return self.tok.decode(new, skip_special_tokens=True).strip(), len(new) >= max_new
+
+
+def compile_messages(task, code, result, diagnosis):
+    def user(t, c, r, d):
+        head = f"[문제]\n{t}\n\n" if t else ""
+        return f"{head}[학생 코드]\n{numbered(c)}\n\n[컴파일 및 실행 결과]\n{r}\n\n[진단]\n{d}\n\n이 학생에게 줄 힌트를 작성해 줘."
+    msgs = [{"role": "system", "content": L3_RULES}]
+    for t, c, r, d, h in FEWSHOT:
+        msgs += [{"role": "user", "content": user(t, c, r, d)}, {"role": "assistant", "content": h}]
+    return msgs + [{"role": "user", "content": user(task, code, result, diagnosis)}]
+
+
+def loc_messages(task, code, fail):
+    user = (f"[과제]\n{task}\n\n" if task else "") + f"[학생 코드]\n{numbered(code)}\n\n" + \
+        f"[실패한 테스트]\n입력: {fail['input'].strip()}\n기대 출력: {fail['expected'].strip()}\n실제 출력: {fail['actual'].strip()}\n\n버그가 있는 줄과 이유를 알려 줘."
+    return [{"role": "system", "content": LOC_SYSTEM}, {"role": "user", "content": LOC_EX_USER},
+            {"role": "assistant", "content": LOC_EX_ANSWER}, {"role": "user", "content": user}]
+
+
+def logic_leak(code, hint):
+    """고친 코드가 없는 논리 오류용 유출 규칙: 고치라는 말과 함께 학생 코드에 없는 코드 조각(따옴표·백틱 안)을 쓰면 유출."""
+    for s in re.split(r"(?<=[.?!])\s+|\n+", hint):
+        frags = re.findall(r"`([^`]+)`|\"([^\"]+)\"|'([^']+)'", s)
+        frags = [x for g in frags for x in g if x]
+        if DIRECTIVE.search(s) and any(re.sub(r"\s", "", f) not in re.sub(r"\s", "", code) for f in frags):
+            return True
+    return False
+
+
+# ---------------------------------------------------------------- 5. 세션: 학생 제출 하나
+class Session:
+    def __init__(self, tutor, code, task, tests):
+        self.t, self.code, self.task = tutor, code, task
+        self.run = compile_and_run(code, tests)
+        self.kind, self.info, self.cache, self.log = None, {}, {}, []
+        if self.run["status"] == "compile_error":
+            self.kind = "compile"
+            tpl = compile_template(self.run["stderr"])
+            self.info = {"template": tpl, "diag": tutor.diagnoser(code, self.run["stderr"]) if tutor.diagnoser else None}
+        elif self.run["status"] == "fail":
+            fails = [r for r in self.run["tests"] if r["kind"] != "pass"]
+            order = ["wrong", "crash", "timeout", "extra", "ws"]  # 값이 틀린 것을 먼저 다룬다
+            fail = sorted(fails, key=lambda r: order.index(r["kind"]))[0]
+            self.kind, self.info = "logic", {"fail": fail, "type": fail["kind"]}
+        else:
+            self.kind = "pass"
+
+    def summary(self):
+        if self.kind == "compile":
+            d = self.info["diag"]
+            tp = self.info["template"]
+            s = f"컴파일 오류 | {tp['line']}번째 줄 | 템플릿: {tp['template']}"
+            if d:
+                s += f" | 분류기: {'기타' if d['label'] is None else repr(d['label'])} (확신 {d['prob']:.2f})"
+            return s
+        if self.kind == "logic":
+            r = self.run["tests"]
+            return f"테스트 {sum(x['kind'] == 'pass' for x in r)}/{len(r)} 통과 | 처음 다룰 실패: {self.info['type']}"
+        return "모든 테스트 통과"
+
+    def hint(self, level):
+        if level in self.cache:
+            return self.cache[level]
+        t0 = time.time()
+        h = self._hint(level)
+        self.log.append({"level": level, "sec": round(time.time() - t0, 1), "hint": h})
+        self.cache[level] = h
+        return h
+
+    def _hint(self, level):
+        if self.kind == "pass":
+            return "모든 테스트를 통과했습니다. 잘했어요!"
+        if self.kind == "compile":
+            tp = self.info["template"]
+            if level == 1:
+                return tp["level1"]
+            if level == 2:
+                return tp["level2"]
+            return self._compile_l3()
+        f, typ = self.info["fail"], self.info["type"]
+        l1, l2, l3 = LOGIC_T[typ]
+        fill = dict(input=f["input"].strip() or "(없음)", expected=f["expected"].strip(), actual=f["actual"].strip())
+        if typ in ("ws", "extra"):  # 출력 형식 문제는 공백·줄바꿈을 그대로 보여 준다
+            fill = dict(input=fill["input"], expected=show(f["expected"]), actual=show(f["actual"]))
+        if level == 1:
+            return l1
+        if level == 2:
+            return l2.format(**fill)
+        if typ in ("ws", "extra"):
+            return l3
+        return self._logic_l3()
+
+    # ---- 3단계: 후보 3개(그리디 1 + 샘플 2) 중 검사 위반이 가장 적은 것, 모두 유출이면 기본 힌트
+    def _pick(self, cands, check):
+        scored = [(len(check(h)), any(("유출" in x or x == "코드블록") for x in check(h)), i, h) for i, h in enumerate(cands)]
+        ok = [s for s in scored if not s[1]]
+        self.info["l3_candidates"] = [(h, check(h)) for h in cands]
+        return min(ok)[3] if ok else None
+
+    def _compile_l3(self):
+        tp, d = self.info["template"], self.info["diag"]
+        line = tp["line"]
+        lines = self.code.split("\n")
+        buggy = lines[line - 1] if 0 < line <= len(lines) else ""
+        msg = ERR.search(self.run["stderr"]).group(2)
+        parts = [f"컴파일러가 가리킨 줄: {line}번째 줄 ({buggy.strip()})", f"컴파일러 메시지: {msg}"]
+        concrete = []
+        if d and d["label"]:
+            add, rem, concrete = describe_label(d["label"])
+            fix = []
+            if add:
+                fix.append("넣어야 할 것: " + ", ".join(add))
+            if rem:
+                fix.append("빼야 할 것: " + ", ".join(rem))
+            parts.append(f"오류 유형 분류기(확신 {d['prob']:.2f}): 이 줄 근처에서 " + " / ".join(fix))
+        if d:
+            parts.append("비슷한 과거 사례(참고만, 확정 진단 아님): " + " | ".join(f"{s['before']} → {s['after']}" for s in d["similar"]))
+        if not self.t.llm:
+            return DEFAULT_L3.format(line=line)
+        result = f"컴파일 오류 ({line}번째 줄): {msg}"
+        msgs = compile_messages(self.task, self.code, result, "\n".join(parts))
+        cands = [self.t.llm.chat(msgs)[0]] + [self.t.llm.chat(msgs, sample=True, seed=s)[0] for s in (1, 2)]
+        case = {"buggy_line": buggy, "fixed_lines": [buggy + " " + " ".join(concrete)], "fix": []}
+        best = self._pick(cands, lambda h: check_hint(case, h))
+        return best or DEFAULT_L3.format(line=line)
+
+    def _logic_l3(self):
+        f = self.info["fail"]
+        if not self.t.llm:
+            return LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
+        msgs = loc_messages(self.task, self.code, f)
+        raw = [self.t.llm.chat(msgs, max_new=120)[0]] + [self.t.llm.chat(msgs, max_new=120, sample=True, seed=s)[0] for s in (1, 2)]
+        cands = []
+        for r in raw:
+            m = re.search(r"줄\s*[:：]\s*(\d+)", r)
+            e = re.search(r"설명\s*[:：]\s*(.*)", r, re.S)
+            if not m or not e:
+                continue
+            expl = e.group(1).strip()
+            cands.append(f"{m.group(1)}번째 줄을 살펴보세요. {expl} 실패한 테스트의 입력으로 이 줄을 따라가면 값이 어떻게 달라지나요?")
+        self.info["l3_raw"] = raw
+
+        def check(h):
+            rs = check_hint({"buggy_line": "", "fixed_lines": [""], "fix": []}, h)
+            if logic_leak(self.code, h):
+                rs.append("수정방법 유출")
+            return rs
+        best = self._pick(cands, check) if cands else None
+        return best or LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
+
+
+class Tutor:
+    def __init__(self, model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv", load_models=True):
+        self.diagnoser = self.llm = None
+        if load_models:
+            t0 = time.time()
+            self.diagnoser = CompileDiagnoser(model_dir, tegcer_csv)
+            print(f"진단·검색 부품 로드 {time.time() - t0:.0f}초")
+            t0 = time.time()
+            self.llm = HintLLM()
+            print(f"Qwen2.5-Coder 7B 로드 {time.time() - t0:.0f}초")
+
+    def start(self, code, task="", tests=()):
+        return Session(self, code, task, list(tests))

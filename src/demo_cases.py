@@ -1,0 +1,21 @@
+"""시연·점검용 학생 제출 6개 (직접 작성, 퓨샷 예시·평가 데이터와 겹치지 않음). 컴파일 오류 3개, 논리 오류 3개."""
+DEMO = [
+    dict(id="c1-세미콜론", task="두 정수를 입력받아 합을 출력하시오.",
+         code='#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("%d\\n", a + b)\n    return 0;\n}',
+         tests=[("3 4\n", "7\n")]),
+    dict(id="c2-이름 오타", task="정수 N을 입력받아 1부터 N까지의 합을 출력하시오.",
+         code='#include <stdio.h>\n\nint main(void) {\n    int n, sum = 0;\n    scanf("%d", &n);\n    for (int i = 1; i <= n; i++) {\n        sum += i;\n    }\n    printf("%d\\n", sume);\n    return 0;\n}',
+         tests=[("4\n", "10\n")]),
+    dict(id="c3-대입과 비교", task="정수 하나를 입력받아 10이면 YES, 아니면 NO를 출력하시오.",
+         code='#include <stdio.h>\n\nint main(void) {\n    int x;\n    scanf("%d", &x);\n    if (x + 0 = 10)\n        printf("YES\\n");\n    else\n        printf("NO\\n");\n    return 0;\n}',
+         tests=[("10\n", "YES\n"), ("3\n", "NO\n")]),
+    dict(id="l1-반복 범위", task="정수 N을 입력받아 1부터 N까지의 곱(N!)을 출력하시오. N은 1 이상 10 이하이다.",
+         code='#include <stdio.h>\n\nint main(void) {\n    int n;\n    long long f = 1;\n    scanf("%d", &n);\n    for (int i = 1; i < n; i++) {\n        f *= i;\n    }\n    printf("%lld\\n", f);\n    return 0;\n}',
+         tests=[("1\n", "1\n"), ("4\n", "24\n"), ("5\n", "120\n")]),
+    dict(id="l2-최댓값 초기화", task="정수 3개를 입력받아 가장 큰 값을 출력하시오. 입력에는 음수도 있다.",
+         code='#include <stdio.h>\n\nint main(void) {\n    int x, max = 0;\n    for (int i = 0; i < 3; i++) {\n        scanf("%d", &x);\n        if (x > max)\n            max = x;\n    }\n    printf("%d\\n", max);\n    return 0;\n}',
+         tests=[("1 5 3\n", "5\n"), ("-4 -2 -9\n", "-2\n")]),
+    dict(id="l3-출력 형식", task="정수 두 개를 입력받아 합과 차를 한 줄에 공백 하나로 구분해 출력하시오.",
+         code='#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("%d  %d", a + b, a - b);\n    return 0;\n}',
+         tests=[("5 3\n", "8 2\n")]),
+]

@@ -9,7 +9,7 @@
 |---|---|---|
 | 김형근 | 진단·검색 | `experiments/tegcer/`, `results/tegcer/`, `experiments/datasets/`, `results/datasets/`, `experiments/logic/`, `results/logic/`, 분류기·검색 코드 (위치 정해지면 추가) |
 | 이완석 | 힌트 생성·검사 | `experiments/test_cases/`, `results/test_cases/`, `docs/logs/*_test_cases.md`, 힌트 프롬프트·검사기 코드 (위치 정해지면 추가) |
-| 공용 | — | `PROGRESS.md`, `docs/design.md`, `docs/file_ownership.md`, `README.md` |
+| 공용 | — | `PROGRESS.md`, `docs/design.md`, `docs/file_ownership.md`, `README.md`, `src/tutor.py`, `demo/` (전체 연결: 진단·검색 부분은 김형근, 힌트 프롬프트·검사 부분은 이완석이 고친다) |
 
 ## 진행 중인 작업
 완료된 작업은 `PROGRESS.md` 작업 로그를 본다.
@@ -17,5 +17,7 @@
 | 담당 | 작업 | 시작 |
 |---|---|---|
 | 이완석 | 퓨샷 예시 확충 (예정) | — |
+| 이완석 | "기타" 템플릿 블라인드 채점 40개 (`results/tegcer/other_templates_review_sample.csv`) | — |
+| 김형근 | 전체 연결 Colab 실행 확인 (`demo/tutor_demo.ipynb`) | 2026-11-12 |
 
 참고: `experiments/hint_quality/`의 기존 노트북 3개는 김형근이 만든 실험 기록이다. 힌트 프롬프트는 이완석 담당으로 넘어왔지만, 기록 보존을 위해 기존 노트북은 고치지 않고 새 파일로 이어 간다.
