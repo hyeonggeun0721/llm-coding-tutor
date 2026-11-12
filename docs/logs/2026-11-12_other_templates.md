@@ -32,7 +32,10 @@ UniXcoder 분류기는 시험 제출의 55.5%를 "기타"(확신 0.8 미만 또�
 | gcc 13 | 92.6% | 4.0% |
 
 - gcc 메시지는 형식이 다르다. 예: use of undeclared identifier 'X' → 'X' undeclared (first use in this function), expected ';' after expression → expected ';' before 'return'.
-- 진단(분류기 입력, 템플릿 선택)은 clang 메시지로 해야 한다. 설계 변경이라 팀 결정 대기.
+- 진단(분류기 입력, 템플릿 선택)은 clang 메시지로 해야 한다.
+
+## 결정 (2026-11-12)
+- 컴파일·실행 부품을 gcc에서 clang으로 바꾼다(팀 승인). Colab에는 `apt-get install -y clang`으로 설치한다.
 
 ## 한계
 - 기타 근사는 기준선으로 만든 것이라 UniXcoder가 실제로 넘기는 제출과 조금 다를 수 있다.
