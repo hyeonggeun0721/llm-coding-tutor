@@ -1,0 +1,39 @@
+=== e01_missing_semicolon.c
+error: expected ',' or ';' before 'printf'
+warning: unused variable 'a' [-Wunused-variable]
+=== e02_undeclared_var.c
+error: 'count' undeclared (first use in this function)
+=== e03_missing_include.c
+warning: implicit declaration of function 'printf' [-Wimplicit-function-declaration]
+warning: incompatible implicit declaration of built-in function 'printf' [-Wbuiltin-declaration-mismatch]
+=== e04_type_mismatch.c
+warning: initialization of 'int *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+warning: initializer-string for array of 'char' is too long
+warning: unused variable 's' [-Wunused-variable]
+=== e05_missing_brace.c
+error: expected declaration or statement at end of input
+=== e06_scanf_no_addr.c
+warning: format '%d' expects argument of type 'int *', but argument 2 has type 'int' [-Wformat=]
+warning: 'n' is used uninitialized [-Wuninitialized]
+=== e07_undefined_func.c
+warning: implicit declaration of function 'add' [-Wimplicit-function-declaration]
+=== e08_wrong_args.c
+error: too few arguments to function 'add'
+=== e09_assign_const.c
+error: assignment of read-only variable 'x'
+=== e10_missing_return.c
+warning: control reaches end of non-void function [-Wreturn-type]
+=== e11_array_oob_warn.c
+warning: variable 'a' set but not used [-Wunused-but-set-variable]
+warning: 'u' is used uninitialized [-Wuninitialized]
+=== e12_string_cmp.c
+warning: comparison with string literal results in unspecified behavior [-Waddress]
+warning: initialization of 'char' from 'char *' makes integer from pointer without a cast [-Wint-conversion]
+warning: unused variable 'c' [-Wunused-variable]
+=== e13_format_mismatch.c
+warning: format '%s' expects argument of type 'char *', but argument 2 has type 'int' [-Wformat=]
+warning: format '%d' expects a matching 'int' argument [-Wformat=]
+=== e14_redeclare.c
+error: redefinition of 'a'
+=== e15_main_missing_ret_type.c
+warning: return type defaults to 'int' [-Wimplicit-int]
