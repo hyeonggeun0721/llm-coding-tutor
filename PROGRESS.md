@@ -50,3 +50,4 @@
 - 2026-11-12: UniXcoder 분류기 학습 — 같은 틀린 진단 비율에서 기준선보다 맞는 진단 1~2%p 많음, 유형 56개·확신 기준 0.8 확정 → [docs/logs/2026-11-12_unixcoder_classifier.md](docs/logs/2026-11-12_unixcoder_classifier.md)
 - 2026-11-12: 유사 사례 검색 평가 — 미세 튜닝 UniXcoder가 가장 좋음(전체 top3 67.6%, 기타 제출 top3 48.7%), 분류기+검색 합계 59.1% → [docs/logs/2026-11-12_retrieval.md](docs/logs/2026-11-12_retrieval.md)
 - 2026-11-12: 논리 오류 데이터 탐색 — 의미 오답의 52%가 출력 형식 문제(규칙으로 진단 가능), 사람이 단 결함 라벨 334개 발견 → [docs/logs/2026-11-12_logic_errors.md](docs/logs/2026-11-12_logic_errors.md)
+- 2026-11-12: 논리 오류 진단 방향 확정 — 출력 비교 규칙 + 결함 라벨 검색, 군집화 제외. 발표 중심은 성능과 학습 효과 개선
