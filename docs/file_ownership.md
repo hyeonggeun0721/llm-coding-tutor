@@ -7,7 +7,7 @@
 
 | 담당 | 역할 | 파일·폴더 |
 |---|---|---|
-| 김형근 | 진단·검색 | `experiments/tegcer/`, `results/tegcer/`, 분류기·검색 코드 (위치 정해지면 추가) |
+| 김형근 | 진단·검색 | `experiments/tegcer/`, `results/tegcer/`, `experiments/datasets/`, `results/datasets/`, 분류기·검색 코드 (위치 정해지면 추가) |
 | 이완석 | 힌트 생성·검사 | `experiments/test_cases/`, `results/test_cases/`, `docs/logs/*_test_cases.md`, 힌트 프롬프트·검사기 코드 (위치 정해지면 추가) |
 | 공용 | — | `PROGRESS.md`, `docs/design.md`, `docs/file_ownership.md`, `README.md` |
 

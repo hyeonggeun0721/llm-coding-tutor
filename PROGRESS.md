@@ -43,3 +43,4 @@
 - 2026-11-12: 시험용 힌트 사례 50개 구축과 gcc 검증(50/50 통과), 기존 20개는 개발용으로 분리 → [docs/logs/2026-11-12_test_cases.md](docs/logs/2026-11-12_test_cases.md)
 - 2026-11-12: 단계별 정보 주입 확인 실험 — 드러냄은 절반으로 줄었지만 틀린 설명이 늘어 단독 채택 불가 → [docs/logs/2026-11-12_hint_levels_info.md](docs/logs/2026-11-12_hint_levels_info.md)
 - 2026-11-12: 힌트 단계 확정 — 3단계, 1·2단계는 유형별 템플릿, 3단계만 LLM ([docs/design.md](docs/design.md) 4.3)
+- 2026-11-12: C-Pack-IPAs 형식 확인(의미 오답 5,468개, 같은 학생 오답→정답 쌍 590개), DeepFix 데이터는 서버 접속 불가 → [docs/logs/2026-11-12_datasets.md](docs/logs/2026-11-12_datasets.md)
