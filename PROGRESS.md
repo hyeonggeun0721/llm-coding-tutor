@@ -44,3 +44,4 @@
 - 2026-11-12: 단계별 정보 주입 확인 실험 — 드러냄은 절반으로 줄었지만 틀린 설명이 늘어 단독 채택 불가 → [docs/logs/2026-11-12_hint_levels_info.md](docs/logs/2026-11-12_hint_levels_info.md)
 - 2026-11-12: 힌트 단계 확정 — 3단계, 1·2단계는 유형별 템플릿, 3단계만 LLM ([docs/design.md](docs/design.md) 4.3)
 - 2026-11-12: C-Pack-IPAs 형식 확인(의미 오답 5,468개, 같은 학생 오답→정답 쌍 590개), DeepFix 데이터는 서버 접속 불가 → [docs/logs/2026-11-12_datasets.md](docs/logs/2026-11-12_datasets.md)
+- 2026-11-12: 데이터 결정 — DeepFix 제외, 논리 오류 군집 이름은 C-Pack-IPAs 수정 쌍 590개로 붙임
