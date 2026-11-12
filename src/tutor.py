@@ -143,6 +143,16 @@ LOGIC_T = {
     "wrong": ("과제가 요구하는 조건(입력 범위, 계산 순서, 경계 값)을 다시 읽어 보세요. 작은 입력 하나를 골라 프로그램이 어떤 순서로 값을 바꾸는지 손으로 따라가 볼 수 있나요?",
               "다음 테스트에서 결과가 다릅니다.\n입력: {input}\n기대 출력: {expected}\n실제 출력: {actual}\n이 입력으로 프로그램을 한 줄씩 따라가면 어디서 값이 기대와 달라지나요?", None),
 }
+def link_template(code, stderr):
+    """clang -fsyntax 단계는 통과했지만 링크에서 실패한 경우 (정의되지 않은 함수 이름 등)."""
+    m = re.search(r"undefined reference to [`']([^'`]+)'", stderr) or re.search(r"symbol\(s\) not found|'([^']+)'", stderr)
+    name = m.group(1) if m and m.groups() and m.group(1) else "함수"
+    line = next((i for i, l in enumerate(code.split("\n"), 1) if name in l), 1)
+    return dict(template="링크 오류", line=line,
+                level1="함수를 부르려면 그 함수가 어딘가에 정확히 같은 이름으로 정의되어 있어야 할까요?",
+                level2=f"{line}번째 줄에서 부른 '{name}'와 정의되어 있는 함수 이름을 한 글자씩 비교해 보세요. 같은가요?")
+
+
 DEFAULT_L3 = "{line}번째 줄을 다시 한 번 천천히 읽어 보세요. 컴파일러 메시지가 말하는 문제가 이 줄의 어느 부분에서 생겼을까요?"
 
 
@@ -252,7 +262,7 @@ class Session:
         self.kind, self.info, self.cache, self.log = None, {}, {}, []
         if self.run["status"] == "compile_error":
             self.kind = "compile"
-            tpl = compile_template(self.run["stderr"])
+            tpl = compile_template(self.run["stderr"]) or link_template(code, self.run["stderr"])
             self.info = {"template": tpl, "diag": tutor.diagnoser(code, self.run["stderr"]) if tutor.diagnoser else None}
         elif self.run["status"] == "fail":
             fails = [r for r in self.run["tests"] if r["kind"] != "pass"]
@@ -321,12 +331,14 @@ class Session:
         self.info["l3_candidates"] = [(h, check(h)) for h in cands]
         return min(ok)[3] if ok else None
 
-    def _compile_l3(self):
+    def compile_diagnosis(self):
+        """3단계 LLM에 넣을 자동 진단 문장, 학생에게 보이는 결과 문장, 검사기용 사례, 줄 번호."""
         tp, d = self.info["template"], self.info["diag"]
         line = tp["line"]
         lines = self.code.split("\n")
         buggy = lines[line - 1] if 0 < line <= len(lines) else ""
-        msg = ERR.search(self.run["stderr"]).group(2)
+        m = ERR.search(self.run["stderr"])
+        msg = m.group(2) if m else self.run["stderr"].strip().split("\n")[-1][:200]
         parts = [f"컴파일러가 가리킨 줄: {line}번째 줄 ({buggy.strip()})", f"컴파일러 메시지: {msg}"]
         concrete = []
         if d and d["label"]:
@@ -339,11 +351,15 @@ class Session:
             parts.append(f"오류 유형 분류기(확신 {d['prob']:.2f}): 이 줄 근처에서 " + " / ".join(fix))
         if d:
             parts.append("비슷한 과거 사례(참고만, 확정 진단 아님): " + " | ".join(f"{s['before']} → {s['after']}" for s in d["similar"]))
+        result = f"컴파일 오류 ({line}번째 줄): {msg}"
+        case = {"buggy_line": buggy, "fixed_lines": [buggy + " " + " ".join(concrete)], "fix": []}
+        return "\n".join(parts), result, case, line
+
+    def _compile_l3(self):
+        diagnosis, result, case, line = self.compile_diagnosis()
         if not self.t.llm:
             return DEFAULT_L3.format(line=line)
-        result = f"컴파일 오류 ({line}번째 줄): {msg}"
-        msgs = compile_messages(self.task, self.code, result, "\n".join(parts))
-        case = {"buggy_line": buggy, "fixed_lines": [buggy + " " + " ".join(concrete)], "fix": []}
+        msgs = compile_messages(self.task, self.code, result, diagnosis)
         check = lambda h: check_hint(case, h)
         cands = self._generate(lambda smp, seed: self.t.llm.chat(msgs, sample=smp, seed=seed)[0], check)
         best = self._pick(cands, check)
