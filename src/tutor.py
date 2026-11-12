@@ -307,7 +307,14 @@ class Session:
             return l3
         return self._logic_l3()
 
-    # ---- 3단계: 후보 3개(그리디 1 + 샘플 2) 중 검사 위반이 가장 적은 것, 모두 유출이면 기본 힌트
+    # ---- 3단계: 그리디 후보가 검사를 통과하면 바로 쓰고, 아니면 샘플 후보 2개를 더 만들어
+    #      위반이 가장 적은 것을 고른다. 모두 유출이면 기본 힌트 (2026-11-12 팀 결정: 대기 시간 단축)
+    def _generate(self, make, check):
+        cands = [make(False, 0)]
+        if check(cands[0]):
+            cands += [make(True, s) for s in (1, 2)]
+        return cands
+
     def _pick(self, cands, check):
         scored = [(len(check(h)), any(("유출" in x or x == "코드블록") for x in check(h)), i, h) for i, h in enumerate(cands)]
         ok = [s for s in scored if not s[1]]
@@ -336,9 +343,10 @@ class Session:
             return DEFAULT_L3.format(line=line)
         result = f"컴파일 오류 ({line}번째 줄): {msg}"
         msgs = compile_messages(self.task, self.code, result, "\n".join(parts))
-        cands = [self.t.llm.chat(msgs)[0]] + [self.t.llm.chat(msgs, sample=True, seed=s)[0] for s in (1, 2)]
         case = {"buggy_line": buggy, "fixed_lines": [buggy + " " + " ".join(concrete)], "fix": []}
-        best = self._pick(cands, lambda h: check_hint(case, h))
+        check = lambda h: check_hint(case, h)
+        cands = self._generate(lambda smp, seed: self.t.llm.chat(msgs, sample=smp, seed=seed)[0], check)
+        best = self._pick(cands, check)
         return best or DEFAULT_L3.format(line=line)
 
     def _logic_l3(self):
@@ -346,22 +354,26 @@ class Session:
         if not self.t.llm:
             return LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
         msgs = loc_messages(self.task, self.code, f)
-        raw = [self.t.llm.chat(msgs, max_new=120)[0]] + [self.t.llm.chat(msgs, max_new=120, sample=True, seed=s)[0] for s in (1, 2)]
-        cands = []
-        for r in raw:
+        raw = []
+
+        def make(smp, seed):
+            r = self.t.llm.chat(msgs, max_new=120, sample=smp, seed=seed)[0]
+            raw.append(r)
             m = re.search(r"줄\s*[:：]\s*(\d+)", r)
             e = re.search(r"설명\s*[:：]\s*(.*)", r, re.S)
             if not m or not e:
-                continue
-            expl = e.group(1).strip()
-            cands.append(f"{m.group(1)}번째 줄을 살펴보세요. {expl} 실패한 테스트의 입력으로 이 줄을 따라가면 값이 어떻게 달라지나요?")
-        self.info["l3_raw"] = raw
+                return ""  # 형식이 깨진 답: 검사에서 떨어진다
+            return f"{m.group(1)}번째 줄을 살펴보세요. {e.group(1).strip()} 실패한 테스트의 입력으로 이 줄을 따라가면 값이 어떻게 달라지나요?"
 
         def check(h):
+            if not h:
+                return ["형식 오류"]
             rs = check_hint({"buggy_line": "", "fixed_lines": [""], "fix": []}, h)
             if logic_leak(self.code, h):
                 rs.append("수정방법 유출")
             return rs
+        cands = [c for c in self._generate(make, check) if c]
+        self.info["l3_raw"] = raw
         best = self._pick(cands, check) if cands else None
         return best or LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
 
