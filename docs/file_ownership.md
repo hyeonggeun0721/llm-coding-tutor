@@ -18,6 +18,5 @@
 |---|---|---|
 | 이완석 | 퓨샷 예시 확충 (예정) | — |
 | 이완석 | "기타" 템플릿 블라인드 채점 40개 (`results/tegcer/other_templates_review_sample.csv`) | — |
-| 김형근 | 전체 연결 Colab 실행 확인 (`demo/tutor_demo.ipynb`) | 2026-11-12 |
 
 참고: `experiments/hint_quality/`의 기존 노트북 3개는 김형근이 만든 실험 기록이다. 힌트 프롬프트는 이완석 담당으로 넘어왔지만, 기록 보존을 위해 기존 노트북은 고치지 않고 새 파일로 이어 간다.
