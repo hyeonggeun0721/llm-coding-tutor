@@ -1,0 +1,37 @@
+사례 97개
+조건 A: 적중 34.0%, ±1줄 46.4%
+조건 B: 적중 52.6%, ±1줄 73.2%
+조건 C: 적중 60.8%, ±1줄 81.4%
+McNemar A vs B: A만 맞음 2, B만 맞음 20, p = 0.0001
+McNemar B vs C: B만 맞음 4, C만 맞음 12, p = 0.0768
+McNemar A vs C: A만 맞음 2, C만 맞음 28, p = 0.0000
+
+결함 유형별 적중 (조건 C, 사례 5개 이상인 유형, 한 사례가 여러 유형에 들어갈 수 있음)
+  Incorrect Output: 39개, A 28% / B 67% / C 67%
+  Wrong Comparison Operator: 18개, A 28% / B 44% / C 50%
+  Presentation Error: 13개, A 31% / B 46% / C 62%
+  Wrong Expression: 13개, A 23% / B 46% / C 38%
+  Variable Misuse: 11개, A 55% / B 64% / C 73%
+  Uninitialized Variable: 11개, A 9% / B 18% / C 36%
+  Incorrect Input: 9개, A 89% / B 89% / C 100%
+  Missing Variable: 9개, A 44% / B 44% / C 33%
+  Wrong Literal: 8개, A 25% / B 38% / C 75%
+  Missing Expression: 8개, A 38% / B 38% / C 25%
+  Missing Instruction: 5개, A 20% / B 20% / C 20%
+  Missing Instructions: 5개, A 0% / B 20% / C 40%
+
+설명의 정답 유출 (사람이 고친 코드 기준; 학생 코드에 이미 있는 토큰은 세지 않음)
+  조건 A: 4/97 (4.1%) {'고칠 토큰 지시': 3, '코드블록': 1}
+  조건 B: 10/97 (10.3%) {'고친 줄 그대로': 2, '고칠 토큰 지시': 8}
+  조건 C: 15/97 (15.5%) {'고칠 토큰 지시': 11, '고친 줄 그대로': 3, '코드블록': 1}
+
+조건 C 유출 예 3개
+  [ex02-stu_085-sub_004] 고칠 토큰 지시: '줄: 11\n설명: 출력 형식이 잘못되었습니다. `\\n` 대신에 `"\\n"`을 사용해야 합니다.'
+  [ex02-stu_085-sub_008] 고칠 토큰 지시: '줄: 11\n설명: 출력 형식이 잘못되었습니다. `\\n` 대신에 `"\\n"`을 사용해야 합니다.'
+  [ex03-stu_011-sub_003] 고칠 토큰 지시: '줄: 9\n설명: "Yes" 대신 "yes"로 출력해야 합니다. C 언어에서는 문자열 비교 시 대소문자 구분이 이루어지므로, "Yes"와 "yes"는 다른 문자열로 인식됩니다.'
+
+조건 C 적중 예 2개 / 빗나간 예 2개
+  [ex01-stu_005-sub_002] 결함 줄 [5] 유형 ['Wrong Initialization'] -> '줄: 5\n설명: scanf 함수는 입력을 받아들이는 함수이므로, 그 결과를 변수에 저장하는 것이 아니라 입력된 값 자체를 저장해야 합니다. 따라서, maior = scanf("%d", &n); 이 부분이 잘못되었습니다. 정상적인 코드는 scanf("%d", &n); 이어야 합니다.'
+  [ex01-stu_020-sub_003] 결함 줄 [9, 12, 21] 유형 ['Incorrect Output', 'Incorrect Output', 'Incomplete Binary Operation'] -> '줄: 12\n설명: if-else 구조가 중첩되어 있어, 입력된 숫자 중 가장 큰 수를 찾지 못하고 있습니다. 각각의 if-else 구조를 분리하여 코드를 수정해야 합니다.'
+  [ex01-stu_048-sub_001] 결함 줄 [6, 11, 13] 유형 ['Incorrect Output', 'Incorrect Output', 'Variable Misuse'] -> '줄: 18\n설명: while 문의 조건이 잘못되어 있습니다. 현재는 2번의 입력을 받아야 하는데, 실제로는 3번의 입력을 받아야 합니다. 따라서 while (cont < 2) 대신 while (cont < 3)로 수정해야 합니다.'
+  [ex01-stu_063-sub_003] 결함 줄 [12] 유형 ['Missing Output'] -> '줄: 6\n설명: 초기화된 변수 maior가 0으로 설정되어 있어서, 입력된 숫자 중 음수나 0이 입력될 경우 잘못된 결과가 출력됩니다. 이 문제를 해결하려면 maior를 입력받을 때 첫 번째로 입력되는 숫자로 초기화해야 합니다.'
