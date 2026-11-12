@@ -1,0 +1,15 @@
+GPU: Tesla T4
+드라이브 연결 실패, 런타임 디스크에 저장합니다: ValueError('mount failed')
+사용 가능한 행 21117개 | 학습 16893 / 시험 4224 | 전체 유형 4312가지
+epoch 1/3 loss 1.272 (100초)
+epoch 2/3 loss 0.616 (203초)
+epoch 3/3 loss 0.481 (309초)
+분류기 확인 (확신 0.8) | 맞는 구체적 진단 40.1% | 틀린 구체적 진단 4.4%  (지난 실험: 39.9% / 4.6%)
+저장 위치: /content/unixcoder_k56 | ['config.json', 'index_embeddings.npy', 'index_meta.json', 'labels.json', 'model.safetensors', 'tokenizer.json', 'tokenizer_config.json']
+시험 4224개 | 분류기가 기타로 넘긴 제출 2346개 (55.5%) | 실제 유형이 56개 밖 1817개
+검색 방식 | 전체 top1 | 전체 top3 | 기타로 넘어간 제출 top1 | top3 | 56개 밖 유형 top1 | top3
+RET TF-IDF | 43.0% | 56.2% | 24.2% | 35.8% | 19.7% | 27.7%
+RET UniXcoder 원본 | 45.0% | 57.8% | 21.7% | 35.3% | 15.6% | 25.0%
+RET UniXcoder 미세 튜닝 | 57.4% | 67.6% | 34.2% | 48.7% | 26.6% | 36.9%
+COMBINED (UniXcoder 미세 튜닝) | 분류기 맞음 40.1% + 검색 1위 같은 유형 19.0% = 59.1% | 분류기 틀림 4.4%, 검색 1위 다른 유형 36.5%
+ALL_DONE
