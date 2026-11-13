@@ -1,0 +1,11 @@
+﻿참가자,묶음,1차 본 문제,1차 도구,1차 전이 문제,2차 본 문제,2차 도구,2차 전이 문제
+P01,G1,P,튜터,P2,Q,ChatGPT,Q2
+P02,G2,P,ChatGPT,P2,Q,튜터,Q2
+P03,G3,Q,튜터,Q2,P,ChatGPT,P2
+P04,G4,Q,ChatGPT,Q2,P,튜터,P2
+P05,G1,P,튜터,P2,Q,ChatGPT,Q2
+P06,G2,P,ChatGPT,P2,Q,튜터,Q2
+P07,G3,Q,튜터,Q2,P,ChatGPT,P2
+P08,G4,Q,ChatGPT,Q2,P,튜터,P2
+P09,G1,P,튜터,P2,Q,ChatGPT,Q2
+P10,G2,P,ChatGPT,P2,Q,튜터,Q2
