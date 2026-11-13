@@ -1,0 +1,588 @@
+{
+ "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+ "tutor_flags": "-w",
+ "message_flags": "-Wall -Wextra",
+ "cases": [
+  {
+   "id": "S01",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s01.c:5:20: error: expected ';' after expression",
+   "clang_error_line": 5,
+   "line_no": 5,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S02",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s02.c:4:10: error: expected ';' at end of declaration",
+   "clang_error_line": 4,
+   "line_no": 4,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S03",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s03.c:7:2: error: expected '}'",
+   "clang_error_line": 7,
+   "line_no": 5,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S04",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [
+    "s04.c:8:9: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]"
+   ],
+   "clang_first_error": "s04.c:9:5: error: expected expression",
+   "clang_error_line": 9,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S05",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s05.c:7:20: error: use of undeclared identifier 'Area'; did you mean 'area'?",
+   "clang_error_line": 7,
+   "line_no": 7,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S06",
+   "gcc_kind": "link_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s06.c:4:5: error: call to undeclared function 'pritnf'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+   "clang_error_line": 4,
+   "line_no": 4,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S07",
+   "gcc_kind": "warning",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s07.c:3:5: error: call to undeclared library function 'scanf' with type 'int (const char *restrict, ...)'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+   "clang_error_line": 3,
+   "line_no": 1,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S08",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s08.c:7:25: error: expected ')'",
+   "clang_error_line": 7,
+   "line_no": 7,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S09",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s09.c:6:19: error: expected ')'",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S10",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s10.c:6:23: error: invalid '<=' at end of declaration; did you mean '='?",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S11",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [
+    "s11.c:6:32: warning: expression result unused [-Wunused-value]"
+   ],
+   "clang_first_error": "s11.c:6:28: error: expected ')'",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S12",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s12.c:6:21: error: called object type 'int' is not a function or function pointer",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S13",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s13.c:6:20: error: use of undeclared identifier 'i'",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S14",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [
+    "s14.c:6:22: warning: format specifies type 'double' but the argument has type 'int' [-Wformat]"
+   ],
+   "clang_first_error": "s14.c:6:22: error: call to undeclared function 'average'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S15",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s15.c:14:27: error: too few arguments to function call, expected 2, have 1",
+   "clang_error_line": 14,
+   "line_no": 14,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S16",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s16.c:5:11: error: expected expression",
+   "clang_error_line": 5,
+   "line_no": 5,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S17",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s17.c:6:10: error: array type 'char[10]' is not assignable",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S18",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [
+    "s18.c:4:12: warning: missing terminating '\"' character [-Winvalid-pp-token]"
+   ],
+   "clang_first_error": "s18.c:4:12: error: expected expression",
+   "clang_error_line": 4,
+   "line_no": 4,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S19",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s19.c:7:9: error: redefinition of 'sum'",
+   "clang_error_line": 7,
+   "line_no": 7,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S20",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s20.c:8:7: error: call to undeclared function 'elseif'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+   "clang_error_line": 8,
+   "line_no": 8,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S21",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [
+    "s21.c:10:5: warning: a function declaration without a prototype is deprecated in all versions of C and is treated as a zero-parameter prototype in C23, conflicting with a previous declaration [-Wdeprecated-non-prototype]"
+   ],
+   "clang_first_error": "s21.c:10:12: error: expected parameter declarator",
+   "clang_error_line": 10,
+   "line_no": 9,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S22",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s22.c:6:45: error: invalid operands to binary expression ('double' and 'int')",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S23",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s23.c:6:19: error: expected ')'",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S24",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s24.c:10:11: error: expected ':' after 'case'",
+   "clang_error_line": 10,
+   "line_no": 10,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S25",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s25.c:6:13: error: variable-sized object may not be initialized",
+   "clang_error_line": 6,
+   "line_no": 6,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S26",
+   "gcc_kind": "compile_error",
+   "tutor_kind": "compile_error",
+   "clang_warnings": [],
+   "clang_first_error": "s26.c:13:9: error: initializing 'int' with an expression of incompatible type 'void'",
+   "clang_error_line": 13,
+   "line_no": 13,
+   "actual_output": null,
+   "fixed_ok": true
+  },
+  {
+   "id": "S27",
+   "gcc_kind": "warning",
+   "tutor_kind": "crash",
+   "clang_warnings": [
+    "s27.c:5:24: warning: format specifies type 'int *' but the argument has type 'int' [-Wformat]",
+    "s27.c:5:24: warning: variable 'b' is uninitialized when used here [-Wuninitialized]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 5,
+   "actual_output": "",
+   "fixed_ok": true
+  },
+  {
+   "id": "S28",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s28.c:6:24: warning: more '%' conversions than data arguments [-Wformat-insufficient-args]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "2 + 3 = 0\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S29",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s29.c:5:17: warning: format specifies type 'int *' but the argument has type 'double *' [-Wformat]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 5,
+   "actual_output": "0.0\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S30",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s30.c:6:11: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "nonzero\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S31",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s31.c:9:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 8,
+   "actual_output": "32586\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S32",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s32.c:7:16: warning: result of comparison against a string literal is unspecified (use an explicit string comparison function instead) [-Wstring-compare]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 7,
+   "actual_output": "NO\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S33",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 5,
+   "actual_output": "0\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S34",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s34.c:6:22: warning: format specifies type 'double' but the argument has type 'int' [-Wformat]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "0.00\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S35",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "1\n2\n3\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S36",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "0\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S37",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s37.c:6:32: warning: for loop has empty body [-Wempty-body]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "Hi\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S38",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s38.c:6:15: warning: if statement has empty body [-Wempty-body]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "negative\ndone\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S39",
+   "gcc_kind": "warning",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 8,
+   "actual_output": "small\nmedium\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S40",
+   "gcc_kind": "logic",
+   "tutor_kind": "timeout",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 8,
+   "actual_output": "",
+   "fixed_ok": true
+  },
+  {
+   "id": "S41",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [
+    "s41.c:6:20: warning: overlapping comparisons always evaluate to true [-Wtautological-overlap-compare]"
+   ],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "valid\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S42",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "12\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S43",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "2 2\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S44",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 7,
+   "actual_output": "21 \n\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S45",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 4,
+   "actual_output": "0\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S46",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 4,
+   "actual_output": "0\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S47",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 7,
+   "actual_output": "***\n***\n***\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S48",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 3,
+   "actual_output": "1 2\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S49",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "even\n",
+   "fixed_ok": true
+  },
+  {
+   "id": "S50",
+   "gcc_kind": "logic",
+   "tutor_kind": "wrong_output",
+   "clang_warnings": [],
+   "clang_first_error": null,
+   "clang_error_line": null,
+   "line_no": 6,
+   "actual_output": "62\n",
+   "fixed_ok": true
+  }
+ ]
+}

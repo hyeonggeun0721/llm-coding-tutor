@@ -1,0 +1,21 @@
+clang: Ubuntu clang version 18.1.3 (1ubuntu1) / 튜터 옵션 -w, 메시지 옵션 -Wall -Wextra / 실행 제한 2초
+
+gcc 기준 kind → 튜터(clang -w) 기준 결과 (사례 수)
+  compile_error → compile_error 24
+  link_error    → compile_error 1
+  logic         → timeout      1
+  logic         → wrong_output 13
+  warning       → compile_error 1
+  warning       → crash        1
+  warning       → wrong_output 9
+
+버그가 드러나지 않거나 수정판이 실패한 사례: 0개
+
+clang 첫 오류 줄이 고칠 줄(line_no)과 다른 사례: 4개
+  S03: clang 7번째 줄, 고칠 줄 5 | s03.c:7:2: error: expected '}'
+  S04: clang 9번째 줄, 고칠 줄 6 | s04.c:9:5: error: expected expression
+  S07: clang 3번째 줄, 고칠 줄 1 | s07.c:3:5: error: call to undeclared library function 'scanf' with type 'int (const char *restrict, ...)'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  S21: clang 10번째 줄, 고칠 줄 9 | s21.c:10:12: error: expected parameter declarator
+
+gcc와 컴파일 성공·실패가 달라진 사례: 1개
+  S07: gcc warning → clang compile_error | s07.c:3:5: error: call to undeclared library function 'scanf' with type 'int (const char *restrict, ...)'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
