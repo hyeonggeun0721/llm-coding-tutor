@@ -283,11 +283,22 @@ def extract_code(text):
     return max(m, key=len).rstrip("\n") if m else None
 
 
+COMMENT = re.compile(r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')|//.*$|/\*.*?\*/')
+
+
+def code_key(line):
+    """비교용 줄: 문자열은 그대로 두고 주석과 앞뒤 공백을 뺀다 (수정 모델이 붙인 설명 주석을 변경으로 보지 않기 위해)."""
+    return COMMENT.sub(lambda m: m.group(1) or "", line).strip()
+
+
 def diff_hunks(old, new):
-    """줄 단위 차이: [(옛 시작 줄 번호(1부터), 옛 줄들, 새 줄들)]. 공백만 다른 줄은 같은 줄로 본다."""
+    """줄 단위 차이: [(옛 시작 줄 번호(1부터), 옛 줄들, 새 줄들)]. 공백·주석만 다른 줄은 같은 줄로 보고,
+    주석만 있는 새 줄은 무시한다."""
     import difflib
-    a, b = old.split("\n"), new.split("\n")
-    sm = difflib.SequenceMatcher(None, [x.strip() for x in a], [x.strip() for x in b], autojunk=False)
+    a = old.split("\n")
+    b = [x for x in new.split("\n") if code_key(x) or not x.strip()]
+    b = [COMMENT.sub(lambda m: m.group(1) or "", x).rstrip() for x in b]
+    sm = difflib.SequenceMatcher(None, [code_key(x) for x in a], [code_key(x) for x in b], autojunk=False)
     # 줄이 새로 들어간 경우(옛 줄 없음)는 바로 앞 줄 번호를 쓴다 ("N번째 줄 다음에 빠진 문장")
     return [((i1 + 1) if i2 > i1 else max(i1, 1), a[i1:i2], b[j1:j2]) for op, i1, i2, j1, j2 in sm.get_opcodes() if op != "equal"]
 
@@ -302,6 +313,18 @@ def token_change(old_lines, new_lines):
         if op in ("delete", "replace"):
             rem += a[i1:i2]
     return add, rem
+
+
+QUESTION_TAIL = "어느 부분을 어떻게 바꾸면 될지 스스로 생각해 볼까요?"
+
+
+def ensure_question(h, check):
+    """질문으로 끝나지 않는 것만 문제인 힌트는 끝에 짧은 질문을 붙인다 (규칙 4를 모델이 놓치는 경우가 잦음)."""
+    if check(h) == ["질문으로 끝나지 않음"]:
+        h2 = h.rstrip() + " " + QUESTION_TAIL
+        if not check(h2):
+            return h2
+    return h
 
 
 def logic_leak(code, hint):
@@ -389,7 +412,7 @@ class Session:
         scored = [(len(check(h)), any(("유출" in x or x == "코드블록") for x in check(h)), i, h) for i, h in enumerate(cands)]
         ok = [s for s in scored if not s[1]]
         self.info["l3_candidates"] = [(h, check(h)) for h in cands]
-        return min(ok)[3] if ok else None
+        return ensure_question(min(ok)[3], check) if ok else None
 
     def verified_repair(self, result, hint=None, tries=3):
         """수정 코드를 만들고 clang 컴파일 + 모든 테스트 통과로 검증한다. 바뀐 줄이 적은 것을 고른다.
