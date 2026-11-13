@@ -28,7 +28,7 @@
 | 이완석 | 검사기 개발용 유출 20개·경계 15개 사람 확인 (`results/hint_checker/dev_review_sheet.csv`) | 2026-11-13 |
 | 이완석 | 개선 2번에서 걸러진 후보 힌트 20개 품질 확인 (김형근 준비 후) | — |
 | 이완석 | 유출 판정 기준 초안 (`docs/leak_criteria_draft.md`, 김형근 검토 후 design.md 반영) | 2026-11-13 |
-| 김형근·이완석 | 3단계 힌트 블라인드 채점 80행 (`results/eval/blind_scoring_sheet.csv`, 각자 채점 후 맞춤) | — |
+| 김형근·이완석 | 3단계 힌트 블라인드 채점 **v2** 80행 (`results/eval/blind_v2_sheet.csv`, 안내 [blind_scoring_v2_guide.md](blind_scoring_v2_guide.md), 엄격 유출 기준). 각자 채점해 `blind_v2_sheet_김형근.csv` / `blind_v2_sheet_이완석.csv`로 저장. v1 채점지는 쓰지 않음 | — |
 | 이완석 | "기타" 템플릿 블라인드 채점 40개 (`results/tegcer/other_templates_review_sample.csv`) | — |
 
 참고: `experiments/hint_quality/`의 기존 노트북 3개는 김형근이 만든 실험 기록이다. 힌트 프롬프트는 이완석 담당으로 넘어왔지만, 기록 보존을 위해 기존 노트북은 고치지 않고 새 파일로 이어 간다.

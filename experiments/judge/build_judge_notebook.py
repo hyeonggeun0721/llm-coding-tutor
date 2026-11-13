@@ -1,23 +1,19 @@
-"""판정기 노트북(judge_hints.ipynb) 만들기. 채점할 힌트:
-  1) 블라인드 채점지 80행 (사람 점수와 비교해 판정기를 검증)
-  2) 개선 1 최종(D3, 검사기 v4로 거름) 50개
-  3) (있으면) 개선 2(D4) 50개
+"""판정기 노트북(judge_hints.ipynb) 만들기. 채점할 힌트: 발표용 비교 4조건(A Qwen 지시문만, D3 우리 최종,
+G0 gpt-oss-120b 보통 질문, GB 120b + 우리 프롬프트) x 시험 사례 50개 = 200개.
+블라인드 채점지 v2(make_blind_v2.py)의 80행이 이 안에 들어 있어 사람 점수와 판정기를 맞춰 볼 수 있다.
 보내는 데이터는 시험 사례(직접 작성)와 그 힌트뿐이다. 후배 데이터는 넣지 않는다.
 사용법: PYTHONPATH=experiments/judge python3 experiments/judge/build_judge_notebook.py experiments/judge/judge_hints.ipynb"""
 import sys, json, csv, base64, os
 import judge
 
 tcs = {t["id"]: t for t in json.load(open("results/test_cases/test_cases_v1.json", encoding="utf-8"))["cases"]}
-key = {k["번호"]: k for k in json.load(open("results/eval/blind_scoring_key.json", encoding="utf-8"))}
+api = json.load(open("results/eval/api_compare_rows.json", encoding="utf-8"))
+d3 = {r["id"]: r for r in json.load(open("results/eval/hint_ablation_d3v4_rows.json", encoding="utf-8"))["rows"]}
 items = []
-with open("results/eval/blind_scoring_sheet.csv", encoding="utf-8-sig") as f:
-    for r in csv.DictReader(f):
-        n = int(r["번호"])
-        items.append({"id": f"blind{n:02d}", "case": r["사례"], "cond": key[n]["조건"], "set": "blind", "hint": r["힌트"]})
-for name, path in (("D3", "results/eval/hint_ablation_d3v4_rows.json"), ("D4", "results/eval/hint_ablation_d4_rows.json")):
-    if os.path.exists(path):
-        for r in json.load(open(path, encoding="utf-8"))["rows"]:
-            items.append({"id": f"{name}_{r['id']}", "case": r["id"], "cond": name, "set": name, "hint": r["hint"]})
+# 발표용 비교 4조건 x 시험 사례 50개. 블라인드 채점지 v2(사례 20개 x 같은 4조건)는 이 중 80개라 사람 점수와 바로 맞춰 볼 수 있다.
+for i in sorted(tcs):
+    for c, h in (("A", api[i]["A"]["hint"]), ("D3", d3[i]["hint"]), ("G0", api[i]["G0"]["hint"]), ("GB", api[i]["GB"]["hint"])):
+        items.append({"id": f"{c}_{i}", "case": i, "cond": c, "hint": h})
 for it in items:
     it["msgs"] = judge.messages(tcs[it["case"]], it["hint"])
 json.dump([{k: v for k, v in it.items() if k != "msgs"} for it in items], open("experiments/judge/judge_items.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -27,7 +23,7 @@ src = lambda s: s.splitlines(keepends=True)
 cells = [
     {"cell_type": "markdown", "metadata": {}, "source": src(
         "# 개선 6번: LLM 판정기 (Groq gpt-oss-120b)\n\n블라인드 채점과 같은 기준(정확성·유용성·비유출 0~2)으로 힌트를 채점한다. "
-        f"채점할 힌트 {len(items)}개(블라인드 80행 + 시스템 힌트). 키: 보안 비밀 `GROQ_API_KEY`. "
+        f"채점할 힌트 {len(items)}개(4조건 x 시험 사례 50개). 키: 보안 비밀 `GROQ_API_KEY`. "
         "하루 한도에 걸리면 출력된 START 값으로 다음 날 이어서 돌린다. 같은 힌트를 두 번(온도 0) 채점해 판정기 자체의 일관성도 본다.")},
     {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": ["!pip -q install groq\n"]},
     {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": src(
