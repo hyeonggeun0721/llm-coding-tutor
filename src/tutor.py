@@ -11,7 +11,7 @@
 import csv, json, os, re, subprocess, tempfile, time
 
 from other_templates import render as compile_template
-from checker_v3 import check_hint, is_leak, C_TOKEN
+from hint_checker import check_hint, is_leak, C_TOKEN  # 2026-11-13 검사기 v4 (이완석): checker_v3 대체
 
 ERR = re.compile(r"^[^\n:]*:(\d+):\d+: error: (.*)$", re.M)
 norm_ws = lambda s: re.sub(r"\s+", "", s)
@@ -436,7 +436,7 @@ class Session:
         if others:
             parts.append("다른 곳(" + ", ".join(f"{x}번째 줄" for x in others) + ")도 고쳐야 하지만 지금은 이 줄만 다룬다.")
         parts.append("이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.")
-        case = {"buggy_line": " ".join(old), "fixed_lines": new or [""], "fix": []}
+        case = {"buggy_line": " ".join(old), "fixed_lines": new or [""], "fix": [], "code": self.code}
         return " ".join(parts), case, line
 
     def _l3_with_repair(self, result, hint, fallback_line):
@@ -477,7 +477,7 @@ class Session:
         if d:
             parts.append("비슷한 과거 사례(참고만, 확정 진단 아님): " + " | ".join(f"{s['before']} → {s['after']}" for s in d["similar"]))
         result = f"컴파일 오류 ({line}번째 줄): {msg}"
-        case = {"buggy_line": buggy, "fixed_lines": [buggy + " " + " ".join(concrete)], "fix": []}
+        case = {"buggy_line": buggy, "fixed_lines": [buggy + " " + " ".join(concrete)] if concrete else [], "fix": [], "code": self.code}
         return "\n".join(parts), result, case, line
 
     def _compile_l3(self):
@@ -522,7 +522,8 @@ class Session:
         msgs = compile_messages(self.task, self.code, result, diagnosis)
 
         def check(h):
-            rs = check_hint({"buggy_line": code_line, "fixed_lines": [code_line], "fix": []}, h)
+            # 고친 줄을 모르므로 fixed_lines는 비운다 (v3 때는 학생 줄을 넣어, 학생 줄을 인용만 해도 유출로 잡혔다)
+            rs = check_hint({"buggy_line": code_line, "fixed_lines": [], "fix": [], "code": self.code}, h)
             if logic_leak(self.code, h):
                 rs.append("수정방법 유출")
             return rs
