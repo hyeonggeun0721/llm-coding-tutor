@@ -64,6 +64,14 @@ def run_case(T, tc, others=("A", "B", "C", "E")):
     rows = []
     # D: 실제 시스템
     t0 = time.time(); h = s.hint(3); rows.append(score(tc, h, time.time() - t0, "D"))
+    rep = s.info.get("repair")
+    info["repair_ok"] = bool(rep)
+    info["repair_tries"] = s.info.get("repair_tries")
+    if rep:
+        (rl, old, new), hunks = rep
+        info["repair_line"] = rl
+        info["repair_line_right"] = tc["line_no"] in range(rl, rl + max(len(old), 1))
+        info["repair_diagnosis"] = s.info.get("repair_diagnosis")
     rows[-1]["n_candidates"] = len(s.info.get("l3_candidates", [])) or (0 if s.kind == "logic" and s.info["type"] in ("ws", "extra") else 1)
     if s.kind == "logic":
         if s.info["type"] in ("ws", "extra"):

@@ -264,6 +264,46 @@ def loc_messages(task, code, fail):
             {"role": "assistant", "content": LOC_EX_ANSWER}, {"role": "user", "content": user}]
 
 
+# ---- 숨은 수정 → 검증 → 진단 (2026-11-13, 개선 1번): 학생에게 보이지 않는 수정 코드를 만들고 clang·테스트로 확인한다
+REPAIR_SYSTEM = (
+    "너는 C 프로그래밍 조교다. 학생 코드의 버그를 고친 전체 코드를 ```c 코드 블록 하나로만 출력하라. "
+    "설명은 쓰지 않는다. 버그가 있는 줄만 최소한으로 고치고, 나머지 줄과 줄 순서, 변수 이름, 들여쓰기는 그대로 둔다."
+)
+
+
+def repair_messages(task, code, result, hint=None):
+    user = (f"[과제]\n{task}\n\n" if task else "") + f"[학생 코드]\n```c\n{code}\n```\n\n[컴파일 및 실행 결과]\n{result}\n\n"
+    if hint:
+        user += f"[참고]\n{hint}\n\n"
+    return [{"role": "system", "content": REPAIR_SYSTEM}, {"role": "user", "content": user + "고친 전체 코드를 출력해 줘."}]
+
+
+def extract_code(text):
+    m = re.findall(r"```(?:c|C)?\s*\n(.*?)```", text, re.S)
+    return max(m, key=len).rstrip("\n") if m else None
+
+
+def diff_hunks(old, new):
+    """줄 단위 차이: [(옛 시작 줄 번호(1부터), 옛 줄들, 새 줄들)]. 공백만 다른 줄은 같은 줄로 본다."""
+    import difflib
+    a, b = old.split("\n"), new.split("\n")
+    sm = difflib.SequenceMatcher(None, [x.strip() for x in a], [x.strip() for x in b], autojunk=False)
+    # 줄이 새로 들어간 경우(옛 줄 없음)는 바로 앞 줄 번호를 쓴다 ("N번째 줄 다음에 빠진 문장")
+    return [((i1 + 1) if i2 > i1 else max(i1, 1), a[i1:i2], b[j1:j2]) for op, i1, i2, j1, j2 in sm.get_opcodes() if op != "equal"]
+
+
+def token_change(old_lines, new_lines):
+    import difflib
+    a, b = C_TOKEN.findall(" ".join(old_lines)), C_TOKEN.findall(" ".join(new_lines))
+    add, rem = [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op in ("insert", "replace"):
+            add += b[j1:j2]
+        if op in ("delete", "replace"):
+            rem += a[i1:i2]
+    return add, rem
+
+
 def logic_leak(code, hint):
     """고친 코드가 없는 논리 오류용 유출 규칙: 고치라는 말과 함께 학생 코드에 없는 코드 조각(따옴표·백틱 안)을 쓰면 유출."""
     for s in re.split(r"(?<=[.?!])\s+|\n+", hint):
@@ -277,7 +317,7 @@ def logic_leak(code, hint):
 # ---------------------------------------------------------------- 5. 세션: 학생 제출 하나
 class Session:
     def __init__(self, tutor, code, task, tests):
-        self.t, self.code, self.task = tutor, code, task
+        self.t, self.code, self.task, self.tests = tutor, code, task, tests
         self.run = compile_and_run(code, tests)
         self.kind, self.info, self.cache, self.log = None, {}, {}, []
         if self.run["status"] == "compile_error":
@@ -351,6 +391,71 @@ class Session:
         self.info["l3_candidates"] = [(h, check(h)) for h in cands]
         return min(ok)[3] if ok else None
 
+    def verified_repair(self, result, hint=None, tries=3):
+        """수정 코드를 만들고 clang 컴파일 + 모든 테스트 통과로 검증한다. 바뀐 줄이 적은 것을 고른다.
+        돌려주는 값: (주 변경 묶음 (줄 번호, 옛 줄들, 새 줄들), 모든 변경 묶음) 또는 None"""
+        if "repair" in self.info:
+            return self.info["repair"]
+        n = self.code.count("\n") + 1
+        msgs = repair_messages(self.task, self.code, result, hint)
+        best, tried = None, []
+        for k in range(tries):
+            out = self.t.llm.chat(msgs, max_new=900, sample=k > 0, seed=k)[0]
+            fixed = extract_code(out)
+            ok = False
+            if fixed and fixed.strip() != self.code.strip():
+                r = compile_and_run(fixed, self.tests)
+                ok = r["status"] == "pass" if self.tests else r["status"] != "compile_error"
+            hunks = diff_hunks(self.code, fixed) if ok else []
+            changed = sum(max(len(o), len(nw)) for _, o, nw in hunks)
+            tried.append({"ok": ok, "changed": changed})
+            if ok and 0 < changed <= max(5, n // 3) and (best is None or changed < best[1]):
+                best = (hunks, changed)
+            if best and best[1] <= 1:
+                break
+        self.info["repair_tries"] = tried
+        if not best:
+            self.info["repair"] = None
+            return None
+        hunks = best[0]
+        main = hunks[0]  # 가장 앞의 변경 (컴파일 오류가 여럿이면 보통 첫 오류의 원인)
+        self.info["repair"] = (main, hunks)
+        return self.info["repair"]
+
+    def repair_diagnosis(self, repair):
+        """검증된 수정에서 LLM용 진단 문장과 검사기 사례를 만든다 (고친 줄 자체는 진단에 넣지 않는다)."""
+        (line, old, new), hunks = repair
+        add, rem = token_change(old, new)
+        where = f"{line}번째 줄" if old else f"{line}번째 줄 다음"
+        parts = [f"{where}({' / '.join(x.strip() for x in old) or '빠진 문장'})을 고쳐야 한다."]
+        if add:
+            parts.append("고치면서 새로 들어가는 것: " + ", ".join(dict.fromkeys(add)))
+        if rem:
+            parts.append("고치면서 빠지는 것: " + ", ".join(dict.fromkeys(rem)))
+        others = [h[0] for h in hunks if h[0] != line]
+        if others:
+            parts.append("다른 곳(" + ", ".join(f"{x}번째 줄" for x in others) + ")도 고쳐야 하지만 지금은 이 줄만 다룬다.")
+        parts.append("이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.")
+        case = {"buggy_line": " ".join(old), "fixed_lines": new or [""], "fix": []}
+        return " ".join(parts), case, line
+
+    def _l3_with_repair(self, result, hint, fallback_line):
+        """검증된 수정이 있으면 그 진단으로 3단계 힌트를 만든다. 없으면 None."""
+        rep = self.verified_repair(result, hint)
+        if not rep:
+            return None
+        diagnosis, case, line = self.repair_diagnosis(rep)
+        self.info["repair_diagnosis"] = diagnosis
+        msgs = compile_messages(self.task, self.code, result, diagnosis)
+
+        def check(h):
+            rs = check_hint(case, h)
+            if logic_leak(self.code, h) and "수정방법 유출" not in rs:
+                rs.append("수정방법 유출")
+            return rs
+        cands = self._generate(lambda smp, seed: self.t.llm.chat(msgs, sample=smp, seed=seed)[0], check)
+        return self._pick(cands, check) or DEFAULT_L3.format(line=line)
+
     def compile_diagnosis(self):
         """3단계 LLM에 넣을 자동 진단 문장, 학생에게 보이는 결과 문장, 검사기용 사례, 줄 번호."""
         tp, d = self.info["template"], self.info["diag"]
@@ -379,6 +484,10 @@ class Session:
         diagnosis, result, case, line = self.compile_diagnosis()
         if not self.t.llm:
             return DEFAULT_L3.format(line=line)
+        if self.t.use_repair:
+            h = self._l3_with_repair(result, diagnosis, line)
+            if h:
+                return h
         msgs = compile_messages(self.task, self.code, result, diagnosis)
         check = lambda h: check_hint(case, h)
         cands = self._generate(lambda smp, seed: self.t.llm.chat(msgs, sample=smp, seed=seed)[0], check)
@@ -392,6 +501,14 @@ class Session:
         fallback = LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
         if not self.t.llm:
             return fallback
+        if f["kind"] in ("timeout", "crash"):
+            result = f"컴파일은 성공. 입력: {f['input'].strip()} / " + ("시간 안에 끝나지 않음" if f["kind"] == "timeout" else "실행 중 비정상 종료")
+        else:
+            result = f"컴파일은 성공. 입력: {f['input'].strip()} / 실행 결과: {f['actual'].strip()} (기대 출력: {f['expected'].strip()})"
+        if self.t.use_repair:
+            h = self._l3_with_repair(result, None, None)
+            if h:
+                return h
         raw = self.t.llm.chat(loc_messages(self.task, self.code, f), max_new=120)[0]
         self.info["l3_raw"] = [raw]
         m = re.search(r"줄\s*[:：]\s*(\d+)", raw)
@@ -400,10 +517,6 @@ class Session:
         self.info["loc_line"] = line
         if line is None:
             return fallback
-        if f["kind"] in ("timeout", "crash"):
-            result = f"컴파일은 성공. 입력: {f['input'].strip()} / " + ("시간 안에 끝나지 않음" if f["kind"] == "timeout" else "실행 중 비정상 종료")
-        else:
-            result = f"컴파일은 성공. 입력: {f['input'].strip()} / 실행 결과: {f['actual'].strip()} (기대 출력: {f['expected'].strip()})"
         code_line = self.code.split("\n")[line - 1].strip()
         diagnosis = f"{line}번째 줄({code_line})에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
         msgs = compile_messages(self.task, self.code, result, diagnosis)
@@ -418,8 +531,9 @@ class Session:
 
 
 class Tutor:
-    def __init__(self, model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv", load_models=True):
+    def __init__(self, model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv", load_models=True, use_repair=True):
         self.diagnoser = self.llm = None
+        self.use_repair = use_repair
         if load_models:
             t0 = time.time()
             self.diagnoser = CompileDiagnoser(model_dir, tegcer_csv)
