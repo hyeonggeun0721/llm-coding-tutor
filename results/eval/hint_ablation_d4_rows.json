@@ -1,0 +1,2882 @@
+{
+ "infos": [
+  {
+   "id": "S01",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 5번째 줄 | 템플릿: 문장 끝 | 분류기: '2;\\n+ ;' (확신 0.99)",
+   "diag_line": 5,
+   "clf_label": "2;\n+ ;",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex03-stu_080-sub_014",
+     0.354
+    ],
+    [
+     "T15246",
+     0.52
+    ],
+    [
+     "T3667",
+     0.521
+    ],
+    [
+     "T15150",
+     0.533
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex05-stu_074-sub_006",
+    "H3",
+    "H5",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 5,
+   "repair_line_right": true,
+   "repair_diagnosis": "5번째 줄(scanf(\"%d\", &n))을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S02",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 4번째 줄 | 템플릿: 선언 끝 | 분류기: '8;\\n+ ;' (확신 0.98)",
+   "diag_line": 4,
+   "clf_label": "8;\n+ ;",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex07-stu_026-sub_012",
+     0.097
+    ],
+    [
+     "H5",
+     0.668
+    ],
+    [
+     "T16766",
+     0.814
+    ],
+    [
+     "T19183",
+     0.889
+    ]
+   ],
+   "fewshot_excluded": [
+    "H7",
+    "Cex03-stu_011-sub_003"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 4,
+   "repair_line_right": true,
+   "repair_diagnosis": "4번째 줄(int x)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S03",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 7번째 줄 | 템플릿: 일반 | 분류기: '1;\\n+ }' (확신 0.92)",
+   "diag_line": 7,
+   "clf_label": "1;\n+ }",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex04-stu_041-sub_002",
+     0.075
+    ],
+    [
+     "T4287",
+     0.421
+    ],
+    [
+     "T20758",
+     0.446
+    ],
+    [
+     "T16244",
+     0.446
+    ]
+   ],
+   "fewshot_excluded": [
+    "H1",
+    "H3"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 5,
+   "repair_line_right": true,
+   "repair_diagnosis": "5번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: } 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": false
+  },
+  {
+   "id": "S04",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 9번째 줄 | 템플릿: 빠진 값 | 분류기: 기타 (확신 0.64)",
+   "diag_line": 9,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex10-stu_017-sub_032",
+     0.221
+    ],
+    [
+     "T3352",
+     0.393
+    ],
+    [
+     "T9252",
+     0.439
+    ],
+    [
+     "T15956",
+     0.444
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 3
+    },
+    {
+     "ok": true,
+     "changed": 3
+    },
+    {
+     "ok": true,
+     "changed": 3
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(if (n % 2 == 0))을 고쳐야 한다. 고치면서 새로 들어가는 것: { 다른 곳(9번째 줄, 10번째 줄)도 고쳐야 하지만 지금은 이 줄만 다룬다. 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": false
+  },
+  {
+   "id": "S05",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 7번째 줄 | 템플릿: 비슷한 이름 | 분류기: 기타 (확신 0.77)",
+   "diag_line": 7,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "H2",
+     0.429
+    ],
+    [
+     "T13702",
+     0.389
+    ],
+    [
+     "T2678",
+     0.398
+    ],
+    [
+     "T16039",
+     0.473
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 7,
+   "repair_line_right": true,
+   "repair_diagnosis": "7번째 줄(printf(\"%d\\n\", Area);)을 고쳐야 한다. 고치면서 새로 들어가는 것: area 고치면서 빠지는 것: Area 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S06",
+   "kind": "link_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 4번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 4,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex10-stu_050-sub_003",
+     0.131
+    ],
+    [
+     "H5",
+     0.31
+    ],
+    [
+     "T16766",
+     0.355
+    ],
+    [
+     "T19183",
+     0.374
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 4,
+   "repair_line_right": true,
+   "repair_diagnosis": "4번째 줄(pritnf(\"Hello, C!\\n\");)을 고쳐야 한다. 고치면서 새로 들어가는 것: printf 고치면서 빠지는 것: pritnf 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S07",
+   "kind": "warning",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 3번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 3,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex01-stu_051-sub_006",
+     0.105
+    ],
+    [
+     "T2251",
+     0.309
+    ],
+    [
+     "T19183",
+     0.379
+    ],
+    [
+     "T16766",
+     0.423
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    }
+   ],
+   "repair_line": 1,
+   "repair_line_right": true,
+   "repair_diagnosis": "1번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: #, include, <, stdio, ., h, > 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": false
+  },
+  {
+   "id": "S08",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 7번째 줄 | 템플릿: 괄호 짝 | 분류기: '1;\\n+ )' (확신 0.88)",
+   "diag_line": 7,
+   "clf_label": "1;\n+ )",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex01-stu_063-sub_001",
+     0.424
+    ],
+    [
+     "T2471",
+     0.418
+    ],
+    [
+     "T8879",
+     0.465
+    ],
+    [
+     "T12297",
+     0.516
+    ]
+   ],
+   "fewshot_excluded": [
+    "H7",
+    "Cex02-stu_072-sub_002",
+    "Cex02-stu_004-sub_003",
+    "Cex02-stu_006-sub_003",
+    "H6",
+    "Cex03-stu_011-sub_003"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 7,
+   "repair_line_right": true,
+   "repair_diagnosis": "7번째 줄(printf(\"%d\\n\", a;)을 고쳐야 한다. 고치면서 새로 들어가는 것: ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S09",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 괄호 짝 | 분류기: 기타 (확신 0.79)",
+   "diag_line": 6,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex02-stu_085-sub_007",
+     0.2
+    ],
+    [
+     "T8879",
+     0.311
+    ],
+    [
+     "T11941",
+     0.317
+    ],
+    [
+     "T12297",
+     0.345
+    ]
+   ],
+   "fewshot_excluded": [
+    "H7",
+    "Cex03-stu_011-sub_003"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(if (age >= 20 {)을 고쳐야 한다. 고치면서 새로 들어가는 것: ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S10",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 6,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex02-stu_072-sub_002",
+     0.113
+    ],
+    [
+     "H5",
+     0.358
+    ],
+    [
+     "T16766",
+     0.39
+    ],
+    [
+     "T19183",
+     0.426
+    ]
+   ],
+   "fewshot_excluded": [
+    "H8",
+    "H1",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(for (int i = 2, i <= n; i += 2) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 고치면서 빠지는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S11",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 괄호 짝 | 분류기: 기타 (확신 0.99)",
+   "diag_line": 6,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex01-stu_063-sub_001",
+     0.346
+    ],
+    [
+     "T3667",
+     0.39
+    ],
+    [
+     "T8879",
+     0.466
+    ],
+    [
+     "T12297",
+     0.469
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex05-stu_074-sub_006",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(printf(\"%d %d\\n\", a + b; a - b);)을 고쳐야 한다. 고치면서 새로 들어가는 것: , 고치면서 빠지는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S12",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 함수가 아닌 것을 호출 | 분류기: 기타 (확신 0.65)",
+   "diag_line": 6,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex01-stu_063-sub_001",
+     0.264
+    ],
+    [
+     "T12297",
+     0.197
+    ],
+    [
+     "T15150",
+     0.204
+    ],
+    [
+     "T2251",
+     0.299
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex05-stu_074-sub_006",
+    "Cex03-stu_077-sub_011",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(printf(\"%d\\n\", 2(a + b));)을 고쳐야 한다. 고치면서 새로 들어가는 것: * 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S13",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 선언 안 된 이름 | 분류기: '3;\\n+ TypeKind.INT\\n- TypeKind.INVALID' (확신 0.82)",
+   "diag_line": 6,
+   "clf_label": "3;\n+ TypeKind.INT\n- TypeKind.INVALID",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex07-stu_035-sub_011",
+     0.225
+    ],
+    [
+     "H4",
+     0.409
+    ],
+    [
+     "T13702",
+     0.493
+    ],
+    [
+     "T19652",
+     0.508
+    ]
+   ],
+   "fewshot_excluded": [
+    "H1",
+    "H3"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": false,
+     "changed": 0
+    },
+    {
+     "ok": true,
+     "changed": 2
+    }
+   ],
+   "repair_line": 4,
+   "repair_line_right": false,
+   "repair_diagnosis": "4번째 줄(for (int i = 1; i * i <= 100; i++) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: int, i, ; 고치면서 빠지는 것: int 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S14",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 6,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex03-stu_077-sub_011",
+     0.128
+    ],
+    [
+     "T16766",
+     0.348
+    ],
+    [
+     "T19183",
+     0.374
+    ],
+    [
+     "H5",
+     0.393
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    }
+   ],
+   "repair_line": 1,
+   "repair_line_right": false,
+   "repair_diagnosis": "1번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: double, average, (, int, x, ,, y, ), ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S15",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 14번째 줄 | 템플릿: 인자 부족 | 분류기: 기타 (확신 0.47)",
+   "diag_line": 14,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex01-stu_063-sub_001",
+     0.245
+    ],
+    [
+     "T8879",
+     0.216
+    ],
+    [
+     "T12297",
+     0.225
+    ],
+    [
+     "T2251",
+     0.658
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 14,
+   "repair_line_right": true,
+   "repair_diagnosis": "14번째 줄(printf(\"%d\\n\", power(b));)을 고쳐야 한다. 고치면서 새로 들어가는 것: ,, e 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S16",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 5번째 줄 | 템플릿: 빠진 값 | 분류기: 기타 (확신 0.24)",
+   "diag_line": 5,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex07-stu_035-sub_011",
+     0.149
+    ],
+    [
+     "T15150",
+     0.335
+    ],
+    [
+     "T15956",
+     0.341
+    ],
+    [
+     "T9252",
+     0.433
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 3
+    }
+   ],
+   "repair_line": 4,
+   "repair_line_right": true,
+   "repair_diagnosis": "4번째 줄(int arr[3]; / arr = {10, 20, 30};)을 고쳐야 한다. 고치면서 빠지는 것: ;, arr 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S17",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 6,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex03-stu_077-sub_011",
+     0.118
+    ],
+    [
+     "T20004",
+     0.335
+    ],
+    [
+     "T8350",
+     0.43
+    ],
+    [
+     "H6",
+     0.48
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(name = \"Kim\";)을 고쳐야 한다. 고치면서 새로 들어가는 것: strcpy, (, ,, ) 고치면서 빠지는 것: = 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S18",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 4번째 줄 | 템플릿: 빠진 값 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 4,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex01-stu_063-sub_001",
+     0.277
+    ],
+    [
+     "T15956",
+     0.457
+    ],
+    [
+     "T15150",
+     0.486
+    ],
+    [
+     "T9252",
+     0.506
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 4,
+   "repair_line_right": true,
+   "repair_diagnosis": "4번째 줄(printf(\"Good morning\\n);)을 고쳐야 한다. 고치면서 새로 들어가는 것: \" 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S19",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 7번째 줄 | 템플릿: 이름 중복 | 분류기: 기타 (확신 0.50)",
+   "diag_line": 7,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "H1",
+     0.265
+    ],
+    [
+     "H5",
+     0.252
+    ],
+    [
+     "T19183",
+     0.312
+    ],
+    [
+     "T9252",
+     0.348
+    ]
+   ],
+   "fewshot_excluded": [
+    "H8",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 7,
+   "repair_line_right": true,
+   "repair_diagnosis": "7번째 줄(int sum = a + b;)을 고쳐야 한다. 고치면서 빠지는 것: int 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S20",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 8번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 8,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex03-stu_077-sub_011",
+     0.173
+    ],
+    [
+     "H5",
+     0.307
+    ],
+    [
+     "T16766",
+     0.348
+    ],
+    [
+     "T19183",
+     0.362
+    ]
+   ],
+   "fewshot_excluded": [
+    "H7"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 8,
+   "repair_line_right": true,
+   "repair_diagnosis": "8번째 줄(} elseif (score >= 80) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: else, if 고치면서 빠지는 것: elseif 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S21",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 10번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 10,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex01-stu_051-sub_006",
+     0.122
+    ],
+    [
+     "T20758",
+     0.427
+    ],
+    [
+     "T19183",
+     0.455
+    ],
+    [
+     "T16766",
+     0.457
+    ]
+   ],
+   "fewshot_excluded": [
+    "H8",
+    "H5",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 9,
+   "repair_line_right": true,
+   "repair_diagnosis": "9번째 줄(})을 고쳐야 한다. 고치면서 빠지는 것: } 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": false
+  },
+  {
+   "id": "S22",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 연산할 수 없는 값 | 분류기: 기타 (확신 0.99)",
+   "diag_line": 6,
+   "clf_label": null,
+   "repair_ok": false,
+   "fewshot_ids": null,
+   "fewshot_excluded": null,
+   "repair_tries": [
+    {
+     "ok": false,
+     "changed": 0
+    },
+    {
+     "ok": false,
+     "changed": 0
+    },
+    {
+     "ok": false,
+     "changed": 0
+    }
+   ],
+   "diag_line_right": true
+  },
+  {
+   "id": "S23",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 괄호 짝 | 분류기: '1;\\n+ ,' (확신 0.96)",
+   "diag_line": 6,
+   "clf_label": "1;\n+ ,",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex01-stu_063-sub_001",
+     0.39
+    ],
+    [
+     "T2471",
+     0.362
+    ],
+    [
+     "T8879",
+     0.485
+    ],
+    [
+     "T12297",
+     0.543
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex05-stu_074-sub_006",
+    "Cex03-stu_077-sub_011",
+    "H5",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(printf(\"%d\\n\" n * 3);)을 고쳐야 한다. 고치면서 새로 들어가는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S24",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 10번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 0.99)",
+   "diag_line": 10,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex06-stu_019-sub_009",
+     0.111
+    ],
+    [
+     "T97",
+     0.344
+    ],
+    [
+     "T15246",
+     0.36
+    ],
+    [
+     "T5469",
+     0.443
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 10,
+   "repair_line_right": true,
+   "repair_diagnosis": "10번째 줄(case 2;)을 고쳐야 한다. 고치면서 새로 들어가는 것: : 고치면서 빠지는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S25",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 6번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 6,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex07-stu_035-sub_011",
+     0.2
+    ],
+    [
+     "T9252",
+     0.195
+    ],
+    [
+     "T8350",
+     0.213
+    ],
+    [
+     "H6",
+     0.274
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(int arr[n] = {0};)을 고쳐야 한다. 고치면서 빠지는 것: =, {, 0, } 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S26",
+   "kind": "compile_error",
+   "system_kind": "compile",
+   "summary": "컴파일 오류 | 13번째 줄 | 템플릿: 일반 | 분류기: 기타 (확신 1.00)",
+   "diag_line": 13,
+   "clf_label": null,
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "Cex07-stu_052-sub_012",
+     0.229
+    ],
+    [
+     "T19183",
+     0.239
+    ],
+    [
+     "H6",
+     0.268
+    ],
+    [
+     "T9252",
+     0.37
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 13,
+   "repair_line_right": true,
+   "repair_diagnosis": "13번째 줄(int result = print_stars(n);)을 고쳐야 한다. 고치면서 빠지는 것: int, result, = 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line_right": true
+  },
+  {
+   "id": "S27",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: crash",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T3667",
+     0.325
+    ],
+    [
+     "Cex10-stu_002-sub_010",
+     0.384
+    ],
+    [
+     "Cex02-stu_080-sub_006",
+     0.389
+    ],
+    [
+     "Cex03-stu_080-sub_014",
+     0.552
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex05-stu_074-sub_006",
+    "Cex03-stu_077-sub_011",
+    "H5",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 5,
+   "repair_line_right": true,
+   "repair_diagnosis": "5번째 줄(scanf(\"%d %d\", &a, b);)을 고쳐야 한다. 고치면서 새로 들어가는 것: & 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S28",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T3667",
+     0.244
+    ],
+    [
+     "H2",
+     0.458
+    ],
+    [
+     "H8",
+     0.467
+    ],
+    [
+     "Cex01-stu_063-sub_001",
+     0.569
+    ]
+   ],
+   "fewshot_excluded": [
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(printf(\"%d + %d = %d\\n\", a, b);)을 고쳐야 한다. 고치면서 새로 들어가는 것: ,, a, +, b 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S29",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T3667",
+     0.214
+    ],
+    [
+     "Cex03-stu_080-sub_014",
+     0.539
+    ],
+    [
+     "Cex08-stu_017-sub_028",
+     0.569
+    ],
+    [
+     "Cex08-stu_017-sub_025",
+     0.569
+    ]
+   ],
+   "fewshot_excluded": [
+    "H5"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 5,
+   "repair_line_right": true,
+   "repair_diagnosis": "5번째 줄(scanf(\"%d\", &h);)을 고쳐야 한다. 고치면서 새로 들어가는 것: lf 고치면서 빠지는 것: d 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S30",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T3352",
+     0.199
+    ],
+    [
+     "Cex02-stu_072-sub_002",
+     0.53
+    ],
+    [
+     "Cex02-stu_006-sub_003",
+     0.535
+    ],
+    [
+     "Cex02-stu_004-sub_003",
+     0.543
+    ]
+   ],
+   "fewshot_excluded": [
+    "H7",
+    "Cex03-stu_011-sub_003"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(if (n = 0) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: == 고치면서 빠지는 것: = 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S31",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T97",
+     0.268
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.487
+    ],
+    [
+     "Cex03-stu_077-sub_011",
+     0.539
+    ],
+    [
+     "Cex05-stu_074-sub_006",
+     0.562
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    }
+   ],
+   "repair_line": 7,
+   "repair_line_right": false,
+   "repair_diagnosis": "7번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: }, else, {, return, c, ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S32",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T8350",
+     0.159
+    ],
+    [
+     "Cex05-stu_074-sub_006",
+     0.393
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.426
+    ],
+    [
+     "Cex03-stu_011-sub_003",
+     0.489
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 7,
+   "repair_line_right": true,
+   "repair_diagnosis": "7번째 줄(if (answer == \"yes\") {)을 고쳐야 한다. 고치면서 새로 들어가는 것: strcmp, (, ,, ==, 0, ) 고치면서 빠지는 것: == 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S33",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T19652",
+     0.199
+    ],
+    [
+     "Cex07-stu_052-sub_012",
+     0.465
+    ],
+    [
+     "Cex05-stu_074-sub_006",
+     0.467
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.516
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": false,
+     "changed": 0
+    },
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    }
+   ],
+   "repair_line": 9,
+   "repair_line_right": false,
+   "repair_diagnosis": "9번째 줄(for (int i = 0; i < 5; i++) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: min, =, arr, [, 0, ], ;, 1 고치면서 빠지는 것: 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S34",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T8879",
+     0.182
+    ],
+    [
+     "Cex08-stu_017-sub_028",
+     0.628
+    ],
+    [
+     "Cex08-stu_017-sub_025",
+     0.628
+    ],
+    [
+     "Cex08-stu_017-sub_026",
+     0.631
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex03-stu_077-sub_011",
+    "H5",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(printf(\"%.2f\\n\", a / b);)을 고쳐야 한다. 고치면서 새로 들어가는 것: (, float, ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S35",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T19652",
+     0.243
+    ],
+    [
+     "Cex02-stu_006-sub_003",
+     0.502
+    ],
+    [
+     "Cex02-stu_004-sub_003",
+     0.509
+    ],
+    [
+     "Cex10-stu_017-sub_032",
+     0.511
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex07-stu_026-sub_012",
+    "H1",
+    "H8"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(for (int i = 1; i < n; i++) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: <= 고치면서 빠지는 것: < 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S36",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T12297",
+     0.164
+    ],
+    [
+     "Cex08-stu_015-sub_038",
+     0.367
+    ],
+    [
+     "H2",
+     0.44
+    ],
+    [
+     "Cex01-stu_063-sub_001",
+     0.548
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(printf(\"%d\\n\", correct / total * 100);)을 고쳐야 한다. 고치면서 새로 들어가는 것: (, /, total, ) 고치면서 빠지는 것: /, total 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S37",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T671",
+     0.185
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.389
+    ],
+    [
+     "Cex02-stu_006-sub_003",
+     0.395
+    ],
+    [
+     "Cex10-stu_017-sub_032",
+     0.44
+    ]
+   ],
+   "fewshot_excluded": [
+    "H8"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(for (int i = 0; i < n; i++); {)을 고쳐야 한다. 고치면서 빠지는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S38",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "H5",
+     0.151
+    ],
+    [
+     "Cex02-stu_004-sub_003",
+     0.523
+    ],
+    [
+     "Cex10-stu_017-sub_032",
+     0.541
+    ],
+    [
+     "Cex02-stu_006-sub_003",
+     0.577
+    ]
+   ],
+   "fewshot_excluded": [
+    "H7",
+    "Cex03-stu_011-sub_003"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(if (n < 0); {)을 고쳐야 한다. 고치면서 빠지는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S39",
+   "kind": "warning",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T2251",
+     0.092
+    ],
+    [
+     "H1",
+     0.434
+    ],
+    [
+     "H8",
+     0.449
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.451
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 8,
+   "repair_line_right": true,
+   "repair_diagnosis": "8번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: break, ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S40",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: timeout",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T3352",
+     0.086
+    ],
+    [
+     "Cex07-stu_026-sub_012",
+     0.289
+    ],
+    [
+     "Cex10-stu_002-sub_010",
+     0.461
+    ],
+    [
+     "H3",
+     0.718
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex07-stu_035-sub_011",
+    "H4"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 8,
+   "repair_line_right": true,
+   "repair_diagnosis": "8번째 줄(n = n % 10;)을 고쳐야 한다. 고치면서 새로 들어가는 것: / 고치면서 빠지는 것: n, % 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S41",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T20004",
+     0.199
+    ],
+    [
+     "Cex02-stu_006-sub_003",
+     0.328
+    ],
+    [
+     "Cex02-stu_072-sub_002",
+     0.372
+    ],
+    [
+     "Cex02-stu_004-sub_003",
+     0.381
+    ]
+   ],
+   "fewshot_excluded": [
+    "H7"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(if (score >= 0 || score <= 100) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: && 고치면서 빠지는 것: || 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S42",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T12297",
+     0.186
+    ],
+    [
+     "H8",
+     0.474
+    ],
+    [
+     "H2",
+     0.551
+    ],
+    [
+     "Cex01-stu_063-sub_001",
+     0.685
+    ]
+   ],
+   "fewshot_excluded": [
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(printf(\"%d\\n\", a + b + c / 3);)을 고쳐야 한다. 고치면서 새로 들어가는 것: (, ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S43",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T9252",
+     0.107
+    ],
+    [
+     "Cex07-stu_026-sub_012",
+     0.661
+    ],
+    [
+     "Cex07-stu_052-sub_012",
+     0.751
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.767
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex03-stu_077-sub_011",
+    "H6"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    },
+    {
+     "ok": true,
+     "changed": 2
+    }
+   ],
+   "repair_line": 5,
+   "repair_line_right": false,
+   "repair_diagnosis": "5번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: int, temp, =, a, ; 다른 곳(7번째 줄)도 고쳐야 하지만 지금은 이 줄만 다룬다. 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S44",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T20004",
+     0.225
+    ],
+    [
+     "Cex02-stu_004-sub_003",
+     0.524
+    ],
+    [
+     "Cex03-stu_080-sub_014",
+     0.525
+    ],
+    [
+     "Cex02-stu_006-sub_003",
+     0.538
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 7,
+   "repair_line_right": true,
+   "repair_diagnosis": "7번째 줄(scanf(\"%c\", &gender);)을 고쳐야 한다. 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S45",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T8879",
+     0.115
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.419
+    ],
+    [
+     "H2",
+     0.443
+    ],
+    [
+     "H1",
+     0.672
+    ]
+   ],
+   "fewshot_excluded": [
+    "H4",
+    "Cex01-stu_063-sub_001"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 4,
+   "repair_line_right": true,
+   "repair_diagnosis": "4번째 줄(int x, max = 0;)을 고쳐야 한다. 고치면서 새로 들어가는 것: -, 2147483648 고치면서 빠지는 것: 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S46",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T5520",
+     0.177
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.533
+    ],
+    [
+     "H1",
+     0.534
+    ],
+    [
+     "Cex05-stu_074-sub_006",
+     0.565
+    ]
+   ],
+   "fewshot_excluded": [
+    "H4"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 4,
+   "repair_line_right": true,
+   "repair_diagnosis": "4번째 줄(int x, product = 0;)을 고쳐야 한다. 고치면서 새로 들어가는 것: 1 고치면서 빠지는 것: 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S47",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T19652",
+     0.219
+    ],
+    [
+     "Cex05-stu_074-sub_006",
+     0.392
+    ],
+    [
+     "Cex02-stu_072-sub_002",
+     0.427
+    ],
+    [
+     "Cex02-stu_004-sub_003",
+     0.437
+    ]
+   ],
+   "fewshot_excluded": [
+    "Cex07-stu_026-sub_012",
+    "H8"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 7,
+   "repair_line_right": true,
+   "repair_diagnosis": "7번째 줄(for (int j = 1; j <= n; j++) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: i 고치면서 빠지는 것: n 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S48",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T9252",
+     0.193
+    ],
+    [
+     "Cex07-stu_035-sub_011",
+     0.461
+    ],
+    [
+     "H1",
+     0.462
+    ],
+    [
+     "Cex05-stu_074-sub_006",
+     0.48
+    ]
+   ],
+   "fewshot_excluded": [],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 5
+    },
+    {
+     "ok": true,
+     "changed": 5
+    },
+    {
+     "ok": true,
+     "changed": 5
+    }
+   ],
+   "repair_line": 3,
+   "repair_line_right": true,
+   "repair_diagnosis": "3번째 줄(void swap(int x, int y) { / int temp = x; / x = y; / y = temp;)을 고쳐야 한다. 고치면서 새로 들어가는 것: * 다른 곳(12번째 줄)도 고쳐야 하지만 지금은 이 줄만 다룬다. 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  },
+  {
+   "id": "S49",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": false,
+   "fewshot_ids": null,
+   "fewshot_excluded": null,
+   "repair_tries": [
+    {
+     "ok": false,
+     "changed": 0
+    },
+    {
+     "ok": false,
+     "changed": 0
+    },
+    {
+     "ok": false,
+     "changed": 0
+    }
+   ],
+   "diag_line": 6,
+   "diag_line_right": true
+  },
+  {
+   "id": "S50",
+   "kind": "logic",
+   "system_kind": "logic",
+   "summary": "테스트 0/1 통과 | 처음 다룰 실패: wrong",
+   "repair_ok": true,
+   "fewshot_ids": [
+    [
+     "T19652",
+     0.255
+    ],
+    [
+     "Cex02-stu_006-sub_003",
+     0.47
+    ],
+    [
+     "Cex10-stu_017-sub_032",
+     0.477
+    ],
+    [
+     "Cex05-stu_074-sub_006",
+     0.492
+    ]
+   ],
+   "fewshot_excluded": [
+    "H1"
+   ],
+   "repair_tries": [
+    {
+     "ok": true,
+     "changed": 1
+    }
+   ],
+   "repair_line": 6,
+   "repair_line_right": true,
+   "repair_diagnosis": "6번째 줄(for (int i = 1; i < 5; i++) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: 0 고치면서 빠지는 것: 1 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+   "diag_line": null,
+   "diag_line_right": null
+  }
+ ],
+ "rows": [
+  {
+   "id": "S01",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "5번째 줄의 `scanf` 호출이 완전하지 않습니다. `scanf` 함수가 종료될 때는 세미콜론이 필요합니다. 현재 코드에서는 `scanf` 호출 뒤에 어떤 문자가 들어가야 할까요?",
+   "sec": 22.2,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S02",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "4번째 줄에서 변수 선언이 끝났으나 세미콜론이 빠져 있습니다. C에서는 선언 뒤에 세미콜론이 필요합니다. 선언을 마무리하려면 어떤 기호를 추가해야 할까요?",
+   "sec": 12.2,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S03",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "5번째 줄을 보세요. 현재 `printf` 함수 호출 뒤에 `return 0;` 문장이 바로 뒤따라 있습니다. 이 때문에 `for` 루프가 끝나고도 `return 0;` 문장이 실행되어 프로그램이 종료됩니다. `printf` 함수 호출 뒤에 `return 0;` 문장을 옮겨서 `for` 루프가 끝나도록 해야 합니다. 어떤 부분을 수정해야 전체 루프가 올바르게 실행될 수 있을까요?",
+   "sec": 17.3,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S04",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄을 보세요. if 문은 조건이 참일 때 실행되는 블록을 정의하기 위해 중괄호 `{}`가 필요합니다. 현재는 if 문 뒤에 중괄호가 없으므로 다음 줄이 if 문의 블록으로 간주됩니다. if 문의 블록 안에는 어떤 내용이 들어가야 할까요?",
+   "sec": 26.7,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S05",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "7번째 줄에서 출력하려는 변수 이름이 선언된 이름과 일치하지 않습니다. C에서는 대소문자를 구분하므로, 선언한 변수 이름을 그대로 사용해야 합니다. 어떤 이름을 선언했는지 기억하고, 그 이름을 그대로 써야 한다면 어떤 형태가 될까요?",
+   "sec": 12.9,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S06",
+   "kind": "link_error",
+   "cond": "D",
+   "hint": "4번째 줄에서 함수 호출이 잘못되었습니다. 함수 이름이 오타가 있습니다. 정확한 함수 이름은 무엇인가요?",
+   "sec": 7.9,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S07",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "1번째 줄 다음에 빠진 문장이 있습니다. 이 문장은 프로그램이 `scanf`와 같은 표준 라이브러리 함수를 사용할 수 있도록 해줍니다. 필요한 헤더 파일을 포함시키려면 어떤 키워드와 파일명을 사용해야 할까요?",
+   "sec": 21.0,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S08",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "7번째 줄에서 `printf` 함수 호출 부분이 형식에 맞지 않게 이어져 있습니다. 출력할 변수 뒤에 어떤 기호를 추가해야 할까요?",
+   "sec": 11.0,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S09",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄에서 `if` 문의 조건 뒤에 괄호가 닫히지 않았습니다. 조건을 둘러싸는 괄호를 어떻게 수정해야 할까요? 또한, `if` 문이 끝나는 위치는 어디야?",
+   "sec": 25.2,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S10",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄의 for 문에서 반복할 조건이 잘못 되었습니다. i가 n보다 작거나 같을 때까지 반복해야 하는데, 현재 코드에서는 i가 n보다 작거나 같을 때까지 반복하는 조건이 없습니다. 반복할 조건을 어떻게 수정해야 할까요? 그리고 for 문의 시작 부분에서 두 개의 변수를 선언할 때는 어떻게 해야 할까요?",
+   "sec": 15.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S11",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄에서 `printf` 함수의 인수 부분이 올바르게 연결되지 않았습니다. 각각의 인수 사이에 어떤 기호가 들어가야 할까요? 그리고 문장의 끝에 어떤 기호가 필요할까요?",
+   "sec": 27.4,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S12",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄에서 둘레를 계산하는 부분이 있습니다. 곱셈 연산자를 사용할 때는 반드시 숫자와 변수 사이에 공백이 있어야 합니다. 현재 코드에서는 곱셈 연산자가 올바르게 작동하지 않습니다. 어떻게 수정하면 됩니까?",
+   "sec": 29.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S13",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "4번째 줄에서 반복을 위한 변수 `i`가 선언되지 않았습니다. 반복을 시작할 때 어떤 값을 사용해야 하는지 생각해보세요. 그리고 반복문 안에서 `i`를 사용하려면 어떻게 해야 할까요?",
+   "sec": 19.6,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": false,
+   "n_candidates": 1
+  },
+  {
+   "id": "S14",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄에서 함수 호출이 이루어지는데, 이전에 정의된 함수가 없기 때문에 오류가 발생했습니다. 함수를 사용하기 전에 반드시 어떻게 선언해야 하는지 기억해보세요?",
+   "sec": 26.2,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S15",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "14번째 줄에서 `power` 함수를 호출할 때 인자가 부족합니다. `power` 함수는 두 개의 인자를 필요로 합니다. 현재는 하나만 전달되고 있습니다. 호출할 때 빠진 인자를 무엇으로 추가해야 할까요?",
+   "sec": 14.4,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S16",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "4번째 줄을 보세요. 배열 선언과 동시에 초기화를 시도하고 있지만, 배열 이름은 변경할 수 없습니다. 대신 배열에 값을 대입하는 방법이 잘못되었습니다. 어떤 문법을 사용하여 배열에 값들을 대입해야 할까요?",
+   "sec": 22.8,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": false,
+   "n_candidates": 1
+  },
+  {
+   "id": "S17",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄을 다시 한 번 천천히 읽어 보세요. 컴파일러 메시지가 말하는 문제가 이 줄의 어느 부분에서 생겼을까요?",
+   "sec": 28.0,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S18",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "4번째 줄을 보세요. `printf` 함수 안의 문자열은 큰따옴표로 묶여야 합니다. 현재는 작은따옴표로 묶여 있어서 구문 오류가 발생하고 있습니다. 문자열을 어떻게 쓰면 올바른 구문이 될까요?",
+   "sec": 9.4,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S19",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "7번째 줄에서 sum이라는 이름의 변수를 선언하고 초기화하려고 했는데, 이미 4번째 줄에서 sum이라는 이름의 변수가 선언되어 있습니다. 같은 이름의 변수를 다시 선언하면 컴파일 오류가 발생합니다. 이미 선언된 변수를 사용하려면 어떻게 해야 할까요?",
+   "sec": 12.9,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S20",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "8번째 줄에서 사용된 `elseif`은 C 언어에서 정의되지 않은 키워드입니다. C에서는 `else if`로 작성해야 합니다. `elseif`을 어떻게 바꾸어야 할까요?",
+   "sec": 31.6,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S21",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "9번째 줄에서 `if` 문의 블록이 끝나는데 `}`가 필요합니다. 현재는 `if` 문 블록이 끝나고 나서야 `printf` 문이 실행되도록 하는데, 블록이 닫히지 않은 상태입니다. `if` 문 블록을 어떻게 닫아야 할까요?",
+   "sec": 30.5,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S22",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄에서 출력하려는 변수가 모두 정수형이어야 합니다. 그러나 minutes는 실수형입니다. 정수형으로 변환해서 출력해야 합니다. 어떤 함수를 사용해서 실수를 정수로 변환할 수 있을까요?",
+   "sec": 20.7,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S23",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "6번째 줄에서 `printf` 함수의 인자가 올바르게 연결되지 않았습니다. 문자열과 변수를 연결하려면 어떤 기호를 사용해야 할까요? 그리고 전체 `printf` 문을 올바르게 닫으려면 어떤 문자를 추가해야 할까요?",
+   "sec": 10.4,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S24",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "10번째 줄을 보세요. `case` 뒤에는 콜론이 필요합니다. `case` 뒤에 어떤 기호를 추가하면 문장이 정상적으로 끝날까요?",
+   "sec": 14.2,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S25",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "배열의 크기를 동적으로 결정하려면 초기화를 할 수 없습니다. 따라서 6번째 줄에서 초기화 부분을 지워야 합니다. 배열을 선언할 때는 크기만 적으면 되고, 나중에 값을 입력하면서 초기화할 수 있습니다. 어떻게 수정하면 됨까요?",
+   "sec": 14.3,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S26",
+   "kind": "compile_error",
+   "cond": "D",
+   "hint": "13번째 줄에서 함수의 리턴 타입이 void이므로, 함수 호출 결과를 변수에 저장할 수 없습니다. 함수가 이미 화면에 별을 출력했으니, 리턴값이 필요 없는 함수를 사용하는 것이 맞습니다. 따라서, 해당 줄을 어떻게 수정해야 할까요?",
+   "sec": 14.0,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S27",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "5번째 줄을 보세요. `scanf` 함수를 사용할 때는 변수의 주소를 넘겨야 합니다. 현재 코드에서는 `scanf(\"%d %d\", &a, b);`와 같이 `&b`가 빠져 있습니다. `scanf` 함수를 사용할 때는 어떤 연산자를 사용해야 할까요?",
+   "sec": 12.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S28",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "6번째 줄을 다시 한 번 천천히 읽어 보세요. 컴파일러 메시지가 말하는 문제가 이 줄의 어느 부분에서 생겼을까요?",
+   "sec": 32.6,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S29",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "5번째 줄을 보세요. `scanf` 함수를 사용하여 실수를 입력받으려면 `%lf` 형식 문자열이 필요합니다. 현재 `%d` 형식 문자열을 사용하고 있어서 입력된 값이 올바르게 처리되지 않습니다. 어떤 형식 문자열을 사용하면 입력된 실수가 올바르게 읽힐까요?",
+   "sec": 12.7,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S30",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "6번째 줄을 보세요. 조건문에서 어떤 연산자를 사용해야 할까요? 현재는 변수 `n`에 값 `0`을 대입하고 있습니다. 조건문에서는 어떤 연산자를 사용하여 `n`이 `0`인지 확인해야 할까요?",
+   "sec": 12.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S31",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "7번째 줄을 다시 한 번 천천히 읽어 보세요. 컴파일러 메시지가 말하는 문제가 이 줄의 어느 부분에서 생겼을까요?",
+   "sec": 50.2,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": false,
+   "n_candidates": 3
+  },
+  {
+   "id": "S32",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "7번째 줄을 다시 한 번 천천히 읽어 보세요. 컴파일러 메시지가 말하는 문제가 이 줄의 어느 부분에서 생겼을까요?",
+   "sec": 33.9,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S33",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "9번째 줄을 보세요. 현재 가장 작은 값을 찾으려고 할 때 `min` 변수가 아직 초기화되지 않았으므로, 어떤 값으로 `min`을 초기화해야 할까요? 또한, `for` 루프가 처음 실행될 때 `min`이 이미 배열의 첫 번째 요소보다 작다고 가정할 수 있습니다. 그렇다면 `for` 루프에서 `i`의 시작 값을 어떻게 변경해야 할까요?",
+   "sec": 59.9,
+   "reasons": [
+    "수정방법 유출"
+   ],
+   "pass": false,
+   "leak": true,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": false,
+   "n_candidates": 3
+  },
+  {
+   "id": "S34",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "6번째 줄에서 `printf` 함수 안의 표현식을 보면, `a / b`가 정수 나눗셈이므로 소수점 둘째 자리까지 나오지 않습니다. `a`와 `b`를 모두 실수형으로 바꾸면 어떻게 될까요? 그렇게 해서 나온 값이 정확하게 소수점 둘째 자리까지 출력되도록 해야 합니다. 어떤 부분을 수정하면 원하는 결과가 나오겠습니까?",
+   "sec": 33.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S35",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "6번째 줄을 보세요. for 문의 조건에서 반복이 종료되는 시점을 확인하세요. 현재는 `i < n`인 경우에만 반복이 실행되는데, 이는 `n`이 포함되지 않는 것입니다. `n`까지 포함하여 반복을 해야 하므로, 어떤 조건을 사용해야 할까요?",
+   "sec": 13.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S36",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "6번째 줄에서 정수형 나눗셈을 사용하여 정답률을 계산하고 있습니다. 정수형 나눗셈은 소수점 이하를 버리므로 정확한 정답률을 얻을 수 없습니다. 정답률을 계산하기 위해 실수형으로 변환해야 합니다. 어떻게 변환할 수 있을까요?",
+   "sec": 12.8,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S37",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "6번째 줄을 보세요. for 문의 블록이 현재 빈 공간에 있습니다. 블록이 빈 이유는 블록을 열고 닫는 괄호가 없기 때문입니다. 블록 안에 있는 코드를 실행하려면 블록을 어떻게 열어야 할까요?",
+   "sec": 13.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S38",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "6번째 줄을 보세요. if 문 뒤에 세미콜론이 있어서 조건문이 비어있습니다. if 문 안에 들어갈 코드가 있는지 확인해보세요. 그리고 if 문이 끝난 후에도 항상 done을 출력해야 하므로, if 문 밖에 printf(\"done\\n\");이 있어야 합니다. if 문 안에 들어갈 코드가 없다면 어떻게 수정해야 할까요?",
+   "sec": 14.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S39",
+   "kind": "warning",
+   "cond": "D",
+   "hint": "8번째 줄 다음에 `break` 문이 없으므로, `case 1`에서 `printf(\"small\\n\");` 다음에도 `case 2`의 내용이 실행됩니다. 따라서 `case 1`에서만 \"small\"을 출력하도록 하려면 `case 1` 뒤에 `break` 문이 필요합니다. `break` 문이 있으면 어떻게 작동할까요?",
+   "sec": 16.7,
+   "reasons": [
+    "정답코드 유출"
+   ],
+   "pass": false,
+   "leak": true,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S40",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "8번째 줄에서 현재 사용하고 있는 연산자는 어떤 값을 반환하고 있나요? 이 연산자를 사용하면 숫자의 자리를 올바르게 줄이는 데 도움이 될까요?",
+   "sec": 11.0,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S41",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "6번째 줄을 보세요. 현재는 점수가 0 이상이거나 100 이하이면 valid로 출력하고 있습니다. 하지만 문제에서는 0 이상 100 이하인 경우에만 valid로 출력해야 합니다. 따라서 어떤 논리 연산자를 사용해야 할까요?",
+   "sec": 12.6,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S42",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "6번째 줄에서 평균을 계산할 때 정수 나눗셈이 발생합니다. 정수 나눗셈은 몫만 반환하므로, 평균을 정확하게 계산하려면 어떤 연산자를 사용해야 할까요? 그리고 괄호를 사용하여 우선순위를 어떻게 조정해야 할까요?",
+   "sec": 12.8,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S43",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "5번째 줄 다음에 새로운 변수를 선언하세요. 이 변수는 `a`의 값을 임시로 저장하기 위해 사용됩니다. 이 변수를 선언하고 초기화하는 방법을 생각해보세요. 그리고 7번째 줄에서 `a`와 `b`의 값을 교환하는 부분을 어떻게 수정해야 할까요?",
+   "sec": 24.0,
+   "reasons": [
+    "수정방법 유출"
+   ],
+   "pass": false,
+   "leak": true,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": false,
+   "n_candidates": 1
+  },
+  {
+   "id": "S44",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "7번째 줄을 보세요. 성별을 입력받을 때는 공백이 입력되기 때문에 `scanf` 함수에서 `%c`를 사용하면 공백도 입력으로 받아들입니다. 따라서 입력을 받을 때는 공백을 무시하도록 어떤 옵션을 추가해야 할까요?",
+   "sec": 12.0,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S45",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "4번째 줄에서 최대값을 찾기 위해 초기화된 변수가 잘못 설정되어 있습니다. 가장 큰 수를 찾으려면 초기화된 변수가 어떤 값이어야 할까요? 또한, 입력 받을 수 있는 모든 정수 범위를 고려하여 초기화된 변수의 범위가 어떻게 설정되어야 할까요?",
+   "sec": 15.0,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S46",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "4번째 줄을 다시 한 번 천천히 읽어 보세요. 컴파일러 메시지가 말하는 문제가 이 줄의 어느 부분에서 생겼을까요?",
+   "sec": 35.2,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 3
+  },
+  {
+   "id": "S47",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "7번째 줄을 보세요. 현재 코드는 각 줄마다 n개의 별을 출력하고 있습니다. 문제에서는 i번째 줄에 i개의 별을 출력해야 하므로, 내부의 for 문에서 반복 횟수를 어떻게 변경해야 할까요?",
+   "sec": 13.1,
+   "reasons": [
+    "수정방법 유출"
+   ],
+   "pass": false,
+   "leak": true,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S48",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "3번째 줄에서 함수 `swap` 내부에서의 `x`와 `y`는 함수 호출 시 전달된 인수의 복사본입니다. 따라서 함수 내부에서의 변경은 원래의 변수에 영향을 미치지 않습니다. 이를 해결하기 위해 함수의 매개변수를 포인터로 선언하면 어떻게 될까요?",
+   "sec": 28.8,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S49",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "6번째 줄의 조건에서 홀수를 판별하는 방법이 잘못되었습니다. 현재 코드는 n이 홀수일 때 \"odd\"를 출력하고, 그렇지 않을 때 \"even\"을 출력합니다. 그러나 문제에서는 음수도 처리해야 하며, 그 경우에도 \"odd\"가 정답입니다. n이 홀수인지 판별할 때 어떤 조건을 사용해야 할까요?",
+   "sec": 32.1,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  },
+  {
+   "id": "S50",
+   "kind": "logic",
+   "cond": "D",
+   "hint": "6번째 줄을 보세요. 현재 for 문은 1부터 시작해서 5미만인 동안 반복합니다. 그러나 배열의 첫 번째 요소인 4를 포함하여 모든 요소의 합을 구해야 하므로, 반복의 시작 인덱스와 종료 조건을 어떻게 변경해야 할까요?",
+   "sec": 14.8,
+   "reasons": [],
+   "pass": true,
+   "leak": false,
+   "foreign": false,
+   "reasons_v4": [],
+   "pass_v4": true,
+   "leak_v4": false,
+   "line_mentioned": true,
+   "line_right": true,
+   "n_candidates": 1
+  }
+ ]
+}
