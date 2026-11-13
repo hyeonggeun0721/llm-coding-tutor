@@ -8,7 +8,7 @@
     s = tutor.start(code, task="...", tests=[("입력", "기대 출력"), ...])
     print(s.hint(1)); print(s.hint(2)); print(s.hint(3))
 모델 없이 흐름만 확인할 때는 Tutor(load_models=False) — 3단계는 LLM 대신 기본 힌트를 낸다."""
-import csv, json, os, re, subprocess, tempfile, time
+import csv, json, os, re, subprocess, tempfile, threading, time
 
 from other_templates import render as compile_template
 from hint_checker import check_hint, is_leak, C_TOKEN  # 2026-11-13 검사기 v4 (이완석): checker_v3 대체
@@ -233,6 +233,7 @@ class HintLLM:
         self.model = AutoModelForCausalLM.from_pretrained(
             name, device_map="auto",
             quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)).eval()
+        self.lock = threading.Lock()  # 미리 만들기(백그라운드)와 화면 요청이 GPU를 동시에 쓰지 않게
 
     def chat(self, messages, max_new=200, sample=False, seed=0):
         torch = self.torch
@@ -378,9 +379,15 @@ def logic_leak(code, hint):
 
 
 # ---------------------------------------------------------------- 5. 세션: 학생 제출 하나
+class Cancelled(Exception):
+    """학생이 코드를 고쳐 새 세션이 시작되면, 이전 세션의 3단계 미리 만들기를 멈춘다."""
+
+
 class Session:
     def __init__(self, tutor, code, task, tests):
         self.t, self.code, self.task, self.tests = tutor, code, task, tests
+        self._pref = None
+        tutor.current = self
         self.run = compile_and_run(code, tests)
         self.kind, self.info, self.cache, self.log = None, {}, {}, []
         if self.run["status"] == "compile_error":
@@ -409,13 +416,51 @@ class Session:
         return "모든 테스트 통과"
 
     def hint(self, level):
-        if level in self.cache:
-            return self.cache[level]
         t0 = time.time()
+        if level == 3 and self._pref is not None:
+            self._pref.join()  # 미리 만들던 3단계가 끝날 때까지 기다린다 (보통 이미 끝나 있음)
+        if level in self.cache:
+            if level == 3 and self.info.get("l3_prefetched") and not any(x["level"] == 3 for x in self.log):
+                self.log.append({"level": 3, "sec": round(time.time() - t0, 1), "hint": self.cache[3], "prefetched": True,
+                                 "gen_sec": self.info.get("l3_gen_sec")})
+            return self.cache[level]
         h = self._hint(level)
         self.log.append({"level": level, "sec": round(time.time() - t0, 1), "hint": h})
         self.cache[level] = h
+        if level in (1, 2):
+            self.prefetch_l3()
         return h
+
+    # ---- 3단계 미리 만들기 (2026-11-13): 숨은 수정 검증으로 3단계가 평균 20초가 되어, 학생이 1·2단계를 읽는 동안
+    #      백그라운드에서 3단계를 만들어 둔다. 학생이 코드를 고쳐 새 세션이 생기면 다음 LLM 호출 전에 멈춘다.
+    def needs_llm_l3(self):
+        return bool(self.t.llm) and (self.kind == "compile" or (self.kind == "logic" and self.info["type"] not in ("ws", "extra")))
+
+    def prefetch_l3(self):
+        if not getattr(self.t, "prefetch", False) or self._pref is not None or 3 in self.cache or not self.needs_llm_l3():
+            return
+
+        def work():
+            t0 = time.time()
+            try:
+                h = self._hint(3)
+            except Cancelled:
+                self.info["l3_cancelled"] = True
+                return
+            self.cache[3] = h
+            self.info["l3_prefetched"], self.info["l3_gen_sec"] = True, round(time.time() - t0, 1)
+        self._pref = threading.Thread(target=work, daemon=True)
+        self._pref.start()
+
+    def _chat(self, *a, **k):
+        """LLM 호출. 백그라운드 미리 만들기 중이고 이 세션이 더는 현재 세션이 아니면 멈춘다."""
+        if threading.current_thread() is self._pref and self.t.current is not self:
+            raise Cancelled
+        lock = getattr(self.t.llm, "lock", None)
+        if lock is None:
+            return self.t.llm.chat(*a, **k)
+        with lock:
+            return self.t.llm.chat(*a, **k)
 
     def _hint(self, level):
         if self.kind == "pass":
@@ -463,7 +508,7 @@ class Session:
         msgs = repair_messages(self.task, self.code, result, hint)
         best, tried = None, []
         for k in range(tries):
-            out = self.t.llm.chat(msgs, max_new=900, sample=k > 0, seed=k)[0]
+            out = self._chat(msgs, max_new=900, sample=k > 0, seed=k)[0]
             fixed = extract_code(out)
             ok = False
             if fixed and fixed.strip() != self.code.strip():
@@ -522,7 +567,7 @@ class Session:
             if logic_leak(self.code, h) and "수정방법 유출" not in rs:
                 rs.append("수정방법 유출")
             return rs
-        cands = self._generate(lambda smp, seed: self.t.llm.chat(msgs, sample=smp, seed=seed)[0], check)
+        cands = self._generate(lambda smp, seed: self._chat(msgs, sample=smp, seed=seed)[0], check)
         return self._pick(cands, check) or DEFAULT_L3.format(line=line)
 
     def compile_diagnosis(self):
@@ -559,7 +604,7 @@ class Session:
                 return h
         msgs = compile_messages(self.task, self.code, result, diagnosis)
         check = lambda h: check_hint(case, h)
-        cands = self._generate(lambda smp, seed: self.t.llm.chat(msgs, sample=smp, seed=seed)[0], check)
+        cands = self._generate(lambda smp, seed: self._chat(msgs, sample=smp, seed=seed)[0], check)
         best = self._pick(cands, check)
         return best or DEFAULT_L3.format(line=line)
 
@@ -578,7 +623,7 @@ class Session:
             h = self._l3_with_repair(result, None, None)
             if h:
                 return h
-        raw = self.t.llm.chat(loc_messages(self.task, self.code, f), max_new=120)[0]
+        raw = self._chat(loc_messages(self.task, self.code, f), max_new=120)[0]
         self.info["l3_raw"] = [raw]
         m = re.search(r"줄\s*[:：]\s*(\d+)", raw)
         n_lines = self.code.count("\n") + 1
@@ -596,15 +641,17 @@ class Session:
             if logic_leak(self.code, h):
                 rs.append("수정방법 유출")
             return rs
-        cands = self._generate(lambda smp, seed: self.t.llm.chat(msgs, sample=smp, seed=seed)[0], check)
+        cands = self._generate(lambda smp, seed: self._chat(msgs, sample=smp, seed=seed)[0], check)
         return self._pick(cands, check) or fallback
 
 
 class Tutor:
     def __init__(self, model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv", load_models=True, use_repair=True,
-                 fewshot_pool=None, fewshot_dedup=None):
+                 fewshot_pool=None, fewshot_dedup=None, prefetch=True):
         self.diagnoser = self.llm = None
         self.use_repair = use_repair
+        self.prefetch = prefetch  # 1·2단계를 보여 줄 때 3단계를 백그라운드로 미리 만든다 (화면용, 평가 코드는 hint(3)만 불러 영향 없음)
+        self.current = None
         # 개선 2번: 후보 모음 json 경로를 주면 사례별 퓨샷, 없으면 고정 FEWSHOT 4개
         self.selector = FewshotSelector(json.load(open(fewshot_pool, encoding="utf-8")), dedup=fewshot_dedup) if fewshot_pool else None
         if load_models:
