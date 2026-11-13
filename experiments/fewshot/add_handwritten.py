@@ -4,6 +4,7 @@
     build_pool.py의 diagnosis()와 같은 문장 형식이다.
   - 출처를 "직접 작성"으로 표시한다 (TEGCER·C-Pack-IPAs 후보와 구분, 시험 평가 때 뽑힌 횟수를 따로 센다).
   - 힌트는 이완석이 쓴 문장을 그대로 쓴다 (Groq로 새로 만들지 않는다). F5~F8 힌트는 이완석이 사람 확인.
+  - 예외: HINT_OVERRIDE에 있는 것은 이완석이 바꾼 힌트를 쓴다 (원문은 old_hint에 남긴다). src/fewshot.py는 고치지 않는다.
 고친 코드는 김형근이 썼다(버그 줄만 최소로). 학생 코드·문제·결과 문장·힌트는 fewshot.py 그대로.
 사용법: python3 add_handwritten.py <출력 json>   (clang 필요)"""
 import sys, os, json, subprocess, tempfile
@@ -24,6 +25,12 @@ FIXES = {
     6: ("    a + b = sum;", "    sum = a + b;", ("3 4", "7")),
     7: ("    if (score > 60) {", "    if (score >= 60) {", ("60", "pass")),
     8: ("        sum = i;", "        sum = sum + i;", ("4", "10")),
+}
+
+# 이완석 수정 (2026-11-13): F3 힌트가 "5번째 줄의 반복문"만 말해 진단("6번째 줄 다음에 빠진 문장")과 줄이 어긋나서 맞춤 (v4 통과)
+HINT_OVERRIDE = {
+    3: "5번째 줄의 반복문은 6번째 줄의 출력만 되풀이하고, 조건에 쓰인 변수의 값은 한 번도 바꾸지 않습니다. "
+       "그래서 조건이 계속 참이 되어 반복이 끝나지 않습니다. 6번째 줄의 출력 다음에 이 변수가 어떻게 변해야 다섯 번만 출력하고 멈출까요?",
 }
 
 
@@ -56,7 +63,8 @@ for k, (task, code, result, old_diag, hint) in enumerate(FEWSHOT_V2, 1):
     dg = diagnosis(code, fixed)
     pool.append({"id": f"H{k}", "source": "직접 작성", "kind": kind, "label": f"직접 작성 F{k}", "task": task, "code": code,
                  "result": result, "message": result.split("): ", 1)[1] if kind == "compile" else "", **dg,
-                 "fixed_code": fixed, "hint": hint, "old_diagnosis": old_diag})
+                 "fixed_code": fixed, "hint": HINT_OVERRIDE.get(k, hint), "old_diagnosis": old_diag,
+                 **({"old_hint": hint, "hint_changed_by": "이완석 (2026-11-13)"} if k in HINT_OVERRIDE else {})})
     print(f"F{k} {kind:7s} 버그 {bug['status']:13s} → 고친 코드 통과 | {dg['diagnosis']}")
 
 json.dump(pool, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
