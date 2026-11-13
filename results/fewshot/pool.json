@@ -1,0 +1,1672 @@
+[
+ {
+  "id": "T9108",
+  "kind": "compile",
+  "label": "2;\n+ ;",
+  "task": "",
+  "code": "#include<stdio.h>\nint main(){\nprintf (\"\\\\n introduces a \\\"new line\\\". \")\n\t\n\treturn 0;\n}",
+  "result": "컴파일 오류 (3번째 줄): expected ';' after expression",
+  "message": "expected ';' after expression",
+  "diagnosis": "3번째 줄(printf (\"\\\\n introduces a \\\"new line\\\". \"))을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 3,
+  "buggy_line": "printf (\"\\\\n introduces a \\\"new line\\\". \")",
+  "fixed_lines": [
+   "printf (\"\\\\n introduces a \\\"new line\\\". \");"
+  ],
+  "hint": "3번째 줄을 보세요. printf 문 뒤에 명령이 끝났다는 표시가 빠져 있습니다. 한 줄이 끝났다는 것을 알려 주는 기호를 넣어야 컴파일러가 코드를 정상적으로 해석합니다. 어떤 기호가 명령의 끝을 나타내나요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T15246",
+  "kind": "compile",
+  "label": "2;\n+ ;",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\nint n,i,j,count=0;\nscanf(\"%d\",&n);\nint a[n];\nint b[n];\nfor(i=0;i<n;i++){\n    scanf(\"\\n%d \",&a[i]);\n}\nfor(j=0;j<n;j++){\n    for(i=j;i<n;i++){\n        if(a[j]>a[i]){\n            count++;\n        }\n    b[j]=count\n    }\n}\nprintf(\"%d\",count);\nprintf(\"%d\",b[j]);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (17번째 줄): expected ';' after expression",
+  "message": "expected ';' after expression",
+  "diagnosis": "17번째 줄(b[j]=count)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 17,
+  "buggy_line": "    b[j]=count",
+  "fixed_lines": [
+   "    b[j]=count;"
+  ],
+  "hint": "17번째 줄에서 대입문이 끝났다는 표시가 빠져 있습니다. C에서는 각 문장을 구분하기 위해 세미콜론이 필요합니다. 이 줄에 어떤 기호를 추가하면 문장이 정상적으로 끝날까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T13702",
+  "kind": "compile",
+  "label": "3;\n+ TypeKind.INT\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include<stdio.h>\n#include<stdlib.h>\n\nint check(int p,int *arr)\n{\n    if(arr[p]==p)  return 1;\n    int m=n/2;\n    check(m,arr);\n}\nint main()\n{\n    int i,n;\n    scanf(\"%d\",&n);\n    int *arr;\n    arr=(int*)malloc(n*sizeof(int));\n    for(i=0;i<n;i++)\n        scanf(\"%d\",&arr[i]);\n    printf(\"%d\",check);\n    return 0;\n}",
+  "result": "컴파일 오류 (7번째 줄): use of undeclared identifier 'n'",
+  "message": "use of undeclared identifier 'n'",
+  "diagnosis": "7번째 줄(int m=n/2;)을 고쳐야 한다. 고치면서 새로 들어가는 것: p 고치면서 빠지는 것: n 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "    int m=n/2;",
+  "fixed_lines": [
+   "    int m=p/2;"
+  ],
+  "hint": "7번째 줄에서 사용하고 있는 변수는 함수 매개변수로 전달받은 값이 아니라, 함수 안에 선언되지 않은 이름입니다. 따라서 현재 범위에서 접근 가능한 변수를 이용하도록 바꿔야 합니다. 어떤 매개변수를 사용하면 올바른 값을 얻을 수 있을까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T4287",
+  "kind": "compile",
+  "label": "1;\n+ }",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint main() {\n    char s1[50],s2[50];\n    scanf(\"%s %s\",s1,s2);\n    int l2=strlen(s2);\n    char *p=strstr(s1,s2);\n\n    while(p!=0)\n    {\n        int i=0;\n        for(;i<l2;++i)\n        {\n            if((*(p+i)>='a')&&(*(p+i)<='z'))\n            *(p+i)=*(+i+p)-'a'+'A';\n        p=strstr(p+1,s2);\n    }\n    printf(\"%s\",s1);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (22번째 줄): expected '}'",
+  "message": "expected '}'",
+  "diagnosis": "17번째 줄(*(p+i)=*(+i+p)-'a'+'A';)을 고쳐야 한다. 고치면서 새로 들어가는 것: } 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 17,
+  "buggy_line": "            *(p+i)=*(+i+p)-'a'+'A';",
+  "fixed_lines": [
+   "            *(p+i)=*(+i+p)-'a'+'A';}"
+  ],
+  "hint": "17번째 줄의 식이 올바른 형태가 아니라 괄호와 연산자 위치가 뒤섞여 있습니다. 그 때문에 컴파일러가 블록의 끝을 찾지 못하고 ‘}’이 부족하다는 오류를 내고 있습니다. 이 식을 올바른 형태로 바꾸면 블록 구조가 정상적으로 맞춰지고, 나머지 중괄호도 맞춰질 수 있습니다. 어떤 부분을 고쳐야 전체 코드가 정상적으로 닫히게 될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T11941",
+  "kind": "compile",
+  "label": "1;\n+ )",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int i,a[3],b[1],c[5],checksum[1],p,sum=0;\n    for(i=0;i<3;i++){\n        scanf(\"%d\",&a[i]);\n    }\n    char k;\n    scanf(\"%c\",&k);\n    scanf(\"%d\",&b[0]);\n    scanf(\"%c\",&k);\n    for(i=0;i<5;i++)\n        scanf(\"%d\",&c[i]);\n        if(c[i]>=6)\n        return 0;\n    else\n    \n    scanf(\"%c\",&k);\n    scanf(\"%d\",&checksum);\n    for(i=0;i<3;i++){\n        sum=sum+a[i]+b[0];\n    }\n    for(i=0;i<5;i++){\n        sum=sum+c[i];\n    }\n    p=(10-(sum%10);\n    if((a[0]==9&&a[1]==7)&&((a[2]==8)||(a[2]==9))&&(0<=b[0]&&b[0]<=5)&&(checksum==p)){\n        printf(\"VALID\");\n    }\n    else printf(\"INVALID\");\n    \n\treturn 0;\n}",
+  "result": "컴파일 오류 (27번째 줄): expected ')'",
+  "message": "expected ')'",
+  "diagnosis": "27번째 줄(p=(10-(sum%10);)을 고쳐야 한다. 고치면서 새로 들어가는 것: ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 27,
+  "buggy_line": "    p=(10-(sum%10);",
+  "fixed_lines": [
+   "    p=(10-(sum%10));"
+  ],
+  "hint": "27번째 줄에서 괄호가 짝이 맞지 않아 식이 완전히 닫히지 않았습니다. 연산 결과를 변수에 넣으려면 열고 닫는 괄호가 각각 몇 개씩 있어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T16766",
+  "kind": "compile",
+  "label": "8;\n+ ;",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint main() {\n    int s1[50],s2[50],count=0,i=0,count1=0,ch;\n    char c1\n    ch=getchar();\n    while(ch!=EOF && ch!='\\n'){\n        count=count+1;\n        s1[i]=ch;\n        i=i+1;\n        ch=getchar();\n    }\n    scanf(\"%c\",&c1);\n    i=0;\n    ch=getchar();\n    while(ch!=EOF&&ch!='\\n'){\n        count1=count1+1;\n        s2[i]=ch;\n        i=i+1;\n        ch=getchar();\n    }\n    printf(\"%c\",c1);\n    \n\t// Fill this area with your code.\n\treturn 0;\n}",
+  "result": "컴파일 오류 (5번째 줄): expected ';' at end of declaration",
+  "message": "expected ';' at end of declaration",
+  "diagnosis": "5번째 줄(char c1)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 5,
+  "buggy_line": "    char c1",
+  "fixed_lines": [
+   "    char c1;"
+  ],
+  "hint": "5번째 줄에서 변수 선언이 끝났지만 뒤에 세미콜론이 없습니다. 선언 뒤에 어떤 기호를 넣어야 문장이 완전히 끝난다고 인식될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T19183",
+  "kind": "compile",
+  "label": "8;\n+ ;",
+  "task": "",
+  "code": "#include <stdio.h>\n#define N 10\nint n,m,n1,m1;\nvoid multiply(int mat1[][N],int mat2[][N],int mult[][N])\n{\n   int i,j,k;\n   for(i=0;i<n;i++){\n       for(j=0;j<m1;j++){\n           int t=0\n           for(k=0;k<m;k++){\n               t=t+(mat1[i][k]*mat2[k][j]);\n               mult[i][j]=t;\n           }\n           printf(\"%d \",mult[i][j]);\n       }\n       printf(\"\\n\");\n   }\n}\nint main() {\n    int mat1[N][N], mat2[N][N], mult[N][N],i,j;\n    scanf(\"%d %d\",&n,&m);\n    for(i=0;i<n;i++){\n        for(j=0;j<m;j++){\n            scanf(\"%d\",&mat1[i][j]);\n        }\n    }\n    scanf(\"%d %d\",&n1,&m1);\n    for(i=0;i<n1;i++){\n        for(j=0;j<m1;j++){\n            scanf(\"%d\",&mat2[i][j]);\n        }\n    }\n    multiply(mat1, mat2, mult);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (9번째 줄): expected ';' at end of declaration",
+  "message": "expected ';' at end of declaration",
+  "diagnosis": "9번째 줄(int t=0)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "           int t=0",
+  "fixed_lines": [
+   "           int t=0;"
+  ],
+  "hint": "9번째 줄에서 변수를 선언하고 초기값을 주고 있는데, 선언문이 끝났다는 표시가 빠져 있습니다. C에서는 선언 뒤에 반드시 세미콜론이 필요합니다. 선언을 마무리하려면 어떤 기호를 추가해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T20758",
+  "kind": "compile",
+  "label": "5; 6;\n- }",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main() {\n   int i,k,l,j,a,w,h;\n   scanf(\"%d%d%d\",&a,&w,&h);\n   for(i=2;i<=w;i++){ \n      printf(\"%d\",a);}\n      for(j=2;j<=h;j++){\n          printf(\"%d\",a);\n      printf(\"\\n\");\n        }\n     for(k=2;k<=w;k++){\n       printf(\"%d\",a);\n       }\n       \n       \n   }         \n   return (0);\n}",
+  "result": "컴파일 오류 (18번째 줄): expected identifier or '('",
+  "message": "expected identifier or '('",
+  "diagnosis": "17번째 줄(})을 고쳐야 한다. 고치면서 빠지는 것: } 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 17,
+  "buggy_line": "   }         ",
+  "fixed_lines": [
+   "   "
+  ],
+  "hint": "17번째 줄을 보세요. 코드 끝부분에 `return (0);` 앞에 닫는 중괄호가 하나 더 들어가 있습니다. 이 때문에 `return` 문이 함수 바깥에 놓이게 되죠. 함수 본문을 올바르게 닫으려면 어느 위치의 `}`를 조정해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T16244",
+  "kind": "compile",
+  "label": "5; 6;\n- }",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main(){\n\tint N;/*defining N as a integer*/\n\tint i,j;\n\tscanf (\"%d\",&N);/*scanning value of N*/\n\tfor (i=1;i<=N;i=i+1)\n\t{\n\t    for (j=1;j<=N;j=j+1)\n\t    if (i>j){\n\t        printf (\"%d\",N-i+j);\n\t    }\n\t    else \n\t    {\n\t        printf (\"%d\",N);\n\t    }\n\t    }\n\t    printf (\"%d\",N);\n\t}\n\t\n\treturn 0;\n}",
+  "result": "컴파일 오류 (21번째 줄): expected identifier or '('",
+  "message": "expected identifier or '('",
+  "diagnosis": "17번째 줄(})을 고쳐야 한다. 고치면서 빠지는 것: } 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 17,
+  "buggy_line": "\t    }",
+  "fixed_lines": [
+   "\t    "
+  ],
+  "hint": "17번째 줄을 보세요. 코드의 중괄호가 열리고 닫히는 위치가 맞지 않아 마지막에 남은 ‘}’가 잘못 배치되었습니다. 전체 구조를 한 번 살펴보면, 안쪽 for문과 if‑else 블록이 각각 시작과 끝을 제대로 맞추고 있나요? 마지막에 남은 중괄호를 어디에 옮겨야 전체 블록이 올바르게 닫히게 될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T8879",
+  "kind": "compile",
+  "label": "1;\n+ ,",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n\t// Fill this area with your code.\nint a,b;\na=13;\nb=a*100;\nprintf(\"%d\"b);return 0;\n}",
+  "result": "컴파일 오류 (9번째 줄): expected ')'",
+  "message": "expected ')'",
+  "diagnosis": "9번째 줄(printf(\"%d\"b);return 0;)을 고쳐야 한다. 고치면서 새로 들어가는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "printf(\"%d\"b);return 0;",
+  "fixed_lines": [
+   "printf(\"%d\",b);return 0;"
+  ],
+  "hint": "9번째 줄에서 `printf` 안의 서식 문자열과 출력할 변수를 연결하는 방법이 잘못되었습니다. 문자열 뒤에 바로 변수를 적으면 구문 오류가 발생합니다. 두 부분을 올바르게 구분하려면 어떤 기호를 넣어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T12297",
+  "kind": "compile",
+  "label": "1;\n+ ,",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main()\n{\n    int n;\n    int rev=0;\n    int r;\n    scanf(\"%d\",&n);\n    while(n!=0)\n    {\n        r=n%10;\n      rev=rev*10+r;\n       n=n/10;\n    }                                                                        printf(\"%d\"rev);\n    return 0;\n}",
+  "result": "컴파일 오류 (14번째 줄): expected ')'",
+  "message": "expected ')'",
+  "diagnosis": "14번째 줄(}                                                                        printf(\"%d\"rev);)을 고쳐야 한다. 고치면서 새로 들어가는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 14,
+  "buggy_line": "    }                                                                        printf(\"%d\"rev);",
+  "fixed_lines": [
+   "    }                                                                        printf(\"%d\",rev);"
+  ],
+  "hint": "14번째 줄에서 `printf` 호출 부분이 형식에 맞지 않게 이어져 있습니다. 출력 형식을 지정하는 문자열 뒤에 출력할 변수를 연결하려면 어떤 기호가 필요할까요? 그리고 전체 `printf` 문을 올바르게 닫으려면 어떤 문자를 추가해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T8350",
+  "kind": "compile",
+  "label": "10;\n+ ==\n- =",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\nint i,j,n;\nscanf(\"%d\",&n);\nfor(i=1;i<=n;i++)\n{\n    for (j=1;j<(2*n)-1;j++)\n    {\n        if(i==1 && j=n/2)\n        {\n        printf(\"*\");}\n    if(i+j==n+1)\n    {\n        printf(\"*\");}\n    if(j-i==n-1)\n    {\n        printf(\"*\");}\n        if(i==n){\n            printf(\"*\");\n        }\n    else\n    printf(\" \");\n    \n        \n    }\n    printf(\"\\n\");\n}\n\treturn 0;\n}",
+  "result": "컴파일 오류 (11번째 줄): expression is not assignable",
+  "message": "expression is not assignable",
+  "diagnosis": "11번째 줄(if(i==1 && j=n/2))을 고쳐야 한다. 고치면서 새로 들어가는 것: == 고치면서 빠지는 것: = 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 11,
+  "buggy_line": "        if(i==1 && j=n/2)",
+  "fixed_lines": [
+   "        if(i==1 && j==n/2)"
+  ],
+  "hint": "11번째 줄에서 두 조건을 동시에 확인하려면 비교 연산자를 사용해야 합니다. 현재는 대입 연산자를 써서 문법 오류가 발생하고 있는데, 같은 값을 비교하려면 어떤 연산자를 써야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T9422",
+  "kind": "compile",
+  "label": "10;\n+ ==\n- =",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main()\n{\n    float x, y, r, x1, y1;\n    scanf (\"%f %f %f %f %f\",&x,&y,&r,&x1,&y1);\n    {\n        if ((x1-x)*(x1-x)+(y1-y)*(y1-y)=r*r)\n        {\n            printf (\"Point is on the Circle\");\n        }\n        else\n        if ((x1-x)*(x1-x)+(y1-y)*(y1-y)>r*r)\n        {\n            printf (\"Point is outside the Circle\");\n        }\n        else\n        if ((x1-x)*(x1-x)+(y1-y)*(y1-y)<r*r)\n        {\n            printf (\"Point is inside the Circle\");\n        }\n    }\n    return 0;\n}",
+  "result": "컴파일 오류 (8번째 줄): expression is not assignable",
+  "message": "expression is not assignable",
+  "diagnosis": "8번째 줄(if ((x1-x)*(x1-x)+(y1-y)*(y1-y)=r*r))을 고쳐야 한다. 고치면서 새로 들어가는 것: == 고치면서 빠지는 것: = 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "        if ((x1-x)*(x1-x)+(y1-y)*(y1-y)=r*r)",
+  "fixed_lines": [
+   "        if ((x1-x)*(x1-x)+(y1-y)*(y1-y)==r*r)"
+  ],
+  "hint": "8번째 줄에서 두 값을 비교하려고 하는데, 등호 기호가 하나만 사용되었습니다. 등호 하나는 값을 대입할 때 쓰이고, 비교를 할 때는 두 개를 이어야 합니다. 조건문 안에서 “같다”를 검사하려면 어떤 연산자를 사용해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T19645",
+  "kind": "compile",
+  "label": "1;\n+ ;",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n\tprintf(\"Hello World!\")\n\treturn 0;\n}",
+  "result": "컴파일 오류 (5번째 줄): expected ';' after expression",
+  "message": "expected ';' after expression",
+  "diagnosis": "5번째 줄(printf(\"Hello World!\"))을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 5,
+  "buggy_line": "\tprintf(\"Hello World!\")",
+  "fixed_lines": [
+   "\tprintf(\"Hello World!\");"
+  ],
+  "hint": "5번째 줄을 보세요. printf 뒤에 문장이 끝났다는 표시가 빠져 있습니다. C에서는 각 문장을 구분하기 위해 어떤 기호를 넣어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T15150",
+  "kind": "compile",
+  "label": "1;\n+ ;",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    printf(\"%d,10+20\")\n\t// Fill this area with your code.\n\treturn 0;\n}",
+  "result": "컴파일 오류 (5번째 줄): expected ';' after expression",
+  "message": "expected ';' after expression",
+  "diagnosis": "5번째 줄(printf(\"%d,10+20\"))을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 5,
+  "buggy_line": "    printf(\"%d,10+20\")",
+  "fixed_lines": [
+   "    printf(\"%d,10+20\");"
+  ],
+  "hint": "5번째 줄의 `printf` 호출이 완전하지 않습니다. 출력 형식 지정자와 실제 출력할 식을 어떻게 연결해야 하는지, 그리고 문장이 끝났다는 것을 알리는 기호는 무엇인지 생각해 보세요. 어떤 문자를 추가하면 문장이 올바르게 끝날까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T671",
+  "kind": "compile",
+  "label": "7;\n+ ;\n- ,",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint main() {\n\t// Fill this area with your code.\n\tchar a[100];int i;\n\tfor(i=0;i!=EOF;i++){\n\t   scanf(\"%c\",a[i]);\n\t}\n\tfor(i=0;i!=EOF,i++){\n\t    printf(\"%c\",a[i]);\n\t}\n\treturn 0;\n}",
+  "result": "컴파일 오류 (9번째 줄): expected ';' in 'for' statement specifier",
+  "message": "expected ';' in 'for' statement specifier",
+  "diagnosis": "9번째 줄(for(i=0;i!=EOF,i++){)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 고치면서 빠지는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "\tfor(i=0;i!=EOF,i++){",
+  "fixed_lines": [
+   "\tfor(i=0;i!=EOF;i++){"
+  ],
+  "hint": "9번째 줄을 보세요. for 문의 두 번째와 세 번째 조건을 구분하려면 구분 기호가 필요합니다. 현재는 쉼표가 쓰였지만, 여기서는 어떤 기호가 올바른 구분자를 제공하나요? 또한 조건 사이에 불필요하게 들어간 문자는 제거해야 합니다. 어떤 기호를 넣고 어떤 문자를 빼면 문법 오류가 사라질까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T11222",
+  "kind": "compile",
+  "label": "3;\n+ TypeKind.CONSTANTARRAY\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint main() {\n\tchar s[100];\n\tint i;\n\tint count=0;\n    for(i=0;i<=100;i++){\n        scanf(\"%c\",&s[i]);\n        if(str[i]=='\\n'){\n            break;\n        }else{\n            count=count+1;\n        }\n    }\n\treturn 0;\n}",
+  "result": "컴파일 오류 (9번째 줄): use of undeclared identifier 'str'",
+  "message": "use of undeclared identifier 'str'",
+  "diagnosis": "9번째 줄(if(str[i]=='\\n'){)을 고쳐야 한다. 고치면서 새로 들어가는 것: s 고치면서 빠지는 것: str 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "        if(str[i]=='\\n'){",
+  "fixed_lines": [
+   "        if(s[i]=='\\n'){"
+  ],
+  "hint": "9번째 줄에서 사용한 이름이 실제로 선언된 배열과 일치하지 않습니다. 선언한 배열은 문자들을 저장하는 변수인데, 여기서는 다른 이름을 쓰고 있어 컴파일러가 찾지 못합니다. 어떤 이름으로 배열을 선언했는지 기억하고, 그 이름을 그대로 사용하면 문제가 해결될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T12040",
+  "kind": "compile",
+  "label": "9;\n+ ,",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint main() {\n    int i,j,n1,n2;\n    char a[100],b[100];\n    scanf(\"%d%d\",&n1,&n2);\n    for(i=0;i<=n1;i++){\n        scanf(\"%c\",&a[i]);\n        \n    }\n    for(j=0;j<=n2;j++){\n        scanf(\"%c\"&b[j]);\n    }\n    \n    \n\t// Fill this area with your code.\n\treturn 0;\n}",
+  "result": "컴파일 오류 (12번째 줄): invalid operands to binary expression ('char[3]' and 'char')",
+  "message": "invalid operands to binary expression ('char[3]' and 'char')",
+  "diagnosis": "12번째 줄(scanf(\"%c\"&b[j]);)을 고쳐야 한다. 고치면서 새로 들어가는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 12,
+  "buggy_line": "        scanf(\"%c\"&b[j]);",
+  "fixed_lines": [
+   "        scanf(\"%c\",&b[j]);"
+  ],
+  "hint": "12번째 줄에서 `scanf`의 인자 사이에 구분 기호가 빠져 있습니다. 함수에 전달되는 두 개의 인자는 어떤 문자로 구분해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T20004",
+  "kind": "compile",
+  "label": "9;\n+ ,",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    char a;\n scanf(\"%c\"&a);\n   if(a>='a'&&a<='z')\n      printf(\"%c\",a-('z'-'a'));\n   else if(a>='A'&&a<='Z')\n      printf(\"%c\",a+('z'-'a'));\n   else \n      printf(\"%c\",a);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (6번째 줄): invalid operands to binary expression ('char[3]' and 'char')",
+  "message": "invalid operands to binary expression ('char[3]' and 'char')",
+  "diagnosis": "6번째 줄(scanf(\"%c\"&a);)을 고쳐야 한다. 고치면서 새로 들어가는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": " scanf(\"%c\"&a);",
+  "fixed_lines": [
+   " scanf(\"%c\",&a);"
+  ],
+  "hint": "6번째 줄에서 `scanf`의 형식 문자열과 변수 주소 사이에 구분 기호가 없습니다. 함수 인자를 나열할 때는 어떤 기호로 구분해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T3667",
+  "kind": "compile",
+  "label": "4;\n+ TypeKind.INT",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint main() {\n    int N[30],d[20];\n    int n,i;\n\tint a[20],b[19];\n\tfor(i=0;(i>=0)&&(i<20);i++){\n\t    scanf(\"%d %d\\n\",&d[], &N[]);\n\t    scanf(\"%d\",&b[i]);\n\t    a[i]=b[i];\n\t    for(n=0;(n>=1)&&(n<=20);n++){\n\t    a[i]=a[i-n];}\n\t}\n\tprintf(\"%d\",a[i]);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (8번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "8번째 줄(scanf(\"%d %d\\n\",&d[], &N[]);)을 고쳐야 한다. 고치면서 새로 들어가는 것: i 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "\t    scanf(\"%d %d\\n\",&d[], &N[]);",
+  "fixed_lines": [
+   "\t    scanf(\"%d %d\\n\",&d[i], &N[i]);"
+  ],
+  "hint": "8번째 줄에서 두 개의 정수를 입력받으려면 각각의 배열 요소를 가리키는 주소가 필요합니다. 현재 `&d[]`와 `&N[]`처럼 비어 있는 대괄호를 사용했는데, 이는 올바른 표현이 아닙니다. 어떤 변수를 읽어 들일 때는 인덱스를 넣어야 하는데, 어떤 인덱스를 넣어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T10104",
+  "kind": "compile",
+  "label": "4;\n+ TypeKind.INT",
+  "task": "",
+  "code": "#include<stdio.h>\nint second_max(int x,int y,int z){\n    if((y-x)*(y-z)<0)\n    return y;\n    else if((x-z)*(x-y)<0)\n    return x;\n    else\n    return z;\n}\nint max(int x,int y,int z,int w){\n    if(x>=y&&x>=z&&x>=w)\n    return x;\n    else if(y>=x&&y>=z&&y>=w)\n    return y;\n    else if(z>=x&&z>=y&&z>=w)\n    return z;\n    else\n    return w;\n}\nint main(){\n    int a,b,c,d;\n    scanf(\"%d %d %d %d\",&a,&b,&c,&d);\n    int l=max(second_max(a,b,c),second_max(a,b,d),second_max(a,c,d),second_max(d,b,c));\n    printf(\"The second largest number is %d\",);\n    \n\n\n    return 0;\n}",
+  "result": "컴파일 오류 (24번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "24번째 줄(printf(\"The second largest number is %d\",);)을 고쳐야 한다. 고치면서 새로 들어가는 것: l 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 24,
+  "buggy_line": "    printf(\"The second largest number is %d\",);",
+  "fixed_lines": [
+   "    printf(\"The second largest number is %d\",l);"
+  ],
+  "hint": "24번째 줄을 보세요. printf 문에서 서식 지정자 `%d`에 대응하는 값을 제공하지 않았습니다. 출력하려는 정수를 어디에 넣어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T14894",
+  "kind": "compile",
+  "label": "3;\n+ TokenKind.LITERAL_INT\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include<stdio.h>\nint main()\n{\n    int n,i=0,sum=0;\n    scanf(\"%d\",&n);\n    while(true)\n    {\n        sum=sum*5+5;\n        if(sum>n)\n        break;\n        i++;\n    }\n    printf(\"%d\",i);\n}",
+  "result": "컴파일 오류 (6번째 줄): use of undeclared identifier 'true'",
+  "message": "use of undeclared identifier 'true'",
+  "diagnosis": "6번째 줄(while(true))을 고쳐야 한다. 고치면서 새로 들어가는 것: 1 고치면서 빠지는 것: true 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    while(true)",
+  "fixed_lines": [
+   "    while(1)"
+  ],
+  "hint": "6번째 줄을 보세요. while 문 안에 넣은 조건이 C 표준에서는 정의돼 있지 않은 식입니다. 무조건 반복하고 싶다면 어떤 식을 사용해야 할까요?while 문을 언제 멈출지 직접 판단하도록 조건을 넣어야 합니다. 무조건 true 로 반복하고 싶다면 C에서 항상 참이 되는 식은 어떤 형태일까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T19652",
+  "kind": "compile",
+  "label": "3;\n+ TokenKind.LITERAL_INT\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n\tint r,i,z[6];\n\tint count=0;\n\tfor (i=0;i<=5;i++) {\n\t    scanf(\"%d\",&z[i]);\n\t}\n\tfor (i=0;i<=5;i++) {\nfor\t(r=i+1;r<=n;r++) {\n    if (z[i]>z[r])\n    count=count+1;\n}\n}\nprintf(\"%d\",count);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (11번째 줄): use of undeclared identifier 'n'",
+  "message": "use of undeclared identifier 'n'",
+  "diagnosis": "11번째 줄(for\t(r=i+1;r<=n;r++) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: 5 고치면서 빠지는 것: n 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 11,
+  "buggy_line": "for\t(r=i+1;r<=n;r++) {",
+  "fixed_lines": [
+   "for\t(r=i+1;r<=5;r++) {"
+  ],
+  "hint": "11번째 줄에서 반복 범위를 정할 때 사용한 식에 등장하는 ‘n’이라는 이름이 어디에서도 선언되지 않았습니다. 여기서는 배열의 마지막 인덱스를 기준으로 반복을 해야 하는데, 어떤 값으로 바꾸면 올바른 범위가 될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T8550",
+  "kind": "compile",
+  "label": "4;\n+ TokenKind.LITERAL_INT",
+  "task": "",
+  "code": "#include<stdio.h>\n#include<stdlib.h>\nint main()\n{\n    int n;\n    scanf(\"%d\",&n);\n    int i;\n    int a[n];\n    for(i=0;i<n;i++)\n    {\n        scanf(\"%d\",&a[i]);\n    }\n    int count[n];\n    int j;\n    for(i=0;i<n;i++)\n    {\n        count[i]=0;\n        for(j=0;j<n;j++)\n        {\n            if(a[j]>=a[i])\n            count[i]++;\n            if(a[j]<a[i]&&count[i]!=)\n            break;\n        }\n    }\n    int temp=(count[0]*a[i]);\n    for(i=0;i<n;i++)\n    {\n        if(temp<(count[i]*a[i]))\n        temp=(count[i]*a[i]);\n    }\n    printf(\"%d\",temp);\n    return 0;\n}",
+  "result": "컴파일 오류 (22번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "22번째 줄(if(a[j]<a[i]&&count[i]!=))을 고쳐야 한다. 고치면서 새로 들어가는 것: 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 22,
+  "buggy_line": "            if(a[j]<a[i]&&count[i]!=)",
+  "fixed_lines": [
+   "            if(a[j]<a[i]&&count[i]!=0)"
+  ],
+  "hint": "22번째 줄에서 `&&` 뒤에 비교 대상이 빠져 있습니다. 조건식은 두 개의 논리식이 `&&` 로 연결돼야 하는데, 오른쪽에 완전한 식이 없어서 컴파일러가 오류를 내고 있습니다. 이 부분에 어떤 값을 비교하도록 하면 식이 완전해질까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T15956",
+  "kind": "compile",
+  "label": "4;\n+ TokenKind.LITERAL_INT",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint main() {\n    int ch, i=0;\n    char a[30];\n    ch=getchar();\n    while(){\n        a[i]=ch;\n        ch=getchar();\n        i++;\n        printf(\"%c\", a[i]);\n    }\n    \n\treturn 0;\n}",
+  "result": "컴파일 오류 (7번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "7번째 줄(while(){)을 고쳐야 한다. 고치면서 새로 들어가는 것: 1 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "    while(){",
+  "fixed_lines": [
+   "    while(1){"
+  ],
+  "hint": "7번째 줄을 보세요. while 뒤에는 반복을 계속할 조건이 들어가야 합니다. 현재는 빈 괄호라서 구문 오류가 발생합니다. 어떤 입력이 끝났는지를 판단하려면 어떤 표현식을 넣어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T18317",
+  "kind": "compile",
+  "label": "4;\n- ,",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int a,b,c; \n    scanf(\"%d %d %d\",&a,&b,&c);\n    if(a==b==c){\n    printf(\"three equal\");}\n    else if(a==b!=c,a!=b==c,a==c!=b,)\n    printf(\"pair equal\");\n    else if(a!=b!=c)\n    printf(\"distinct\");\n\t// Fill this area with your code.\n\treturn 0;\n}",
+  "result": "컴파일 오류 (9번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "9번째 줄(else if(a==b!=c,a!=b==c,a==c!=b,))을 고쳐야 한다. 고치면서 빠지는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "    else if(a==b!=c,a!=b==c,a==c!=b,)",
+  "fixed_lines": [
+   "    else if(a==b!=c,a!=b==c,a==c!=b)"
+  ],
+  "hint": "9번째 줄을 보세요. 조건을 여러 개 나열하려면 각각을 별도의 논리식으로 연결해야 합니다. 같은 값이 두 개만 같은 경우를 판단하려면 “a와 b가 같고 c와는 다르다” 같은 형태를 각각 따로 써야 하는데, 현재는 한 줄에 여러 비교를 쉼표로 이어 놓아 문법 오류가 발생합니다. 두 개만 같은 상황을 정확히 표현하려면 어떤 비교 연산자를 어떻게 조합하면 될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T5520",
+  "kind": "compile",
+  "label": "4;\n- ,",
+  "task": "",
+  "code": "#include<stdio.h>\nint main(){\nprintf(\"\\n introduces a\\\"new line\\\".\",);\n\t\n\treturn 0;\n}",
+  "result": "컴파일 오류 (3번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "3번째 줄(printf(\"\\n introduces a\\\"new line\\\".\",);)을 고쳐야 한다. 고치면서 새로 들어가는 것: , 고치면서 빠지는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 3,
+  "buggy_line": "printf(\"\\n introduces a\\\"new line\\\".\",);",
+  "fixed_lines": [
+   "printf(\"\\n introduces a\\\"new line\\\".,\");"
+  ],
+  "hint": "3번째 줄을 보세요. printf 호출 안에서 문자열 뒤에 불필요한 쉼표가 들어가 있고, 문자열 자체가 하나의 인수만 필요합니다. 또한 문자열 안에 포함된 따옴표는 어떻게 처리해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T12732",
+  "kind": "compile",
+  "label": "4;\n- else",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main()\n{\n    float a=0;\n    scanf(\"%f\",&a);                                                           else                                                                   printf(\"a\");\n    if(a<0)\n\tscanf(\"%f\",&a);\n\tif(a>0)\n\tscanf(\"%f\",&a);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (6번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "6번째 줄(scanf(\"%f\",&a);                                                           else                                                                   printf(\"a\");)을 고쳐야 한다. 고치면서 빠지는 것: else 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    scanf(\"%f\",&a);                                                           else                                                                   printf(\"a\");",
+  "fixed_lines": [
+   "    scanf(\"%f\",&a);                                                          printf(\"a\");"
+  ],
+  "hint": "6번째 줄에 `else`가 들어가 있는데, 앞에 조건문이 없고 문장이 뒤섞여 있어 구문이 깨졌습니다. `else`를 쓰려면 바로 앞에 `if` 문이 완전하게 끝나야 하고, 각각의 문장은 세미콜론으로 구분돼야 합니다. 현재 위치에서 `else`를 어떻게 정리하면 올바른 문장이 될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T7128",
+  "kind": "compile",
+  "label": "4;\n- else",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main()\n{\n    int n;\n    scanf(\"%d\",&n);\n    if(n%4==0){\n        if(n%100==0){\n            if(n%400==0)\n            printf(\"Leap Year\");\n            else printf(\"Not Leap Year\");\n        }\n      else  printf(\"Leap Year\");\n    }\n    else else printf(\"Not Leap Year\");\n    return 0;\n}",
+  "result": "컴파일 오류 (15번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "15번째 줄(else else printf(\"Not Leap Year\");)을 고쳐야 한다. 고치면서 빠지는 것: else 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 15,
+  "buggy_line": "    else else printf(\"Not Leap Year\");",
+  "fixed_lines": [
+   "     else printf(\"Not Leap Year\");"
+  ],
+  "hint": "15번째 줄에 `else`가 두 번 연속 들어가 있어 구문이 어색해졌습니다. `if‑else` 구조를 맞추려면 해당 위치에 어떤 키워드가 하나만 있어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T13506",
+  "kind": "compile",
+  "label": "1; 14;\n+ )",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\nvoid rev_string(char *s,int n1,char *rev){\n    int i;\n    for(i=0;i<n1;i++)\n    {\n        *(rev+i)=*(s+n1-1-i);\n    }\n}\nint modu(int y){\n  if(y<0)\n  return -y;\n  else\n  return y;\n}\nint main(){\n    int n,i,count=0;\n    char *x,*reverse;\n    scanf(\"%d\",&n);\n    x=(char*)malloc((n+1)*sizeof(char));\n    scanf(\"%s\",x);\n    reverse=(char*)malloc((n+1)*sizeof(char));\n    rev_string(x,n,reverse);\n    //printf(\"%s\",reverse);\n    for(i=1;i<n;i++)\n    {\n        if(modu( *(x+i)-*(x+i-1))==modu( *(reverse+i)-*(reverse+i-1) )\n        {\n            count++;\n        }\n    }\n    if(count==n-1)\n        printf(\"Good String\");\n    else \n        printf(\"Not Good String\");\n    \n    return 0;\n}",
+  "result": "컴파일 오류 (28번째 줄): expected ')'",
+  "message": "expected ')'",
+  "diagnosis": "27번째 줄(if(modu( *(x+i)-*(x+i-1))==modu( *(reverse+i)-*(reverse+i-1) ))을 고쳐야 한다. 고치면서 새로 들어가는 것: ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 27,
+  "buggy_line": "        if(modu( *(x+i)-*(x+i-1))==modu( *(reverse+i)-*(reverse+i-1) )",
+  "fixed_lines": [
+   "        if(modu( *(x+i)-*(x+i-1))==modu( *(reverse+i)-*(reverse+i-1)) )"
+  ],
+  "hint": "27번째 줄에서 두 개의 `modu` 호출을 비교하고 있는데, 괄호가 한 쌍만 닫혀 있어 전체 조건식이 끝나는 위치가 맞지 않습니다. 각 `modu` 호출마다 열고 닫는 괄호가 짝을 이루도록 하면 오류가 사라집니다. 조건식을 완성하려면 몇 개의 닫는 괄호가 더 필요할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T19805",
+  "kind": "compile",
+  "label": "1; 14;\n+ )",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n\t// Fill this area with your code.\n\tint i,n,t,k=0;\n\tint a[20],b[20];\n\tscanf(\"%d\\n\",&n);\n\tfor(i=0;i<n;i++){\n\t    scanf(\"%d\\n\",&a[i]);\n\t}\n\tscanf(\"%d\\n\",&t);\n\tfor(i=0;i<t;i++){\n\t    scanf(\"%d\\n\",&b[i]);\n\t}\n\ti=0;\n\tfor(k=b[i];k<t,i<t;k++,i++){\n\t    if(((a[k]<a[k-1])&&(a[k]<a[k+1])&&(k>0&&k<(n-1))){\n\t        printf(\"Yes\\n\");\n\t    }\n\t    else if((k==(n-1))&&(a[k]<a[k-1])&&(n>=2)){\n\t         printf(\"Yes\\n\");\n\t    }\n\t    else if(k==0&&a[k]<=a[k+1]){\n\t         printf(\"Yes\\n\");\n\t    }\n\t   \n\t    else{\n\t         printf(\"No\\n\");\n\t    }\n\t}\n\t\n\treturn 0;\n}",
+  "result": "컴파일 오류 (18번째 줄): expected ')'",
+  "message": "expected ')'",
+  "diagnosis": "18번째 줄(if(((a[k]<a[k-1])&&(a[k]<a[k+1])&&(k>0&&k<(n-1))){)을 고쳐야 한다. 고치면서 새로 들어가는 것: ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 18,
+  "buggy_line": "\t    if(((a[k]<a[k-1])&&(a[k]<a[k+1])&&(k>0&&k<(n-1))){",
+  "fixed_lines": [
+   "\t    if(((a[k]<a[k-1])&&(a[k]<a[k+1]))&&(k>0&&k<(n-1))){"
+  ],
+  "hint": "18번째 줄의 조건식에서 괄호가 짝이 맞지 않아 전체 구조가 깨졌습니다. 각 논리 연산을 감싸는 괄호와 조건 전체를 감싸는 괄호가 올바르게 닫혀 있어야 합니다. 조건을 완성하려면 몇 개의 닫는 괄호가 더 필요할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T97",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include<stdio.h>\n#include<stdlib.h>\n\n\nint main(){\nint n;\nscanf(\"%d\",&n);\nint *arr;\narr=(int*)malloc(n+1*sizeof(int));\nfor(int i=0;i<n;i++)\nscanf(\"%d\",&arr[i]);\nfor(int i=0;i<n;i++)\nprintf(\"%d\",arr[i]);\n\n\nreturn 0\n}",
+  "result": "컴파일 오류 (16번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "16번째 줄(return 0)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 16,
+  "buggy_line": "return 0",
+  "fixed_lines": [
+   "return 0;"
+  ],
+  "hint": "16번째 줄을 보세요. 마지막 줄에서 `return 0` 뒤에 문장을 끝내는 기호가 빠졌습니다. C에서는 각 문장을 구분하기 위해 어떤 기호를 넣어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T15343",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint check_prime(int num)\n{\n   int i,a,r;\n    scanf(\"%d\",&a);\n    for (i=2;i<=(a-1);i++)\n    {\n        r=a%i;\n        if (r!=0)\n            continue; \n        if (r==0)\n        {\n            return 0\n            break;\n        }\n    }\n    if (i==a) return num;\n}\n\n \n//Complete the function definitions here.\n\nint main(){ \n    int i,n1,n2,primenum;\n    scanf(\"%d %d\",&n1,&n2);\n    for (i=n1;i<=n2;i++){\n        \n        primenum=check_prime(i);\n        printf(\"%d \",primenum);\n    }\n\t    \n\t\n\treturn 0;\n}",
+  "result": "컴파일 오류 (14번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "14번째 줄(return 0)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 14,
+  "buggy_line": "            return 0",
+  "fixed_lines": [
+   "            return 0;"
+  ],
+  "hint": "14번째 줄에서 값을 반환한 뒤에 문장이 끝났다는 표시가 빠져 있습니다. 반환문이 끝났다는 것을 컴파일러에 알려 주어야 하는데, 어떤 기호가 필요할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T2465",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint check_prime(int num)\n{\n        int i;\n        for (i=2;i<num;i++)\n        {if(num%i==0)\n        return 1;\n        else \n        return 0 \n}\n}\n        int main()\n{\n        int a,b,c;\n        scanf(\"%d\",&a);\n        for (b=2;b<a;b++)\n{\n        c=a-b;\n}\n        if (check_prime(b)&&check_prime(c)==1)\n        printf(\"Yes\");\n        else\n        printf(\"No\");\n    \n        return 0;\n}",
+  "result": "컴파일 오류 (10번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "10번째 줄(return 0)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 10,
+  "buggy_line": "        return 0 ",
+  "fixed_lines": [
+   "        return 0 ;"
+  ],
+  "hint": "10번째 줄에서 `return 0` 뒤에 세미콜론이 빠져 있습니다. 세미콜론은 문장의 끝을 알려 주는 중요한 기호인데, 없으면 컴파일러가 어디서 문장이 끝나는지 알 수 없습니다. 이 문장을 올바르게 마무리하려면 어떤 기호를 추가해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T3887",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\nint chk(char *st,int n,int gd)//function cheking \n{\n    int j,flag=0;\nfor(j=0;j<n;j++)\n  { \n      if(st[j]!=st[j%gd])\n       flag=1;\n  }\n  if(flag==0)\n  return 1\n  else\n  return 0;\n  \n  \n}\nint main() \n{\n    int n1,n2;\n    scanf(\"%d \",&n1);\n    char *st1,*st2;\n    st1=(char*)malloc(n1+1*sizeof(char));\n    scanf(\"%s\",st1);\n    scanf(\"%d \",&n2);\n    st2=(char*)malloc(n2+1*sizeof(char));\n    scanf(\"%s\",st2);\n    int i,j,k,gd;\n   for(i=1;i<+n1||i<=n2;i++)\n   if(n1%i==0&&n2%i==0)gd=i;\n   j=chk(st1,n1,gd);\n   k=chk(st2,n2,gd);\n   if(j==1&&k==1)\n      {\n       for(i=0;i<gd;i++)\n       printf(\"%c\",st1[i]);\n      }\n\treturn 0 ; \n}",
+  "result": "컴파일 오류 (12번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "12번째 줄(return 1)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 12,
+  "buggy_line": "  return 1",
+  "fixed_lines": [
+   "  return 1;"
+  ],
+  "hint": "12번째 줄에서 값을 반환한 뒤에 문장이 끝났다는 표시가 빠져 있습니다. 반환문이 끝났다는 것을 컴파일러에 알려 주어야 하는데, 어떤 기호가 필요할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T11598",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint N, T, array[30];        // N won't be larger than 30\n\nint groupSum(int len_covered, int partial_sum) \n{\n    int a,b;\n    if(partial_sum==T) return 1; //Base case\n    if(len_covered<N)         \n    {\n        a=groupSum(len_covered+1,partial_sum+array[len_covered]);\n        b=groupSum(len_covered+1,partial_sum);\n        return a||b  //Recursion   \n    }\n    else\n    return 0;  //if len_covered exceeds N and still partial_sum !=T\n                        \n}\n\nint main()\n{\n\tscanf(\"%d%d\",&N,&T);          //Scanning N ,T\n\tfor(int i=0;i<N;i++)          //For scanning element of arrays\n\t{\n\t    scanf(\"%d\",&array[i]);\n\t}\n\tprintf(\"%s\\n\", groupSum(0, 0)==1?\"YES\":\"NO\");//Result\n\treturn 0;                     //The End\n}",
+  "result": "컴파일 오류 (13번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "13번째 줄(return a||b  //Recursion)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 13,
+  "buggy_line": "        return a||b  //Recursion   ",
+  "fixed_lines": [
+   "        return a||b;  //Recursion   "
+  ],
+  "hint": "13번째 줄에서 반환값 뒤에 문장이 끝났다는 표시가 빠져 있습니다. C에서는 각 문장을 세미콜론으로 마무리해야 하는데, 여기서는 어떤 기호가 빠졌나요? 이를 추가하면 컴파일 오류가 사라질까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T14396",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main()\n{\n\n   int y;\n   \n   scanf(\"%d\",&y);\n   \n {  if(y%4==0)\n   \n    {   if(y%100==0)\n        \n          {if(y%400==0)\n        \n          printf(\"Leap Year\");\n        \n          else printf(\"Not Leap Year\");}\n        \n       else printf(\"Leap Year\");   }\n    \n    else printf(\"Not Leap Year\");  }\n       \n       \n       \n       return 0\n}",
+  "result": "컴파일 오류 (26번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "26번째 줄(return 0)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 26,
+  "buggy_line": "       return 0",
+  "fixed_lines": [
+   "       return 0;"
+  ],
+  "hint": "26번째 줄을 보세요. 마지막 줄에서 `return 0` 뒤에 문장을 끝내는 기호가 빠졌습니다. C에서는 각 문장을 구분하기 위해 반드시 어떤 기호를 넣어야 하는데, 여기서는 무엇을 넣어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T10658",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include<stdio.h>\n#include<stdlib.h>\nint l=0;\nint ind(int a[],int start,int end){\n    if (start==end)\n    return l;\n    if (a[start+1]>a[start])\n    l=start+1;\n    return ind(a,start+1,end);\n}\nvoid swap(int a[],int i,int j){\n    int temp;\n    temp=a[i];\n    a[i]=a[j];\n    a[j]=temp;\n}\nvoid selection_sort(int a[],int start,int end){\n    if (start==end)\n    return;\n   int maxind=ind(a,start,end);\n    swap(a,start,maxind);\n    return selection_sort(a,start+1,end)\n}\nint main(){\n\t//Write code here\n\treturn 0;\n}",
+  "result": "컴파일 오류 (22번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "22번째 줄(return selection_sort(a,start+1,end))을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 22,
+  "buggy_line": "    return selection_sort(a,start+1,end)",
+  "fixed_lines": [
+   "    return selection_sort(a,start+1,end);"
+  ],
+  "hint": "22번째 줄에서 재귀 함수를 호출하고 그 결과를 반환하려고 하는데, 호출 뒤에 세미콜론이 빠져 있습니다. 반환문은 한 줄로 끝나야 하는데, 현재는 구문이 끊겨 있어 컴파일러가 오류를 내고 있습니다. 반환문을 올바르게 마무리하려면 어떤 기호가 필요할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T20673",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\nint sum(int n){\n    int s=0,i,r;\n    while(n>0){\n        r=n%10;\n        s=s+r;\n        n=n/10;\n    }\n    return s\n}\n\n\n\nint main() {\n\tint a,b,c,d,e,f;\n\tscanf(\"%d-%d-%d-%d.\",&a,&b,&c,&d);\n\t\n\te=sum(a)+sum(b)+sum(c)+sum(d);\n\tf=e%10;\n\tif(10-f==d){\n\t    printf(\"VALID\");\n\t}\n\telse{\n\t    printf(\"INVALID\");\n\t}\n\treturn 0;\n}",
+  "result": "컴파일 오류 (10번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "10번째 줄(return s)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 10,
+  "buggy_line": "    return s",
+  "fixed_lines": [
+   "    return s;"
+  ],
+  "hint": "10번째 줄에서 값을 반환한 뒤에 문장이 끝났다는 표시가 빠져 있습니다. C에서는 각 문장을 세미콜론으로 마무리해야 하는데, 이 부분이 없어서 컴파일 오류가 발생합니다. 반환문 뒤에 어떤 기호를 넣어야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T3352",
+  "kind": "compile",
+  "label": "23;\n+ ;",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint check_prime(int num)\n{\n    if(num == 1) return 0;\n    if( (num==2) || (num == 3)) return 1;\n    for(int i=2; i<num; i++){\n        if(num % i == 0) return 0\n    }\n    return 1;\n}\n\n\nint main(){\n    \n    int n;\n    int sum =0;\n    scanf(\"%d\",&n);\n    \n    for(int i=1; i<=n-2; i++){\n        if( (check_prime(i)) && (check_prime(i+2)) ){\n            sum = sum + 1;\n        }\n        else continue;\n    }\n    \n    return 0;\n}",
+  "result": "컴파일 오류 (8번째 줄): expected ';' after return statement",
+  "message": "expected ';' after return statement",
+  "diagnosis": "8번째 줄(if(num % i == 0) return 0)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "        if(num % i == 0) return 0",
+  "fixed_lines": [
+   "        if(num % i == 0) return 0;"
+  ],
+  "hint": "8번째 줄에서 조건이 만족될 때 바로 값을 반환하도록 했는데, 반환 뒤에 문장이 끝났다는 표시가 없습니다. C에서는 반환문 뒤에 반드시 무엇을 표시해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T5469",
+  "kind": "compile",
+  "label": "27;\n+ ;",
+  "task": "",
+  "code": "#include<stdio.h>\n\nstruct point {\n    int X,Y;\n}\n\nint main (){\n    int M,N ; //dimensions\n    scanf (\"%d %d\",&M,&N);\n    int f,i,k;\n    int X=1;\n    int Y=1;\n    scanf(\"%d\",&f);\n    struct point r[f];  // x and y coordinates\n    for (i=0;i<f;i++){\n        scanf(\"%d\",&r[i]);\n    }\n    \n    scanf(\"%d\",&k);\n    char a[k];\n    for(i=0;i<k;i++){\n    scanf(\"%d\",&a[k]);\n    if (a[i]==\"U\")\n    X++;\n    if(a[i]==\"D\")\n    X--;\n    if(a[i]==\"R\")\n    Y++;\n    if (a[i]==\"L\")\n    Y-- ;\n    }\n    \n   if((X>M)||(Y>N)) // if Snake dies, \n    printf (\"Dead\\n\");\n    else // else\n    printf (\"Alive\\n\");\n    \n    return 0;\n}",
+  "result": "컴파일 오류 (5번째 줄): expected ';' after struct",
+  "message": "expected ';' after struct",
+  "diagnosis": "6번째 줄(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "",
+  "fixed_lines": [
+   ";"
+  ],
+  "hint": "6번째 줄을 보세요. 구조체 정의가 끝나는 부분에 세미콜론이 빠져 있습니다. 구조체를 선언하고 나서 다음 코드를 시작하려면 어떤 기호가 필요할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T20860",
+  "kind": "compile",
+  "label": "5;\n- ,",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\nlong int h,temp=1;\nint i,j=1,k,;\nscanf(\"%ld\",h);\nwhile(temp<k)\n{\n    temp=temp*j;\n    j++;\n}\nprintf(\"%d\",j);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (6번째 줄): expected identifier or '('",
+  "message": "expected identifier or '('",
+  "diagnosis": "6번째 줄(int i,j=1,k,;)을 고쳐야 한다. 고치면서 빠지는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "int i,j=1,k,;",
+  "fixed_lines": [
+   "int i,j=1,k;"
+  ],
+  "hint": "6번째 줄에서 변수들을 선언할 때 쉼표 뒤에 아무것도 적지 않은 채로 마침표(;)를 넣었습니다. 변수 이름이 빠지면 문법이 맞지 않게 됩니다. 선언부를 다시 살펴볼 때, 각 변수 이름과 초기값을 어떻게 적어야 할지 생각해 보세요. 어떤 부분을 고쳐야 컴파일이 통과될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T233",
+  "kind": "compile",
+  "label": "3;\n+ TokenKind.LITERAL_CHAR\n+ '\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n\tint i,n,j=0;\n\tchar* arr;\n\tscanf(\"%d\",&n);\n\tarr = (char*)malloc(n*sizeof(char));\n\tfor(i=0;i<n;i++){\n\t    scanf(\"%c\\n\",&arr[i]);\n\t}\n\tfor(i=0;i<n;i++){\n\t    if((a<=arr[i]&&arr[i]<=z)||(A<=arr[i]&&arr[i]<=Z))\n\t    j++;\n\t}\n\t//printf(\"%d\",j);\n\tif(j==n){\n\t    printf(\"Yes\");\n\t}\n\telse{\n\t    printf(\"No\");}\n\t\n\t\n\t\n\t\n\t\n\t// Fill this area with your code.\n\treturn 0;\n}",
+  "result": "컴파일 오류 (13번째 줄): use of undeclared identifier 'a'",
+  "message": "use of undeclared identifier 'a'",
+  "diagnosis": "13번째 줄(if((a<=arr[i]&&arr[i]<=z)||(A<=arr[i]&&arr[i]<=Z)))을 고쳐야 한다. 고치면서 새로 들어가는 것: ' 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 13,
+  "buggy_line": "\t    if((a<=arr[i]&&arr[i]<=z)||(A<=arr[i]&&arr[i]<=Z))",
+  "fixed_lines": [
+   "\t    if(('a'<=arr[i]&&arr[i]<='z')||('A'<=arr[i]&&arr[i]<='Z'))"
+  ],
+  "hint": "13번째 줄에서 문자 범위를 비교하려면 문자 자체를 나타내는 리터럴을 사용해야 합니다. 현재는 정의되지 않은 식별자 a, z, A, Z 로 쓰여 있어 컴파일 오류가 발생합니다. 알파벳 대소문자를 검사하려면 어떤 형태로 문자 값을 써야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T12038",
+  "kind": "compile",
+  "label": "3;\n+ TypeKind.FLOAT\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main()\n{ float x1,y1,x2,y2,x3,y3;\n  scanf(\"%f%f%f%f%f%f\",&x1,&y1,&x2,&y2,&x3,&y3);\n  float slope1,slope2;\n  slope1=(y2-y1)/(x2-x1);\n  slope=(y3-y1)/(x3-x1);\n  if(slope1==slope2){\n      printf(\"All the points are on same line.\");\n  }\n  else{\n      printf(\"All the points are not on same line.\");\n  }\n    // Fill this area with your code.\n    return 0;\n}",
+  "result": "컴파일 오류 (8번째 줄): use of undeclared identifier 'slope'",
+  "message": "use of undeclared identifier 'slope'",
+  "diagnosis": "8번째 줄(slope=(y3-y1)/(x3-x1);)을 고쳐야 한다. 고치면서 새로 들어가는 것: slope2 고치면서 빠지는 것: slope 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "  slope=(y3-y1)/(x3-x1);",
+  "fixed_lines": [
+   "  slope2=(y3-y1)/(x3-x1);"
+  ],
+  "hint": "8번째 줄에서 새로 만든 변수 이름이 선언부와 맞지 않아 컴파일러가 인식을 못하고 있습니다. 이미 선언한 변수는 두 개이며, 각각 어떤 이름으로 선언했는지 기억하고 있나요? 그 이름을 그대로 사용하면 오류가 사라질까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T2471",
+  "kind": "compile",
+  "label": "1; 4;\n+ )\n- )",
+  "task": "",
+  "code": "#include <stdio.h>\nint fun(int sum,int a[],int i,int t,int n)\n{\n    if(i==n)\n    return 0;\n    if(sum==t)\n    {\n        return 1;\n    }\n    else\n    return (fun(sum+a[0],a,i+1,t,n) || fun(sum,a,i+1,t,n)) ;\n}\n\nint main()\n{\n    int n,t,i=0;\n    \n\n    //Use a recursive function to solve the problem\n    scanf(\"%d%d\\n\",&n,&t);\n    printf(\"%d%d\",t,n;)\n    /*int a[n];\n    for(i=0;i<n;i++)\n    {\n        scanf(\"%d\",&a[i]);\n    }\n    fun(0,a,0,t,n);\n    if(fun)\n    {\n        printf(\"YES\");\n    }\n    else\n    printf(\"NO\");*/\n\treturn 0;\n}",
+  "result": "컴파일 오류 (21번째 줄): unexpected ';' before ')'",
+  "message": "unexpected ';' before ')'",
+  "diagnosis": "21번째 줄(printf(\"%d%d\",t,n;))을 고쳐야 한다. 고치면서 새로 들어가는 것: ) 고치면서 빠지는 것: ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 21,
+  "buggy_line": "    printf(\"%d%d\",t,n;)",
+  "fixed_lines": [
+   "    printf(\"%d%d\",t,n);"
+  ],
+  "hint": "21번째 줄의 `printf` 호출에서 괄호가 맞지 않아 컴파일러가 예상치 못한 `;`를 만나게 됩니다. 출력 형식을 지정하고 인자를 나열한 뒤, 전체 호출을 닫는 괄호가 하나 빠져 있습니다. `printf` 문을 올바르게 닫으려면 어떤 기호를 추가해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T20",
+  "kind": "compile",
+  "label": "6;\n- }",
+  "task": "",
+  "code": "#include<stdio.h>\n\n int main()\n {\n    int rate,dollars;\n    scanf(\"%d\",&rate);\n    scanf(\"%d\",&dollars);\n    printf(\"%.1d\",rate*dollars);\n    \n    return 0;\n }\n \n     \n     \n     \n     \n     \n     \n     \n     \n     \n     \n     \n     \n }",
+  "result": "컴파일 오류 (25번째 줄): extraneous closing brace ('}')",
+  "message": "extraneous closing brace ('}')",
+  "diagnosis": "11번째 줄(})을 고쳐야 한다. 고치면서 빠지는 것: } 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 11,
+  "buggy_line": " }",
+  "fixed_lines": [
+   " "
+  ],
+  "hint": "11번째 줄을 보세요. 코드 끝부분에 닫는 중괄호가 두 번 나오고 있습니다. 실제로 열려 있는 중괄호는 몇 개이며, 그에 맞게 닫는 중괄호는 몇 개가 필요할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T9382",
+  "kind": "compile",
+  "label": "4;\n- ;",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint main()\n{\n  float x,y,x1,y1,r;  // Fill this area with your code.\n  scanf(\"%f %f %f %f\",&x,&y,&x1,&y1);\n  r=x*x+y*y;\n  if((x1*x1+y1*y1)<r);{\n      printf(\"Point is inside the Circle\");\n  }\n  else{\n    printf(\"Point is outside the Circle\");\n  }\n    return 0;\n}",
+  "result": "컴파일 오류 (11번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "8번째 줄(if((x1*x1+y1*y1)<r);{)을 고쳐야 한다. 고치면서 빠지는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "  if((x1*x1+y1*y1)<r);{",
+  "fixed_lines": [
+   "  if((x1*x1+y1*y1)<r){"
+  ],
+  "hint": "8번째 줄을 보세요. if 문 뒤에 불필요한 세미콜론이 들어가 있습니다. 그 때문에 조건이 끝난 뒤에 바로 블록이 실행돼서 구문 오류가 발생합니다. 조건문과 블록을 연결하려면 그 세미콜론을 어떻게 처리해야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T13062",
+  "kind": "compile",
+  "label": "12;\n+ TypeKind.INT\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint N, T, array[30]; // N won't be larger than 30\nint groupSum(int len_covered, int partial_sum)\n{   // Write appropriate base cases\n     if(len_covered==N)\n     return 1;\n     partial_sum=array[len_covered]+array[length_covered+1];\n     if(partial_sum==T)\n     return 0;\n    // Write required recursive calls\n    else \n   return groupSum(len_covered=len_covered+1,partial_sum);\n}\n     \n\nint main()\n{\n\t// (read N, T, and elements of array)\n\t int i;\n\tscanf(\"%d\",&N);\n\tscanf(\"%d\",&T);\n    for(i=0;i<30;i++)\n    scanf(\"%d\",&array[i]);\n    printf(\"%s\\n\", groupSum(0, 0)==1?\"YES\":\"NO\");\n\treturn 0;\n}",
+  "result": "컴파일 오류 (8번째 줄): use of undeclared identifier 'length_covered'; did you mean 'len_covered'?",
+  "message": "use of undeclared identifier 'length_covered'; did you mean 'len_covered'?",
+  "diagnosis": "8번째 줄(partial_sum=array[len_covered]+array[length_covered+1];)을 고쳐야 한다. 고치면서 새로 들어가는 것: len_covered 고치면서 빠지는 것: length_covered 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "     partial_sum=array[len_covered]+array[length_covered+1];",
+  "fixed_lines": [
+   "     partial_sum=array[len_covered]+array[len_covered+1];"
+  ],
+  "hint": "8번째 줄에서 배열 인덱스를 구할 때 두 변수 이름이 서로 달라서 컴파일러가 찾지 못하고 있습니다. 이미 선언한 인덱스 변수와 일관되게 같은 이름을 사용하면 오류가 사라집니다. 어떤 변수 이름을 통일해서 써야 할까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T2251",
+  "kind": "compile",
+  "label": "13;\n+ TypeKind.INT\n+ ,",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <string.h>\n\nint permut_str(char*ch,int l,char*ch1,int k,char*ch_,int size){\n    if (k==size){\n        printf(\"%s\\n\",ch1);\n        return 0;\n    }\n    \n    \n    int i,j;\n    for (i=0;i<l;i++){\n        ch1[k]=ch[i];\n        for (j=0;j<l;j++){\n            if (j>=i){\n                ch_[j]=ch[j+1];\n            }else{\n                ch_[j]=ch[j];\n            }\n        permut_str(ch_,l-1,ch1,k+1,ch,size);    \n            \n        }\n    }\n    \n}\n\n\nint main()\n{\n    char ch[100],ch1[100],ch_[100];\n    int l,x;\n    scanf(\"%s\",ch);\n    l=strlen(ch);\n    x=permut_str(ch,l,ch1,0,ch_);\n    \n    return 0;\n}",
+  "result": "컴파일 오류 (34번째 줄): too few arguments to function call, expected 6, have 5",
+  "message": "too few arguments to function call, expected 6, have 5",
+  "diagnosis": "34번째 줄(x=permut_str(ch,l,ch1,0,ch_);)을 고쳐야 한다. 고치면서 새로 들어가는 것: ,, l 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 34,
+  "buggy_line": "    x=permut_str(ch,l,ch1,0,ch_);",
+  "fixed_lines": [
+   "    x=permut_str(ch,l,ch1,0,ch_,l);"
+  ],
+  "hint": "34번째 줄을 보세요. 함수 permut_str는 총 6개의 매개변수를 받도록 선언돼 있습니다. 호출할 때는 그 순서와 개수를 모두 맞춰야 하는데, 현재는 하나가 빠져 있습니다. 호출문에 어떤 값을 추가하면 매개변수 개수가 맞춰질까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T3463",
+  "kind": "compile",
+  "label": "25;\n- )",
+  "task": "",
+  "code": "#include <stdio.h>\nint mod(int x);\nint mod(int x){\n    int y;\n    if (x>0)\n    y=x;\n    else if (x<0)\n    y=-x;\n    else \n    y=0;\n    return y;\n}\nint main() {\n\tint N,R[3],C[3],i,j,c,flag=0;\n\tscanf(\"%d\",N);\n    for (i=0;i<N;i++){\n        scanf(\"%d %d \\n\",&R[i],&C[i]);\n    }\n    for (i=0;i<8;i++){\n        for (j=0;j<8;j++){\n            if ((R[i]==R[j])||(C[i]==C[j])||(mod(R[i]-R[j]))==mod(C[i]      -C[j])))\n    flag=1;\n        }\n    }\n    if (flag=0)\n    printf(\"no\");\n    else\n    printf(\"yes\");\n\treturn 0;\n}",
+  "result": "컴파일 오류 (21번째 줄): extraneous ')' after condition, expected a statement",
+  "message": "extraneous ')' after condition, expected a statement",
+  "diagnosis": "21번째 줄(if ((R[i]==R[j])||(C[i]==C[j])||(mod(R[i]-R[j]))==mod(C[i]      -C[j]))))을 고쳐야 한다. 고치면서 빠지는 것: ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 21,
+  "buggy_line": "            if ((R[i]==R[j])||(C[i]==C[j])||(mod(R[i]-R[j]))==mod(C[i]      -C[j])))",
+  "fixed_lines": [
+   "            if ((R[i]==R[j])||(C[i]==C[j])||(mod(R[i]-R[j]))==mod(C[i]      -C[j]))"
+  ],
+  "hint": "21번째 줄을 보세요. 조건문 안에서 괄호가 서로 맞지 않아 전체 식이 끊겨 있습니다. 특히 `mod` 함수 호출 부분과 비교 연산자를 감싸는 괄호가 과도하거나 부족합니다. 괄호를 정리하면 `if` 뒤에 올바른 논리식이 되는데, 어떤 부분의 괄호가 한 쌍 더 필요하거나 한 쌍이 빠져 있나요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T2627",
+  "kind": "compile",
+  "label": "19;\n- )",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n\tfloat f;\n\tscanf(\"%0.1f\",&f);\n\tfloat k=((f-32))+273.15);\n\tprintf(\"%.3f\",k);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (7번째 줄): extraneous ')' before ';'",
+  "message": "extraneous ')' before ';'",
+  "diagnosis": "7번째 줄(float k=((f-32))+273.15);)을 고쳐야 한다. 고치면서 빠지는 것: ) 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "\tfloat k=((f-32))+273.15);",
+  "fixed_lines": [
+   "\tfloat k=((f-32)+273.15);"
+  ],
+  "hint": "7번째 줄에서 괄호가 한 쌍씩 맞춰져 있지 않아 문법 오류가 발생합니다. 식을 감싸는 괄호와 연산에 필요한 괄호 개수를 다시 세어 보면 어떤 부분이 과잉이거나 부족한가요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T2678",
+  "kind": "compile",
+  "label": "3;\n+ TypeKind.INCOMPLETEARRAY\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n\nvoid reverse(char str[], int point)\n{\n    if(str[point] == '\\0')\n    {\n        return;\n    }\n    int j;\n    int start = point;\n    for(;str[point]!=' ';point++)\n    {\n        \n    }\n    printf(\"%d\",point);\n    for(j=start;j<point;j++)\n    {\n        printf(\"%c \",str[j]);   \n    }\n}\n\nint main()\n{\n\tchar str[200];\n\tint i=0;\n\tscanf(\"%c\",&str[i]);\n\twhile(str[i]!='\\0')\n    {\n        scanf(\"%c\",&str[i+1]);\n        i++;\n    }\n    i = i-2;\n    reverse(a,0);\n\treturn 0;\n}",
+  "result": "컴파일 오류 (34번째 줄): use of undeclared identifier 'a'",
+  "message": "use of undeclared identifier 'a'",
+  "diagnosis": "34번째 줄(reverse(a,0);)을 고쳐야 한다. 고치면서 새로 들어가는 것: str 고치면서 빠지는 것: a 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 34,
+  "buggy_line": "    reverse(a,0);",
+  "fixed_lines": [
+   "    reverse(str,0);"
+  ],
+  "hint": "34번째 줄에서 함수에 전달하려는 인자는 실제로 선언된 문자열 배열의 이름이어야 합니다. 현재 코드에서는 존재하지 않는 이름을 사용하고 있어 컴파일 오류가 발생합니다. 어떤 변수에 입력 문자열을 저장했나요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T16039",
+  "kind": "compile",
+  "label": "3;\n+ TypeKind.VARIABLEARRAY\n- TypeKind.INVALID",
+  "task": "",
+  "code": "#include <stdio.h>\n\nint main() {\n\tint N;\n\tscanf(\"%d\",&N);\n\tint a[N];\n\tfor(int i=1;i<=N;++i)\n\t{\n\t    scanf(\"%d\",&a[N]);\n\t}\n\tint row,col;\n\tfor(col=1;col<=N;col++)\n\t{\n\t    \tfor(row=1;row<=N;row++)\n\t    {\n\t        if(row<col)\n\t        printf(\" \");\n\t        else\n\t        printf(\"%d\",A[col]);\n\t    }\n\t}\n\treturn 0;\n}",
+  "result": "컴파일 오류 (19번째 줄): use of undeclared identifier 'A'",
+  "message": "use of undeclared identifier 'A'",
+  "diagnosis": "19번째 줄(printf(\"%d\",A[col]);)을 고쳐야 한다. 고치면서 새로 들어가는 것: a 고치면서 빠지는 것: A 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 19,
+  "buggy_line": "\t        printf(\"%d\",A[col]);",
+  "fixed_lines": [
+   "\t        printf(\"%d\",a[col]);"
+  ],
+  "hint": "19번째 줄에서 출력하려는 배열 이름이 선언된 이름과 일치하지 않습니다. C에서는 대소문자를 구분하므로, 선언한 배열 이름을 그대로 사용해야 합니다. 어떤 이름을 선언했는지 기억하고, 그 이름을 그대로 써야 한다면 어떤 형태가 될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "T9252",
+  "kind": "compile",
+  "label": "4;\n- int",
+  "task": "",
+  "code": "#include<stdio.h>\n\nint check_prime(int num)\n{    int i;\n        for(i=2;i<num;i++)\n            {if(num%i==0)\n             return int num;\n            else\n             return 0;\n            }\n}            \n\nint main(){\n\tint n1,n2,j;\n\tscanf(\"%d %d\",&n1,&n2);\n\tfor(j=n1;j<=n2;j++)\n\t{int check_prime(int j);\n\tprintf(\"%d\" ,j);\n\t}\n\t\n\t\n\treturn 0;\n}",
+  "result": "컴파일 오류 (7번째 줄): expected expression",
+  "message": "expected expression",
+  "diagnosis": "7번째 줄(return int num;)을 고쳐야 한다. 고치면서 빠지는 것: int 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "             return int num;",
+  "fixed_lines": [
+   "             return num;"
+  ],
+  "hint": "7번째 줄을 보세요. return 문에서는 이미 선언된 값을 그대로 반환하면 됩니다. 현재는 타입을 다시 적어 버려서 구문 오류가 발생하고 있습니다. 반환할 값은 어떤 형태로 써야 올바른 구문이 될까요?",
+  "source": "TEGCER"
+ },
+ {
+  "id": "Cex01-stu_051-sub_006",
+  "kind": "logic",
+  "label": "lab02/ex01",
+  "task": "Ex01 - Maximum between 3 Numbers\nWrite a program that determines and prints the largest of three integers given by the user.",
+  "code": "#include <stdio.h>\n\nint main() {\n    int n1, n2, n3, n4;\n    printf(\"Insira tres numeros, separados por virgulas:\");\n    scanf(\"%d,%d,%d\",&n1,&n2,&n3);\n    if (n1>n2 && n1>n3)\n        n4 = n1;\n    else if(n2>n1 && n2>n3)\n        n4 = n2;\n    else n4 = n3;\n    printf(\"O maior numero e': %d\",n4);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 1 2 3 / 실행 결과: Insira tres numeros, separados por virgulas:O maior numero e': 32767 (기대 출력: 3)",
+  "message": "",
+  "diagnosis": "5번째 줄(printf(\"Insira tres numeros, separados por virgulas:\"); / scanf(\"%d,%d,%d\",&n1,&n2,&n3);)을 고쳐야 한다. 고치면서 빠지는 것: printf, (, \", Insira, tres, numeros, ,, separados, por, virgulas, :, ), ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 5,
+  "buggy_line": "    printf(\"Insira tres numeros, separados por virgulas:\");     scanf(\"%d,%d,%d\",&n1,&n2,&n3);",
+  "fixed_lines": [
+   "    ",
+   "    scanf(\"%d %d %d\",&n1,&n2,&n3);"
+  ],
+  "hint": "5번째 줄을 보세요. 입력받는 형식이 실제로 입력하는 방식과 맞지 않아 숫자가 제대로 저장되지 않았습니다. `scanf`에 지정한 구분 문자와 사용자가 입력하는 구분이 일치하도록 고치면 어떤 부분을 바꾸어야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex01-stu_063-sub_001",
+  "kind": "logic",
+  "label": "lab02/ex01",
+  "task": "Ex01 - Maximum between 3 Numbers\nWrite a program that determines and prints the largest of three integers given by the user.",
+  "code": "\n\n#include <stdio.h>\n\nint main(){\n    int i, n, maior = 0;\n    for (i = 0; i < 3; i++){\n        scanf(\"%d\", &n);\n        if (n > maior)\n            maior = n;\n    }\n    printf(\"%d\\n\", n);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 6 2 1 / 실행 결과: 1 (기대 출력: 6)",
+  "message": "",
+  "diagnosis": "12번째 줄(printf(\"%d\\n\", n);)을 고쳐야 한다. 고치면서 새로 들어가는 것: maior 고치면서 빠지는 것: n 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 12,
+  "buggy_line": "    printf(\"%d\\n\", n);",
+  "fixed_lines": [
+   "    printf(\"%d\\n\", maior);"
+  ],
+  "hint": "12번째 줄을 보세요. 루프가 끝난 뒤에 출력하고 있는 변수는 마지막에 입력받은 값이 남아 있습니다. 하지만 가장 큰 값을 저장해 둔 변수는 루프 안에서 계속 업데이트되었습니다. 최종 결과로 어떤 변수를 보여 주어야 가장 큰 수가 출력될까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex01-stu_007-sub_003",
+  "kind": "logic",
+  "label": "lab02/ex01",
+  "task": "Ex01 - Maximum between 3 Numbers\nWrite a program that determines and prints the largest of three integers given by the user.",
+  "code": "#include <stdio.h>\n\n\n\n#define SIZE 3\n\n\nint maior(int a, int b, int c);\n\n\nint main()\n{\n    int vetor[SIZE], i;\n    for (i = 0; i < 3; ++i)\n    {\n        scanf(\"%d\", &vetor[i]);\n    }\n\n    printf(\"%d\", maior(vetor[0], vetor[1], vetor[2]));\n\n    return 0;\n}\n\n\nint maior(int a, int b, int c)\n{\n    int larger = a;\n    if (larger < b)\n        larger = b;\n    if (larger < c)\n        larger = c;\n\n    printf(\"%d\\n\", larger);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 1 2 3 / 실행 결과: 3\n0 (기대 출력: 3)",
+  "message": "",
+  "diagnosis": "19번째 줄(printf(\"%d\", maior(vetor[0], vetor[1], vetor[2]));)을 고쳐야 한다. 고치면서 새로 들어가는 것: \\, n 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 19,
+  "buggy_line": "    printf(\"%d\", maior(vetor[0], vetor[1], vetor[2]));",
+  "fixed_lines": [
+   "    printf(\"%d\\n\", maior(vetor[0], vetor[1], vetor[2]));"
+  ],
+  "hint": "19번째 줄을 보세요. 함수 `maior` 안에서 이미 최댓값을 출력하고 0을 반환하고 있습니다. `main`에서도 그 반환값을 `printf`로 또 한 번 출력하고 있기 때문에 두 번 출력이 일어나죠. 함수의 반환값을 어떻게 활용하면 한 번만 올바르게 결과를 보여줄 수 있을까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex01-stu_068-sub_002",
+  "kind": "logic",
+  "label": "lab02/ex01",
+  "task": "Ex01 - Maximum between 3 Numbers\nWrite a program that determines and prints the largest of three integers given by the user.",
+  "code": "\n#include <stdio.h>\n\nint main() {\n    int num1, num2, num3;\n    scanf(\"%d\", &num1);\n    scanf(\"%d\", &num2);\n    scanf(\"%d\", &num3);\n    \n    if (num1 > num2 && num1 > num3)\n        printf(\"%d é o maior numero\", num1);\n    else if (num1 < num2 && num2 > num3)\n        printf(\"%d\\n é o maior numero\", num2);\n    else if (num3 > num1 && num3 > num2)\n        printf(\"%d\\n é o maior numero\", num3);\n\n    return 0;\n    }",
+  "result": "컴파일은 성공. 입력: 6 2 1 / 실행 결과: 6 é o maior numero (기대 출력: 6)",
+  "message": "",
+  "diagnosis": "11번째 줄(printf(\"%d é o maior numero\", num1);)을 고쳐야 한다. 고치면서 새로 들어가는 것: \\, n 고치면서 빠지는 것: é, o, maior, numero 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 11,
+  "buggy_line": "        printf(\"%d é o maior numero\", num1);",
+  "fixed_lines": [
+   "        printf(\"%d\\n\", num1);"
+  ],
+  "hint": "11번째 줄을 보세요. 출력 형식이 문제에서 요구하는 형태와 정확히 맞아야 합니다. 현재는 숫자 뒤에 바로 문자열이 붙어 있고 줄 바꿈이 없는데, 기대하는 출력은 숫자만 출력하고 뒤에 개행 문자만 있는 형태입니다. 출력문을 바꿀 때 어떤 문자와 서식을 포함시켜야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex02-stu_080-sub_006",
+  "kind": "logic",
+  "label": "lab02/ex02",
+  "task": "Ex02 - Order 2 Numbers\nWrite a program that reads two integers `N, M` and prints the smallest of them in the first line and the largest in the second.",
+  "code": "\n#include <stdio.h>\nint main(){\n    int c, d, n, m;\n    scanf(\"/'%d,%d/'\\n\",&n, &m);\n    c = n > m ? n : m;\n    d = n < m ? n : m;\n    printf(\"%d\\n%d\\n\", d, c);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 1 2 / 실행 결과: 32765\n1509114400 (기대 출력: 1\n2)",
+  "message": "",
+  "diagnosis": "5번째 줄(scanf(\"/'%d,%d/'\\n\",&n, &m);)을 고쳐야 한다. 고치면서 빠지는 것: /, ', , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 5,
+  "buggy_line": "    scanf(\"/'%d,%d/'\\n\",&n, &m);",
+  "fixed_lines": [
+   "    scanf(\"%d %d\\n\",&n, &m);"
+  ],
+  "hint": "5번째 줄을 보세요. 입력 형식을 읽어들이는 `scanf` 문에서 실제로 입력되는 형태와 맞지 않는 문자들을 넣어 버렸습니다. `scanf` 은 입력에 나타나는 그대로의 문자들을 기대하므로, 불필요한 기호가 있으면 변수에 값이 들어가지 않습니다. 두 정수를 공백이나 개행으로 구분해서 읽어들이려면 어떤 형식 문자열을 사용해야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex02-stu_085-sub_007",
+  "kind": "logic",
+  "label": "lab02/ex02",
+  "task": "Ex02 - Order 2 Numbers\nWrite a program that reads two integers `N, M` and prints the smallest of them in the first line and the largest in the second.",
+  "code": "\n#include <stdio.h>\n\nint main()\n{\n    int maior;\n    int menor;\n    scanf(\"%d %d\", &maior, &menor);\n    if (maior<menor)\n    {\n        printf(\"%d\\n %d\", menor, maior);\n    }\n    else \n    {\n        printf(\"%d\\n %d\", maior, menor);\n    }\nreturn 0;\n}",
+  "result": "컴파일은 성공. 입력: 1 2 / 실행 결과: 2\n 1 (기대 출력: 1\n2)",
+  "message": "",
+  "diagnosis": "9번째 줄(if (maior<menor))을 고쳐야 한다. 고치면서 새로 들어가는 것: >= 고치면서 빠지는 것: < 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "    if (maior<menor)",
+  "fixed_lines": [
+   "    if (maior>=menor)"
+  ],
+  "hint": "9번째 줄을 보세요. 입력받은 두 값을 각각 “큰 값”과 “작은 값”이라고 이름 붙였지만, 비교 조건이 그 반대로 설정돼 있습니다. 작은 값을 먼저 출력하려면 두 변수 중 어느 것이 더 작을 때 어떤 동작을 해야 하는지 다시 생각해 보세요. 어떤 비교 연산자를 사용하면 올바른 순서로 출력될까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex02-stu_004-sub_003",
+  "kind": "logic",
+  "label": "lab02/ex02",
+  "task": "Ex02 - Order 2 Numbers\nWrite a program that reads two integers `N, M` and prints the smallest of them in the first line and the largest in the second.",
+  "code": "# include <stdio.h>\nint main ()\n{\n    int n, m;\n    scanf (\"%d%d\", &n, &m);\n\n    if (n > m)    \n        printf (\"%d\\n%d\\n\", n, m);\n    else if (m > n)\n        printf (\"%d\\n%d\\n\", m, n);\n\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 1 2 / 실행 결과: 2\n1 (기대 출력: 1\n2)",
+  "message": "",
+  "diagnosis": "7번째 줄(if (n > m))을 고쳐야 한다. 고치면서 새로 들어가는 것: <= 고치면서 빠지는 것: > 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "    if (n > m)    ",
+  "fixed_lines": [
+   "    if (n <= m)    "
+  ],
+  "hint": "7번째 줄을 보세요. 조건문에서 두 수를 비교하는 방식을 바꾸면 출력 순서가 바뀝니다. 현재는 어느 쪽이 더 큰지를 먼저 확인하고 큰 값을 먼저 출력하고 있죠. 작은 값을 먼저, 큰 값을 나중에 출력하려면 어떤 비교 연산자를 사용해야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex02-stu_006-sub_003",
+  "kind": "logic",
+  "label": "lab02/ex02",
+  "task": "Ex02 - Order 2 Numbers\nWrite a program that reads two integers `N, M` and prints the smallest of them in the first line and the largest in the second.",
+  "code": "#include <stdio.h>\n\nint main()\n{\n    int n, m;\n    scanf(\"%d%d\", &n, &m);\n    \n    if (n > m)\n        printf(\"%d\\n%d\\n\", n, m);\n    else\n        printf(\"%d\\n%d\\n\", m, n);\n\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 1 2 / 실행 결과: 2\n1 (기대 출력: 1\n2)",
+  "message": "",
+  "diagnosis": "8번째 줄(if (n > m))을 고쳐야 한다. 고치면서 새로 들어가는 것: < 고치면서 빠지는 것: > 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "    if (n > m)",
+  "fixed_lines": [
+   "    if (n < m)"
+  ],
+  "hint": "8번째 줄을 보세요. 조건문에서 두 수를 비교하는 연산자를 바꾸면 출력 순서가 바뀝니다. 현재는 어느 쪽이 더 큰지를 판단하고 큰 수를 먼저 출력하고 있죠. 작은 수를 먼저, 큰 수를 나중에 출력하려면 어떤 관계를 검사해야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex02-stu_072-sub_002",
+  "kind": "logic",
+  "label": "lab02/ex02",
+  "task": "Ex02 - Order 2 Numbers\nWrite a program that reads two integers `N, M` and prints the smallest of them in the first line and the largest in the second.",
+  "code": "\n\n#include <stdio.h>\n\nint main(){\n\n    int N, M;\n\n    scanf(\"%d %d\", &N, &M);\n    if (N > M){\n\n        printf(\"%d\\n%d\\n\", N, M);\n    }\n    else{\n        printf(\"%d\\n%d\\n\", M, N);\n    }\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 1 2 / 실행 결과: 2\n1 (기대 출력: 1\n2)",
+  "message": "",
+  "diagnosis": "10번째 줄(if (N > M){)을 고쳐야 한다. 고치면서 새로 들어가는 것: <= 고치면서 빠지는 것: > 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 10,
+  "buggy_line": "    if (N > M){",
+  "fixed_lines": [
+   "    if (N <= M){"
+  ],
+  "hint": "10번째 줄을 보세요. 조건문에서 어떤 경우에 “작은 수를 먼저, 큰 수를 나중에” 출력해야 하는지 생각해 보세요. 현재는 N이 M보다 클 때 두 값을 그대로 출력하고 있는데, 이때 순서가 뒤바뀌게 됩니다. 두 수 중 어느 쪽이 작을 때 어떤 출력이 이루어져야 할까요? 어떤 비교 연산자를 사용하면 올바른 순서를 만들 수 있을까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex03-stu_011-sub_003",
+  "kind": "logic",
+  "label": "lab02/ex03",
+  "task": "Ex03 - Divisor\nWrite a program that reads two positive integers `N, M` and prints \"yes\" if `M` is a divisor of `N`, otherwise print \"no\".",
+  "code": "#include <stdio.h>\n\nint main() {\n\tint M, N;\n\n\tscanf(\"%d%d\", &N, &M);\n\n\tif (N % M == 0) {\n\t\tprintf(\"Yes\\n\");\n\t}\n\telse {\n\t\tprintf(\"No\\n\");\n\t}\n\treturn 0;\n}",
+  "result": "컴파일은 성공. 입력: 4 2 / 실행 결과: Yes (기대 출력: yes)",
+  "message": "",
+  "diagnosis": "9번째 줄(printf(\"Yes\\n\");)을 고쳐야 한다. 고치면서 새로 들어가는 것: yes 고치면서 빠지는 것: Yes 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "\t\tprintf(\"Yes\\n\");",
+  "fixed_lines": [
+   "\t\tprintf(\"yes\\n\");"
+  ],
+  "hint": "9번째 줄을 보세요. 출력 문자열은 대소문자를 구분합니다. 현재는 첫 글자가 대문자로 되어 있는데, 문제에서 요구하는 정확한 형태는 어떤 문자열인가요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex03-stu_080-sub_014",
+  "kind": "logic",
+  "label": "lab02/ex03",
+  "task": "Ex03 - Divisor\nWrite a program that reads two positive integers `N, M` and prints \"yes\" if `M` is a divisor of `N`, otherwise print \"no\".",
+  "code": "\n#include <stdio.h>\nint main(){\n    int resto, n, m;\n    scanf(\"%d,%d\", &n, &m);\n    resto = n % m;\n    if (resto == 0)\n        printf(\"yes\\n\");\n    else\n        printf(\"no\\n\");\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 4 2 / 실행 결과: no (기대 출력: yes)",
+  "message": "",
+  "diagnosis": "5번째 줄(scanf(\"%d,%d\", &n, &m);)을 고쳐야 한다. 고치면서 빠지는 것: , 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 5,
+  "buggy_line": "    scanf(\"%d,%d\", &n, &m);",
+  "fixed_lines": [
+   "    scanf(\"%d%d\", &n, &m);"
+  ],
+  "hint": "5번째 줄을 보세요. 입력 예시처럼 두 숫자를 공백으로 구분해서 넣을 때는 `scanf` 형식 문자열에 쉼표가 들어가면 안 됩니다. 두 정수를 읽어 들이는 형식 문자열은 어떤 형태여야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex03-stu_077-sub_011",
+  "kind": "logic",
+  "label": "lab02/ex03",
+  "task": "Ex03 - Divisor\nWrite a program that reads two positive integers `N, M` and prints \"yes\" if `M` is a divisor of `N`, otherwise print \"no\".",
+  "code": "\n#include <stdio.h>\n\nint main()\n{\n    int N, M;\n    scanf(\"%d %d\", &N, &M);\n    if (N % M == 0)\n        printf(\"yes\\n\");\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 5 3 / 실행 결과:  (기대 출력: no)",
+  "message": "",
+  "diagnosis": "9번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: else, printf, (, \", no, \\, n, ), ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "",
+  "fixed_lines": [
+   "    else printf(\"no\\n\");"
+  ],
+  "hint": "9번째 줄을 보세요. 조건이 참일 때만 출력문이 실행되고, 거짓일 때는 아무 것도 하지 않으니 결과가 비어 보입니다. `if` 문 뒤에 어떤 구문을 추가하면 거짓인 경우에도 원하는 문자열을 출력할 수 있을까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex04-stu_041-sub_002",
+  "kind": "logic",
+  "label": "lab02/ex04",
+  "task": "Ex04 - Order 3 Numbers\nWrite a program that reads three integers and prints them in order on the same line. The smallest number must appear first.",
+  "code": "#include <stdio.h>\n\n\n\n\n\nint main()\n{\n    int n1, n2, n3, tmp;\n    scanf(\"%d%d%d\", &n1, &n2, &n3);\n    if (n1 > n3)\n    {\n        tmp = n1;\n        n1 = n3;\n        n3 = tmp;\n    }\n    if (n2 > n3)\n    {\n        tmp = n2;\n        n2 = n3;\n        n3 = tmp;\n    }\n    printf(\"%d %d %d\\n\", n1, n2, n3);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 6 1 2 / 실행 결과: 2 1 6 (기대 출력: 1 2 6)",
+  "message": "",
+  "diagnosis": "22번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: if, (, n1, >, n2, ), {, tmp, =, ;, } 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 22,
+  "buggy_line": "",
+  "fixed_lines": [
+   "    if (n1 > n2) { tmp = n1;n1 = n2;n2 = tmp; }"
+  ],
+  "hint": "22번째 줄을 보세요. 현재는 n1과 n2 사이의 순서를 확인하는 부분이 빠져 있습니다. 첫 번째와 두 번째 수를 비교해서 필요하면 서로 교환하는 절차가 들어가야 합니다. 어떤 두 변수를 비교하고, 그 결과에 따라 값을 바꾸는 코드를 어디에 넣어야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex04-stu_081-sub_016",
+  "kind": "logic",
+  "label": "lab02/ex04",
+  "task": "Ex04 - Order 3 Numbers\nWrite a program that reads three integers and prints them in order on the same line. The smallest number must appear first.",
+  "code": "\n\n#include <stdio.h>\n\nint main(){\n    int n1, n2, n3;\n    \n    scanf(\"%d %d %d\", &n1, &n2, &n3);\n    if ((n1<=n2) & (n2<=n3))\n        printf(\"%d %d %d\", n1, n2, n3);\n    if ((n1<=n3) & (n3<n2))\n        printf(\"%d %d %d\", n1, n3, n2);\n    if ((n3<=n1) & (n2>n3))\n        printf(\"%d %d %d\", n3, n1, n2);\n    if ((n3<=n2) & (n2<n1))\n        printf(\"%d %d %d\", n3, n2, n1);\n    if ((n2<=n1) & (n1<n3))\n        printf(\"%d %d %d\", n2, n1, n3);\n    if ((n2<=n3) & (n3<n1))\n        printf(\"%d %d %d\", n2, n3, n1);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 10 6 2 / 실행 결과: 2 10 62 6 10 (기대 출력: 2 6 10)",
+  "message": "",
+  "diagnosis": "13번째 줄(if ((n3<=n1) & (n2>n3)))을 고쳐야 한다. 고치면서 새로 들어가는 것: n1 고치면서 빠지는 것: n3 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 13,
+  "buggy_line": "    if ((n3<=n1) & (n2>n3))",
+  "fixed_lines": [
+   "    if ((n3<=n1) & (n2>n1))"
+  ],
+  "hint": "13번째 줄을 보세요. 조건문을 여러 개 쓰면서 각 경우에 어떤 순서가 되는지를 판단하고 있습니다. 그런데 한 줄에서 두 번째 비교가 실제로는 어떤 두 수의 관계를 확인해야 하는데, 현재는 다른 변수를 비교하고 있습니다. 그 부분을 바꾸면 중복 출력이 사라지고 올바른 순서가 나오게 됩니다. 어떤 변수와 어떤 변수를 비교해야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex04-stu_019-sub_007",
+  "kind": "logic",
+  "label": "lab02/ex04",
+  "task": "Ex04 - Order 3 Numbers\nWrite a program that reads three integers and prints them in order on the same line. The smallest number must appear first.",
+  "code": "#include <stdio.h>\n\nint main()\n{\n  int num1, num2, num3;\n\n  scanf(\"%d%d%d\", &num1, &num2, &num3);\n\n  if (num1 <= num2)\n    {\n      if (num1 <= num3)\n\t{\n\t  if (num2 <= num3)\n\t    printf(\"%d\\t%d\\t%d\\n\", num1, num2, num3);\n\t  else\n\t    printf(\"%d\\t%d\\t%d\\n\", num1, num3, num2);\n\t}\n    }\n  else if (num2 <= num1)\n    {\n      if (num2 <= num3)\n\t{\n\t  if (num1 <= num3)\n\t    printf(\"%d\\t%d\\t%d\\n\", num2, num1, num3);\n\t  else\n\t    printf(\"%d\\t%d\\t%d\\n\", num2, num3, num1);\n\t}\n    }\n  else\n    {\n      if (num2 <= num1)\n\tprintf(\"%d\\t%d\\t%d\\n\", num3, num2, num1);\n      else\n\tprintf(\"%d\\t%d\\t%d\\n\", num3, num1, num2);\n    }\n  return 0;\n}",
+  "result": "컴파일은 성공. 입력: 10 6 2 / 실행 결과:  (기대 출력: 2 6 10)",
+  "message": "",
+  "diagnosis": "19번째 줄(else if (num2 <= num1))을 고쳐야 한다. 고치면서 새로 들어가는 것: &&, num2, <=, num3 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 19,
+  "buggy_line": "  else if (num2 <= num1)",
+  "fixed_lines": [
+   "  else if (num2 <= num1 && num2 <= num3)"
+  ],
+  "hint": "19번째 줄을 보세요. 현재 첫 번째 큰 if 블록은 `num1`이 가장 작을 때만 실행되도록 설계돼 있습니다. 그런데 `num1`이 가장 작지 않은 경우, 즉 `num1`이 중간이거나 가장 클 때는 어떤 조건으로 흐름을 이어가야 할까요? 두 번째 else if 문에서 비교 대상과 연산자를 바꾸면 전체 순서를 올바르게 판단할 수 있습니다. 어떤 비교를 추가하거나 바꾸면 모든 경우를 올바르게 처리할 수 있을까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex04-stu_081-sub_020",
+  "kind": "logic",
+  "label": "lab02/ex04",
+  "task": "Ex04 - Order 3 Numbers\nWrite a program that reads three integers and prints them in order on the same line. The smallest number must appear first.",
+  "code": "\n\n#include <stdio.h>\n\nint main(){\n    int n1, n2, n3;\n\n    scanf(\"%d %d %d\", &n1, &n2, &n3);\n    if ((n1<=n2) & (n2<=n3))\n        printf(\"%d %d %d\\n\", n1, n2, n3);\n    if ((n1<=n3) & (n3<n2))\n        printf(\"%d %d %d\\n\", n1, n3, n2);\n    if ((n3<=n1) & (n2>n3))\n        printf(\"%d %d %d\\n\", n3, n1, n2);\n    if ((n3<=n2) & (n2<n1))\n        printf(\"%d %d %d\\n\", n3, n2, n1);\n    if ((n2<=n1) & (n1<n3))\n        printf(\"%d %d %d\\n\", n2, n1, n3);\n    if ((n2<=n3) & (n3<n1))\n        printf(\"%d %d %d\\n\", n2, n3, n1);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 10 6 2 / 실행 결과: 2 10 6\n2 6 10 (기대 출력: 2 6 10)",
+  "message": "",
+  "diagnosis": "13번째 줄(if ((n3<=n1) & (n2>n3)))을 고쳐야 한다. 고치면서 새로 들어가는 것: n1 고치면서 빠지는 것: n3 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 13,
+  "buggy_line": "    if ((n3<=n1) & (n2>n3))",
+  "fixed_lines": [
+   "    if ((n3<=n1) & (n2>n1))"
+  ],
+  "hint": "조건문에서 비트 연산자 ‘&’ 대신 논리 연산자 ‘&&’를 사용해야 합니다. 또한 13번째 줄의 두 번째 비교가 다른 경우와 일관되지 않아 순서가 뒤바뀐 결과가 나오게 됩니다. 어떤 비교를 바꾸면 세 수가 올바르게 정렬될까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex06-stu_036-sub_008",
+  "kind": "logic",
+  "label": "lab02/ex06",
+  "task": "Ex06 - Major and Minor\nWrite a program that determines the largest and smallest number of `N` real numbers given by the user. Consider that `N` is a value requested from the user.\n\nThe result must be printed with the command `printf(\"min: %f, max: %f\\n\", min, max)`.\n\n*Hint:* initialize the largest and smallest to the first read value.",
+  "code": "#include <stdio.h>\n\nvoid swap(int *x, int *y) {\n  int t;\n  t = *x;\n  *x = *y;\n  *y = t;\n}\n\n\nint main() {\n  float min, max, n;\n  scanf(\"%f\", &n);\n  min = max = n;\n  while (n >= 0) {\n    if (n > max)\n      max = n;\n    if (n < min)\n      min = n;\n    scanf(\"%f\", &n);\n  }\n  printf(\"min: %f, max: %f\\n\", min, max);\n  return 0;\n}",
+  "result": "컴파일은 성공. 입력: 3 -1.8 3.14 1 / 실행 결과: min: 3.000000, max: 3.000000 (기대 출력: min: -1.800000, max: 3.140000)",
+  "message": "",
+  "diagnosis": "12번째 줄(float min, max, n;)을 고쳐야 한다. 고치면서 새로 들어가는 것: ,, i, =, 0, scanf, (, \", %, f, &, ), ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 12,
+  "buggy_line": "  float min, max, n;",
+  "fixed_lines": [
+   "  float min, max, n,i=0;",
+   "  scanf(\"%f\", &i);"
+  ],
+  "hint": "12번째 줄을 보세요. while 문이 `n >= 0` 로 되어 있어, 음수인 -1.8을 만나면 바로 반복을 멈추게 됩니다. 그런데 문제에서는 입력된 모든 실수를 비교 대상으로 삼아야 하므로, 반복을 언제 끝내야 할지 조건을 어떻게 바꾸면 될까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex06-stu_019-sub_009",
+  "kind": "logic",
+  "label": "lab02/ex06",
+  "task": "Ex06 - Major and Minor\nWrite a program that determines the largest and smallest number of `N` real numbers given by the user. Consider that `N` is a value requested from the user.\n\nThe result must be printed with the command `printf(\"min: %f, max: %f\\n\", min, max)`.\n\n*Hint:* initialize the largest and smallest to the first read value.",
+  "code": "#include <stdio.h>\n\nint main()\n{\n  int N;\n  float prim_num, num, min, max;\n\n  scanf(\"%d\", &N);\n  scanf(\"%f\", &prim_num);\n\n  min = prim_num;\n  max = prim_num;\n\n  scanf(\"%f\", &num);\n\n  N = N - 2;\n  while (N >= 1)\n    {\n      if (num >= max)\n\tmax = num;\n      if (num <= min)\n\tmin = num;\n\n      N = N - 1;\n      scanf(\"%f\", &num);\n    }\n  printf(\"min: %f, max: %f\\n\", min, max);\n  return 0;\n}",
+  "result": "컴파일은 성공. 입력: 3 1.5 2.7 3 / 실행 결과: min: 1.500000, max: 2.700000 (기대 출력: min: 1.500000, max: 3.000000)",
+  "message": "",
+  "diagnosis": "16번째 줄(N = N - 2;)을 고쳐야 한다. 고치면서 새로 들어가는 것: 1 고치면서 빠지는 것: 2 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 16,
+  "buggy_line": "  N = N - 2;",
+  "fixed_lines": [
+   "  N = N - 1;"
+  ],
+  "hint": "16번째 줄을 보세요. 입력받은 첫 번째와 두 번째 실수를 이미 `min`·`max`에 반영했으니, 남은 실수는 총 `N‑2` 개만 처리하면 됩니다. 그런데 현재는 `while` 조건을 `N >= 1` 로 두고 루프 안에서 또 하나를 읽고 있기 때문에 마지막 값이 비교되지 않고 넘어갑니다. 남은 실수만 정확히 몇 번 반복해야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex07-stu_026-sub_012",
+  "kind": "logic",
+  "label": "lab02/ex07",
+  "task": "Ex07 - Divisors\nWrite a program that asks the user for a positive integer `N` and prints the number of divisors of `N`. Remember that prime numbers have 2 divisors.",
+  "code": "#include <stdio.h>\n\nint main(){\n    int n, i;\n    scanf(\"%d\", &n);\n    for(i = 1; i <= n / 2; ++i){\n        if (n % i == 0){\n            printf(\"%d\\n\", i);\n        }\n    }\n    printf(\"%d\\n\", n);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 8 / 실행 결과: 1\n2\n4\n8 (기대 출력: 4)",
+  "message": "",
+  "diagnosis": "4번째 줄(int n, i;)을 고쳐야 한다. 고치면서 새로 들어가는 것: ,, cont, =, 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 4,
+  "buggy_line": "    int n, i;",
+  "fixed_lines": [
+   "  int n, i, cont=0;"
+  ],
+  "hint": "4번째 줄을 보세요. 현재 프로그램은 약수들을 출력하고 있지만, 약수의 개수를 세는 변수가 없어서 최종 결과가 0이 됩니다. 약수 하나가 발견될 때마다 증가시킬 변수를 하나 만들고, 처음엔 어떤 값으로 시작해야 할까요? 그 변수를 어디에, 어떻게 사용하면 원하는 개수를 얻을 수 있을까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex07-stu_052-sub_012",
+  "kind": "logic",
+  "label": "lab02/ex07",
+  "task": "Ex07 - Divisors\nWrite a program that asks the user for a positive integer `N` and prints the number of divisors of `N`. Remember that prime numbers have 2 divisors.",
+  "code": "\n\n#include <stdio.h>\n\nint main(){\n    \n    int N, V;\n    scanf(\"%d\",&N);\n    \n    V = 1;\n    \n    while(V<=N){\n        if(N%V==0){\n            printf(\"%d\\n\",V);\n        }\n        V++;\n    }\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 8 / 실행 결과: 1\n2\n4\n8 (기대 출력: 4)",
+  "message": "",
+  "diagnosis": "7번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: int, Cont, =, 0, ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "",
+  "fixed_lines": [
+   "    int Cont=0;"
+  ],
+  "hint": "7번째 줄을 보세요. 현재는 나누어 떨어지는 수를 찾을 때마다 바로 출력하고 있지만, 전체 개수를 세는 변수가 없습니다. 나눠지는 경우마다 그 변수를 어떻게 업데이트해야 할까요? 그리고 그 변수를 어떤 초기값으로 시작해야 전체 개수를 올바르게 셀 수 있을까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex07-stu_035-sub_011",
+  "kind": "logic",
+  "label": "lab02/ex07",
+  "task": "Ex07 - Divisors\nWrite a program that asks the user for a positive integer `N` and prints the number of divisors of `N`. Remember that prime numbers have 2 divisors.",
+  "code": "#include <stdio.h>\n\n\n\nint main() {\n  int n, count = 0;\n\n  scanf(\"%d\", &n);\n  while (count++ <= n)\n    if (n % count == 0)\n      printf(\"%d\\n\", n);\n\n  return 0;\n}",
+  "result": "컴파일은 성공. 입력: 8 / 실행 결과: 8\n8\n8\n8 (기대 출력: 4)",
+  "message": "",
+  "diagnosis": "7번째 줄(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: int, i, =, 0, ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "",
+  "fixed_lines": [
+   "  int i = 0;"
+  ],
+  "hint": "7번째 줄을 보세요. 현재 `while` 문 안에서 `count` 를 증가시키면서 검사하고 있지만, 처음에 `count` 가 0이어서 0으로 나누는 연산이 일어나고, 또 `count` 가 1부터 시작하지 않기 때문에 올바른 약수 개수를 세지 못합니다. 약수를 세기 위해서는 1부터 `n`까지 반복할 별도의 변수와 그 변수를 0으로 초기화하는 선언이 필요합니다. 어떤 변수를 어떤 값으로 시작하도록 선언하면 문제를 해결할 수 있을까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex07-stu_023-sub_012",
+  "kind": "logic",
+  "label": "lab02/ex07",
+  "task": "Ex07 - Divisors\nWrite a program that asks the user for a positive integer `N` and prints the number of divisors of `N`. Remember that prime numbers have 2 divisors.",
+  "code": "#include <stdio.h>\nint main()\n{\n int N,cont;\n scanf (\"%d\",&N);\n\n for (cont = 1; cont<=N; cont++)\n   {\n     if (N%cont == 0)\n         {\n          printf (\"%d\\n\",cont);\n         } \n   }\n\n return 0;\n}",
+  "result": "컴파일은 성공. 입력: 8 / 실행 결과: 1\n2\n4\n8 (기대 출력: 4)",
+  "message": "",
+  "diagnosis": "4번째 줄(int N,cont;)을 고쳐야 한다. 고치면서 새로 들어가는 것: ,, num, =, 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 4,
+  "buggy_line": " int N,cont;",
+  "fixed_lines": [
+   "  int N,cont,num=0;"
+  ],
+  "hint": "4번째 줄을 보세요. 현재 프로그램은 나누어 떨어지는 수를 찾아서 바로 출력하고 있습니다. 문제에서는 그 개수를 세어 마지막에 한 번만 출력하라고 했으니, 어떤 값을 몇 번 증가시켜야 할지 생각해 보세요. 또한 나눗셈을 검사하기 전에 사용하려는 변수는 어떤 초기값을 가져야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex08-stu_017-sub_028",
+  "kind": "logic",
+  "label": "lab02/ex08",
+  "task": "Ex08 - Average\nWrite a program that calculates and prints the average of `N` real numbers given by user. The program should first ask the user for an integer `N`, representing the number of numbers to be entered. The real numbers must be represented by float type. The result must be printed with the command `printf(\"%.2f\", avg);`.",
+  "code": "#include <stdio.h>\n\n\n\nint main() {\n    int numeros, contador;\n    float num, soma;\n\n    scanf(\"%d\", &numeros);\n    for (contador = 0; contador < numeros; contador++) {\n        scanf(\"%f\", &num);\n        soma = soma + num;\n    }\n    printf(\"%f\", soma / numeros);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 2 3 3 / 실행 결과: 3.000000 (기대 출력: 3.00)",
+  "message": "",
+  "diagnosis": "7번째 줄(float num, soma;)을 고쳐야 한다. 고치면서 새로 들어가는 것: =, 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "    float num, soma;",
+  "fixed_lines": [
+   "    float num, soma=0;"
+  ],
+  "hint": "7번째 줄을 보세요. `soma` 변수를 선언만 하고 초기값을 주지 않았기 때문에 처음에 어떤 값이 들어 있는지 알 수 없습니다. 누적해서 더할 때는 어떤 값에서 시작해야 할까요? 또한 출력 형식은 소수점 둘째 자리까지 맞추어야 합니다. 어떤 부분을 바꾸면 원하는 결과가 나오겠습니까?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex08-stu_017-sub_025",
+  "kind": "logic",
+  "label": "lab02/ex08",
+  "task": "Ex08 - Average\nWrite a program that calculates and prints the average of `N` real numbers given by user. The program should first ask the user for an integer `N`, representing the number of numbers to be entered. The real numbers must be represented by float type. The result must be printed with the command `printf(\"%.2f\", avg);`.",
+  "code": "#include <stdio.h>\n\n\n\nint main() {\n    int numeros, contador;\n    float num, soma;\n\n    scanf(\"%d\", &numeros);\n    for (contador = 0; contador < numeros; ++contador) {\n        scanf(\"%f\", &num);\n        soma = soma + num;\n    }\n    printf(\"%f\\n\", soma / numeros);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 2 3 3 / 실행 결과: 3.000000 (기대 출력: 3.00)",
+  "message": "",
+  "diagnosis": "7번째 줄(float num, soma;)을 고쳐야 한다. 고치면서 새로 들어가는 것: =, 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "    float num, soma;",
+  "fixed_lines": [
+   "    float num, soma=0;"
+  ],
+  "hint": "7번째 줄을 보세요. `soma` 변수를 선언할 때 초기값을 지정하지 않았기 때문에 처음에 쓰레기 값이 들어 있습니다. 그 상태에서 계속 더하면 결과가 정확하지 않게 됩니다. 평균을 구하려면 합을 0부터 시작해야 합니다. 어떤 변수를 어떤 값으로 초기화하면 될까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex08-stu_007-sub_014",
+  "kind": "logic",
+  "label": "lab02/ex08",
+  "task": "Ex08 - Average\nWrite a program that calculates and prints the average of `N` real numbers given by user. The program should first ask the user for an integer `N`, representing the number of numbers to be entered. The real numbers must be represented by float type. The result must be printed with the command `printf(\"%.2f\", avg);`.",
+  "code": "#include <stdio.h>\n\n\n\nint main()\n{\n    int N, i, num;\n    float media, sum;\n\n    scanf(\"%d\", &N);\n    sum = 0;\n    for (i = 0; i < N; ++i)\n    {\n        scanf(\"%d\", &num);\n        sum = sum + num;\n    }\n    \n    media = sum / N;\n    printf(\"%.2f\\n\", media);\n\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 3 1.5 2.7 3 / 실행 결과: 1.00 (기대 출력: 2.40)",
+  "message": "",
+  "diagnosis": "7번째 줄(int N, i, num; / float media, sum;)을 고쳐야 한다. 고치면서 새로 들어가는 것: ,, num 고치면서 빠지는 것: ,, num 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "    int N, i, num;     float media, sum;",
+  "fixed_lines": [
+   "    int N, i;",
+   "    float media, sum, num;"
+  ],
+  "hint": "7번째 줄을 보세요. 입력받는 변수 `num`을 정수형으로 선언하고 정수 형식 지정자(`%d`)로 읽고 있기 때문에 실수값이 제대로 더해지지 않습니다. 실수들을 읽으려면 변수와 `scanf` 형식이 어떤 타입이어야 할까요? 또한 평균을 구할 때 사용되는 변수들의 타입은 어떻게 맞추어야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex08-stu_015-sub_038",
+  "kind": "logic",
+  "label": "lab02/ex08",
+  "task": "Ex08 - Average\nWrite a program that calculates and prints the average of `N` real numbers given by user. The program should first ask the user for an integer `N`, representing the number of numbers to be entered. The real numbers must be represented by float type. The result must be printed with the command `printf(\"%.2f\", avg);`.",
+  "code": "#include <stdio.h>\n\n#define PASSO 1\n\nfloat N, num, media, soma = 0;\nfloat inicial = 0;\n\nint main(){\n\n    scanf(\"%f\", &N);\n    while (inicial < N){\n        scanf(\"%f\", &num);\n        soma += num;\n        inicial += PASSO;\n    }\n\n    media = soma / N;\n    printf(\"%2.f\\n\", media);\n\n    return 0;\n\n}",
+  "result": "컴파일은 성공. 입력: 2 3 3 / 실행 결과: 3 (기대 출력: 3.00)",
+  "message": "",
+  "diagnosis": "18번째 줄(printf(\"%2.f\\n\", media);)을 고쳐야 한다. 고치면서 새로 들어가는 것: . 고치면서 빠지는 것: . 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 18,
+  "buggy_line": "    printf(\"%2.f\\n\", media);",
+  "fixed_lines": [
+   "    printf(\"%.2f\\n\", media);"
+  ],
+  "hint": "18번째 줄을 보세요. 출력 형식 문자열에 소수점 이하 두 자리까지 표시하도록 지정해야 합니다. 현재는 소수점 자리와 퍼센트 기호 사이가 잘못 배치돼 있어 정수가 나오고 있습니다. 소수점 두 자리 출력을 위해 어떤 형식 지정자를 사용해야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex08-stu_017-sub_026",
+  "kind": "logic",
+  "label": "lab02/ex08",
+  "task": "Ex08 - Average\nWrite a program that calculates and prints the average of `N` real numbers given by user. The program should first ask the user for an integer `N`, representing the number of numbers to be entered. The real numbers must be represented by float type. The result must be printed with the command `printf(\"%.2f\", avg);`.",
+  "code": "#include <stdio.h>\n\n\n\nint main() {\n    int numeros, contador;\n    float num, soma;\n\n    soma = 0;\n\n    scanf(\"%d\", &numeros);\n    for (contador = 0; contador < numeros; contador++) {\n        scanf(\"%f\", &num);\n        soma = soma + num;\n    }\n    printf(\"%f\\n\", soma / numeros);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 2 3 3 / 실행 결과: 3.000000 (기대 출력: 3.00)",
+  "message": "",
+  "diagnosis": "16번째 줄(printf(\"%f\\n\", soma / numeros);)을 고쳐야 한다. 고치면서 새로 들어가는 것: ., 2 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 16,
+  "buggy_line": "    printf(\"%f\\n\", soma / numeros);",
+  "fixed_lines": [
+   "    printf(\"%.2f\\n\", soma / numeros);"
+  ],
+  "hint": "16번째 줄을 보세요. 출력 형식이 요구된 대로 소수점 둘째 자리까지 보여야 합니다. 현재는 기본 실수 형식으로 전체 자릿수를 출력하고 있는데, 원하는 형태로 바꾸려면 `printf` 안의 서식 문자열을 어떻게 바꿔야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex09-stu_012-sub_011",
+  "kind": "logic",
+  "label": "lab02/ex09",
+  "task": "Ex09 - Time Conversion\nWrite a program that asks the user for a value `N` corresponding to a certain period of time in seconds. The program should output this period of time in the format `HH:MM:SS`.\n\n*Hint:* use the operator that calculates the remainder of the division (`%`).",
+  "code": "#include <stdio.h>\n\n\n\nint main() {\n\tint x;\n\tint horas;\n\tint min;\n\tint seg;\n\t\n\tscanf(\"%d\", &x);\n\twhile (x <= 0) {\n\t\t\n\t\tscanf(\"%d\", &x);\n\t}\n\thoras = x / (60*60);\n\tx = x % (60*60);\n\tmin = x / (60);\n\tx = x % (60);\n\tseg = x;\n\tprintf(\"%2d::%2d::%2d\\n\", horas, min, seg);\n\treturn 0;\n}",
+  "result": "컴파일은 성공. 입력: 60 / 실행 결과: 0:: 1:: 0 (기대 출력: 00:01:00)",
+  "message": "",
+  "diagnosis": "21번째 줄(printf(\"%2d::%2d::%2d\\n\", horas, min, seg);)을 고쳐야 한다. 고치면서 새로 들어가는 것: 02, %, d 고치면서 빠지는 것: 2, d, :, % 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 21,
+  "buggy_line": "\tprintf(\"%2d::%2d::%2d\\n\", horas, min, seg);",
+  "fixed_lines": [
+   "\tprintf(\"%02d:%02d:%02d\\n\", horas, min, seg);"
+  ],
+  "hint": "21번째 줄을 보세요. 출력 형식에서 각 자리수를 두 자리로 맞추고, 구분자는 콜론 하나만 사용해야 합니다. 현재는 폭을 지정하면서 공백이 들어가고, 콜론이 두 개씩 찍히고 있습니다. 원하는 `HH:MM:SS` 형태를 만들려면 포맷 문자열을 어떻게 바꾸면 될까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex09-stu_026-sub_014",
+  "kind": "logic",
+  "label": "lab02/ex09",
+  "task": "Ex09 - Time Conversion\nWrite a program that asks the user for a value `N` corresponding to a certain period of time in seconds. The program should output this period of time in the format `HH:MM:SS`.\n\n*Hint:* use the operator that calculates the remainder of the division (`%`).",
+  "code": "#include <stdio.h>\n\nint main(){\n    int n, horas, mins, segs;\n    scanf(\"%d\", &n);\n    horas = n / 3600;\n    n %= 3600;\n    mins = n /60;\n    segs = n % 60;\n    printf(\"%d:%d:%d\\n\", horas, mins, segs);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 60 / 실행 결과: 0:1:0 (기대 출력: 00:01:00)",
+  "message": "",
+  "diagnosis": "10번째 줄(printf(\"%d:%d:%d\\n\", horas, mins, segs);)을 고쳐야 한다. 고치면서 새로 들어가는 것: 02 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 10,
+  "buggy_line": "    printf(\"%d:%d:%d\\n\", horas, mins, segs);",
+  "fixed_lines": [
+   "    printf(\"%02d:%02d:%02d\\n\", horas, mins, segs);"
+  ],
+  "hint": "10번째 줄을 보세요. 출력 형식에서 각 자리수를 두 자리씩 보여야 합니다. 현재는 정수를 그대로 출력하고 있어 한 자리일 때 앞에 0이 보이지 않아요. 두 자리로 맞추려면 출력 형식을 어떻게 바꾸면 될까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex09-stu_024-sub_015",
+  "kind": "logic",
+  "label": "lab02/ex09",
+  "task": "Ex09 - Time Conversion\nWrite a program that asks the user for a value `N` corresponding to a certain period of time in seconds. The program should output this period of time in the format `HH:MM:SS`.\n\n*Hint:* use the operator that calculates the remainder of the division (`%`).",
+  "code": "#include <stdio.h>\n\n\nint main(){\n    \n    int segundos;\n    int horas=0;\n    int minutos=0;\n    \n\n    scanf(\"%d\", &segundos);\n\n    horas = segundos / 3600;\n    minutos = (segundos-(horas*3600))/60;\n    segundos = segundos-((horas*3600)+(minutos*60));\n\n\n    printf(\"%d:%d:%d\", horas, minutos, horas);\n\n\n\n\nreturn 0;\n\n}",
+  "result": "컴파일은 성공. 입력: 60 / 실행 결과: 0:1:0 (기대 출력: 00:01:00)",
+  "message": "",
+  "diagnosis": "18번째 줄(printf(\"%d:%d:%d\", horas, minutos, horas);)을 고쳐야 한다. 고치면서 새로 들어가는 것: ., 2, \\, n, segundos 고치면서 빠지는 것: horas 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 18,
+  "buggy_line": "    printf(\"%d:%d:%d\", horas, minutos, horas);",
+  "fixed_lines": [
+   "    printf(\"%.2d:%.2d:%.2d\\n\", horas, minutos, segundos);"
+  ],
+  "hint": "18번째 줄을 보세요. 출력할 때 마지막에 들어가야 할 값은 초를 나타내는 변수인데, 현재는 시간 변수를 다시 사용하고 있습니다. 초를 표시하려면 어떤 변수를 넣어야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex10-stu_050-sub_003",
+  "kind": "logic",
+  "label": "lab02/ex10",
+  "task": "Ex10 - Digits\nWrite a program that asks the user for a positive value `N`. In the output, it should show the number of digits that make up `N` (on the first line), as well as the sum of the digits of `N` (on the second line).\n\nFor example, the number 12345 has 5 digits and the sum of these digits is 15.",
+  "code": "#include <stdio.h>\nint n_original, dig, numero_dig = 0, soma, n;\n\nint main(){\n    printf(\"Escreva um numero\\n\");\n    scanf(\"%d\", &n_original);\n\n    n = n_original;\n    while (n > 0)\n    {\n        dig = n % 10;\n        soma = soma + dig;\n        numero_dig++;\n        n = n/10;\n    }\n    printf(\"O numero %d tem %d digitos e a soma destes e %d\", \n        n_original, numero_dig, soma);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 12 / 실행 결과: Escreva um numero\nO numero 12 tem 2 digitos e a soma destes e 3 (기대 출력: 2\n3)",
+  "message": "",
+  "diagnosis": "5번째 줄(printf(\"Escreva um numero\\n\");)을 고쳐야 한다. 고치면서 빠지는 것: printf, (, \", Escreva, um, numero, \\, n, ), ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 5,
+  "buggy_line": "    printf(\"Escreva um numero\\n\");",
+  "fixed_lines": [
+   "    "
+  ],
+  "hint": "5번째 줄을 보세요. 현재 프로그램은 안내 문구를 출력하고 있어, 기대하는 형식인 첫 줄에 자릿수, 둘째 줄에 합계만 나오지 않습니다. 문제에서 요구하는 출력 형태는 어떤 내용이어야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex10-stu_002-sub_010",
+  "kind": "logic",
+  "label": "lab02/ex10",
+  "task": "Ex10 - Digits\nWrite a program that asks the user for a positive value `N`. In the output, it should show the number of digits that make up `N` (on the first line), as well as the sum of the digits of `N` (on the second line).\n\nFor example, the number 12345 has 5 digits and the sum of these digits is 15.",
+  "code": "#include <stdio.h>\n\nint main()\n{\n  int n, digit, digits = 0, sum = 0;\n  scanf(\"%d\", &n);\n  \n  while (n > 0)\n  {\n    digit = n & 10;\n    n /= 10;\n    sum += digit;\n    digits++;\n  }\n  \n  printf(\"%d\\n%d\\n\", digits, sum);\n  return 0;\n}",
+  "result": "컴파일은 성공. 입력: 12 / 실행 결과: 2\n8 (기대 출력: 2\n3)",
+  "message": "",
+  "diagnosis": "10번째 줄(digit = n & 10;)을 고쳐야 한다. 고치면서 새로 들어가는 것: % 고치면서 빠지는 것: & 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 10,
+  "buggy_line": "    digit = n & 10;",
+  "fixed_lines": [
+   "    digit = n % 10;"
+  ],
+  "hint": "10번째 줄을 보세요. while 루프 안에서 한 자리씩 떼어낼 때 비트 연산이 아니라 나머지를 이용해야 합니다. 현재 사용하고 있는 연산자는 어떤 값을 반환하고 있나요? 한 자리 숫자를 올바르게 얻으려면 어떤 연산자를 써야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex10-stu_017-sub_032",
+  "kind": "logic",
+  "label": "lab02/ex10",
+  "task": "Ex10 - Digits\nWrite a program that asks the user for a positive value `N`. In the output, it should show the number of digits that make up `N` (on the first line), as well as the sum of the digits of `N` (on the second line).\n\nFor example, the number 12345 has 5 digits and the sum of these digits is 15.",
+  "code": "#include <stdio.h>\n\n\n\nint main() {\n    int num, num_digitos = 0, soma = 0, digito;\n\n    scanf(\"%d\", &num);\n    while (num < 0) {\n        digito = num % 10;\n        num_digitos = num_digitos + 1;\n        soma = soma + digito;\n        num = num / 10;\n    }\n    printf(\"%d\\n%d\\n\", num_digitos, soma);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 12 / 실행 결과: 0\n0 (기대 출력: 2\n3)",
+  "message": "",
+  "diagnosis": "9번째 줄(while (num < 0) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: > 고치면서 빠지는 것: < 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 9,
+  "buggy_line": "    while (num < 0) {",
+  "fixed_lines": [
+   "    while (num > 0) {"
+  ],
+  "hint": "9번째 줄을 보세요. while 문이 현재 `num < 0` 인데, 양수를 입력받아야 하므로 반복이 한 번도 실행되지 않습니다. 입력받은 수가 아직 남아 있을 때 반복하도록 조건을 어떻게 바꾸면 될까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex05-stu_068-sub_007",
+  "kind": "logic",
+  "label": "lab02/ex05",
+  "task": "Ex05 - Cycle\nWrite a program that reads a positive integer `N` and prints the numbers `1..N`, one per line.",
+  "code": "\n#include <stdio.h>\n\nint main(){\n\n    int v, contador;\n\n    scanf(\"%d\", &v);\n\n    while (contador <= v){\n        printf(\"%d\", contador);\n        contador++;\n    }\nreturn 0;\n}",
+  "result": "컴파일은 성공. 입력: 1 / 실행 결과: 01 (기대 출력: 1)",
+  "message": "",
+  "diagnosis": "6번째 줄(int v, contador;)을 고쳐야 한다. 고치면서 새로 들어가는 것: =, 1 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    int v, contador;",
+  "fixed_lines": [
+   "    int v, contador = 1;"
+  ],
+  "hint": "6번째 줄을 보세요. `contador` 변수를 선언만 하고 초기값을 주지 않았기 때문에 처음에 어떤 값이 들어 있는지 알 수 없습니다. `while` 조건을 만족시키려면 이 변수는 어떤 값으로 시작해야 할까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "Cex05-stu_074-sub_006",
+  "kind": "logic",
+  "label": "lab02/ex05",
+  "task": "Ex05 - Cycle\nWrite a program that reads a positive integer `N` and prints the numbers `1..N`, one per line.",
+  "code": "\n# include <stdio.h>\n\nint main() {\n    int a;\n    scanf(\"%d\", &a);\n    do {\n        printf(\"%d\\n\", a);\n        a--;\n    } while (a != 0);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 2 / 실행 결과: 2\n1 (기대 출력: 1\n2)",
+  "message": "",
+  "diagnosis": "5번째 줄(int a;)을 고쳐야 한다. 고치면서 새로 들어가는 것: ,, c, =, 1 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 5,
+  "buggy_line": "    int a;",
+  "fixed_lines": [
+   "  int a, c = 1;"
+  ],
+  "hint": "5번째 줄을 보세요. 현재 프로그램은 입력받은 값을 그대로 출력하고 감소시키면서 0이 될 때까지 반복합니다. 그런데 요구하는 출력은 1부터 N까지 오름차순으로 보여야 합니다. 변수 a가 처음에 어떤 값을 가져야 하고, 반복문 안에서 어떤 식으로 출력해야 순서가 맞을까요?",
+  "source": "C-Pack-IPAs"
+ },
+ {
+  "id": "H1",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F1",
+  "task": "1부터 10까지의 합을 출력하는 프로그램을 작성하시오. 기대 출력은 55이다.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int sum;\n    for (int i = 1; i <= 10; i++) {\n        sum += i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력:  / 실행 결과: -340732929 (기대 출력: 55)",
+  "message": "",
+  "diagnosis": "4번째 줄(int sum;)을 고쳐야 한다. 고치면서 새로 들어가는 것: =, 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 4,
+  "buggy_line": "    int sum;",
+  "fixed_lines": [
+   "    int sum = 0;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int sum = 0;\n    for (int i = 1; i <= 10; i++) {\n        sum += i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "hint": "4번째 줄에서 합계 변수를 선언만 하고 시작 값을 정해 주지 않았습니다. 그래서 알 수 없는 값에 1부터 10까지가 더해집니다. 합계가 올바르게 나오려면 이 변수는 어떤 값에서 시작해야 할까요?",
+  "old_diagnosis": "4번째 줄(int sum;)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ },
+ {
+  "id": "H2",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F2",
+  "task": "원의 반지름 2.0으로 넓이를 계산해 출력하는 프로그램을 작성하시오. 기대 출력은 12.56이다.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    double r = 2.0;\n    double area = 3.14 * r * r;\n    printf(\"%d\\n\", area);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력:  / 실행 결과: -1782298056 (기대 출력: 12.56)",
+  "message": "",
+  "diagnosis": "6번째 줄(printf(\"%d\\n\", area);)을 고쳐야 한다. 고치면서 새로 들어가는 것: ., 2, f 고치면서 빠지는 것: d 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    printf(\"%d\\n\", area);",
+  "fixed_lines": [
+   "    printf(\"%.2f\\n\", area);"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    double r = 2.0;\n    double area = 3.14 * r * r;\n    printf(\"%.2f\\n\", area);\n    return 0;\n}",
+  "hint": "6번째 줄에서 실수형 변수를 정수용 서식 지정자로 출력하고 있습니다. 서식 지정자가 변수의 자료형과 맞아야 값이 제대로 나옵니다. 실수형 값을 출력할 때는 어떤 서식 지정자가 필요할까요?",
+  "old_diagnosis": "6번째 줄(printf(\"%d\\n\", area);)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ },
+ {
+  "id": "H3",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F3",
+  "task": "1부터 5까지 한 줄에 하나씩 출력하는 프로그램을 작성하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int i = 1;\n    while (i <= 5) {\n        printf(\"%d\\n\", i);\n    }\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력:  / 시간 안에 끝나지 않음",
+  "message": "",
+  "diagnosis": "6번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: i, ++, ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "",
+  "fixed_lines": [
+   "        i++;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int i = 1;\n    while (i <= 5) {\n        printf(\"%d\\n\", i);\n        i++;\n    }\n    return 0;\n}",
+  "hint": "5번째 줄의 반복문은 6번째 줄의 출력만 되풀이하고, 조건에 쓰인 변수의 값은 한 번도 바꾸지 않습니다. 그래서 조건이 계속 참이 되어 반복이 끝나지 않습니다. 6번째 줄의 출력 다음에 이 변수가 어떻게 변해야 다섯 번만 출력하고 멈출까요?",
+  "old_diagnosis": "5번째 줄(while (i <= 5) {)에서 실패한 테스트의 값이 기대와 달라지기 시작한다.",
+  "old_hint": "5번째 줄의 반복문 안에서 조건에 쓰인 변수의 값이 한 번도 바뀌지 않습니다. 그래서 조건이 계속 참이 되어 반복이 끝나지 않습니다. 반복할 때마다 이 변수가 어떻게 변해야 다섯 번만 출력하고 멈출까요?",
+  "hint_changed_by": "이완석 (2026-11-13)"
+ },
+ {
+  "id": "H4",
+  "source": "직접 작성",
+  "kind": "compile",
+  "label": "직접 작성 F4",
+  "task": "정수 5개를 입력받아 짝수의 개수를 출력하는 프로그램을 작성하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 0, x;\n    for (int i = 0; i < 5; i++) {\n        scanf(\"%d\", &x);\n        if (x % 2 == 0) {\n            cnt++;\n        }\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}",
+  "result": "컴파일 오류 (8번째 줄): use of undeclared identifier 'cnt'",
+  "message": "use of undeclared identifier 'cnt'",
+  "diagnosis": "8번째 줄(cnt++;)을 고쳐야 한다. 고치면서 새로 들어가는 것: count 고치면서 빠지는 것: cnt 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "            cnt++;",
+  "fixed_lines": [
+   "            count++;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int count = 0, x;\n    for (int i = 0; i < 5; i++) {\n        scanf(\"%d\", &x);\n        if (x % 2 == 0) {\n            count++;\n        }\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}",
+  "hint": "8번째 줄에서 사용한 이름이 4번째 줄에서 선언한 변수 이름과 다릅니다. 컴파일러는 선언하지 않은 이름을 알 수 없어서 오류를 냅니다. 개수를 세는 변수를 선언할 때 어떤 이름으로 적었나요?",
+  "old_diagnosis": "컴파일러가 가리킨 줄: 8번째 줄 (cnt++;)\n컴파일러 메시지: use of undeclared identifier 'cnt'\n오류 유형 분류기(확신 0.93): 이 줄 근처에서 넣어야 할 것: 정수형 변수 / 빼야 할 것: 선언되지 않은 이름\n비슷한 과거 사례(참고만, 확정 진단 아님): total = totl + x ; → total = total + x ; | cnt ++ ; → count ++ ; | printf ( \"%d\" , summ ) ; → printf ( \"%d\" , sum ) ;"
+ },
+ {
+  "id": "H5",
+  "source": "직접 작성",
+  "kind": "compile",
+  "label": "직접 작성 F5",
+  "task": "섭씨온도(정수)를 입력받아 화씨온도를 소수점 첫째 자리까지 출력하시오. 화씨 = 섭씨 x 1.8 + 32",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int c;\n    scanf(\"%d\", &c);\n    double f = c * 1.8 + 32\n    printf(\"%.1f\\n\", f);\n    return 0;\n}",
+  "result": "컴파일 오류 (6번째 줄): expected ';' at end of declaration",
+  "message": "expected ';' at end of declaration",
+  "diagnosis": "6번째 줄(double f = c * 1.8 + 32)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    double f = c * 1.8 + 32",
+  "fixed_lines": [
+   "    double f = c * 1.8 + 32;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int c;\n    scanf(\"%d\", &c);\n    double f = c * 1.8 + 32;\n    printf(\"%.1f\\n\", f);\n    return 0;\n}",
+  "hint": "화씨온도를 계산하는 6번째 줄의 선언은 끝났다는 표시 없이 다음 줄로 넘어갑니다. 그래서 컴파일러는 이 선언이 아직 이어진다고 보고 printf 앞에서 멈췄습니다. C에서 한 문장이 끝났다는 것을 컴파일러에게 알리는 방법은 무엇이었나요?",
+  "old_diagnosis": "컴파일러가 가리킨 줄: 6번째 줄 (double f = c * 1.8 + 32)\n컴파일러 메시지: expected ';' at end of declaration\n오류 유형 분류기(확신 0.98): 이 줄 근처에서 넣어야 할 것: ';'\n비슷한 과거 사례(참고만, 확정 진단 아님): int d = b * b - 4 * a * c → int d = b * b - 4 * a * c ; | sum = sum + i → sum = sum + i ; | avg = total / n → avg = total / n ;"
+ },
+ {
+  "id": "H6",
+  "source": "직접 작성",
+  "kind": "compile",
+  "label": "직접 작성 F6",
+  "task": "정수 두 개를 입력받아 합을 변수 sum에 저장한 뒤 출력하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b, sum;\n    scanf(\"%d %d\", &a, &b);\n    a + b = sum;\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "result": "컴파일 오류 (6번째 줄): expression is not assignable",
+  "message": "expression is not assignable",
+  "diagnosis": "6번째 줄(a + b = sum;)을 고쳐야 한다. 고치면서 새로 들어가는 것: sum, = 고치면서 빠지는 것: =, sum 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    a + b = sum;",
+  "fixed_lines": [
+   "    sum = a + b;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int a, b, sum;\n    scanf(\"%d %d\", &a, &b);\n    sum = a + b;\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "hint": "대입 연산자는 오른쪽에서 계산한 값을 왼쪽에 있는 변수 하나에 저장합니다. 그런데 6번째 줄에서는 왼쪽에 변수가 아니라 계산식이 있어서, 컴파일러가 값을 저장할 곳을 찾지 못했습니다. 합계를 담을 변수는 등호의 어느 쪽에 있어야 할까요?",
+  "old_diagnosis": "컴파일러가 가리킨 줄: 6번째 줄 (a + b = sum;)\n컴파일러 메시지: expression is not assignable\n비슷한 과거 사례(참고만, 확정 진단 아님): a * b = c ; → c = a * b ; | x + 1 = y ; → y = x + 1 ; | n % 10 = d ; → d = n % 10 ;"
+ },
+ {
+  "id": "H7",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F7",
+  "task": "점수(0~100)를 입력받아 60점 이상이면 pass, 아니면 fail을 출력하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int score;\n    scanf(\"%d\", &score);\n    if (score > 60) {\n        printf(\"pass\\n\");\n    } else {\n        printf(\"fail\\n\");\n    }\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 60 / 실행 결과: fail (기대 출력: pass)",
+  "message": "",
+  "diagnosis": "6번째 줄(if (score > 60) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: >= 고치면서 빠지는 것: > 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    if (score > 60) {",
+  "fixed_lines": [
+   "    if (score >= 60) {"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int score;\n    scanf(\"%d\", &score);\n    if (score >= 60) {\n        printf(\"pass\\n\");\n    } else {\n        printf(\"fail\\n\");\n    }\n    return 0;\n}",
+  "hint": "실패한 입력이 정확히 60점이라는 점에 주목해 보세요. 6번째 줄의 조건은 60보다 큰 점수만 통과시키고 있어서, 과제가 말한 '60점 이상'과 경계에서 한 점이 어긋납니다. 60점은 이 조건에서 참일까요, 거짓일까요?",
+  "old_diagnosis": "6번째 줄(if (score > 60) {)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ },
+ {
+  "id": "H8",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F8",
+  "task": "정수 N을 입력받아 1부터 N까지의 합을 출력하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int n, sum = 0;\n    scanf(\"%d\", &n);\n    for (int i = 1; i <= n; i++) {\n        sum = i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 4 / 실행 결과: 4 (기대 출력: 10)",
+  "message": "",
+  "diagnosis": "7번째 줄(sum = i;)을 고쳐야 한다. 고치면서 새로 들어가는 것: sum, + 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "        sum = i;",
+  "fixed_lines": [
+   "        sum = sum + i;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int n, sum = 0;\n    scanf(\"%d\", &n);\n    for (int i = 1; i <= n; i++) {\n        sum = sum + i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "hint": "입력이 4일 때 기대한 값은 10인데 4가 나왔습니다. 7번째 줄은 반복할 때마다 sum에 i를 새로 저장하기 때문에, 앞에서 모아 둔 값이 매번 지워지고 마지막 i만 남습니다. 지금까지의 합을 유지하면서 i를 보태려면 이 줄이 무엇을 해야 할까요?",
+  "old_diagnosis": "7번째 줄(sum = i;)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ }
+]

@@ -263,10 +263,12 @@ class FewshotSelector:
     지금 사례와 비슷한 것을 TF-IDF(문자 2~4그램) 코사인 유사도로 k개 고른다.
     비슷함의 기준: 같은 종류(컴파일/논리) 안에서 [컴파일러 메시지 또는 실패 결과 + 고칠 줄 + 진단의 넣을·뺄 토큰]."""
 
-    def __init__(self, pool, k=4, same_kind=3):
+    def __init__(self, pool, k=4, same_kind=3, dedup=None):
+        """dedup: 평가용. 지금 학생 코드와 이 비율(공백 무시 문자 유사도) 이상 같은 후보는 빼서, 시험 사례와 거의 같은 예시가
+        정답을 미리 보여 주는 것을 막는다(예: 0.8). 실제 사용에서는 None."""
         from sklearn.feature_extraction.text import TfidfVectorizer
         self.pool = [x for x in pool if x.get("hint")]
-        self.k, self.same_kind = k, same_kind
+        self.k, self.same_kind, self.dedup = k, same_kind, dedup
         self.vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True)
         self.X = self.vec.fit_transform([self.key(x["kind"], x.get("message") or x["result"], x.get("buggy_line", ""), x["diagnosis"]) for x in self.pool])
 
@@ -276,11 +278,18 @@ class FewshotSelector:
         msg = re.sub(r"\d+", "N", message or "")
         return f"{kind} | {msg} | {(buggy_line or '').strip()} | {tok}"
 
-    def select(self, kind, message, buggy_line, diagnosis):
+    def select(self, kind, message, buggy_line, diagnosis, code=None):
         """같은 종류에서 가장 비슷한 same_kind개 + 다른 종류에서 가장 비슷한 나머지. 다른 종류를 앞에, 같은 종류 중 가장 비슷한 것을 맨 뒤(질문 바로 앞)에 둔다."""
         q = self.vec.transform([self.key(kind, message, buggy_line, diagnosis)])
         sim = (self.X @ q.T).toarray().ravel()
         order = sorted(range(len(self.pool)), key=lambda i: -sim[i])
+        self.excluded = []
+        if self.dedup and code:
+            import difflib
+            n = re.sub(r"\s+", "", code)
+            near = {i for i in range(len(self.pool)) if difflib.SequenceMatcher(None, n, re.sub(r"\s+", "", self.pool[i]["code"]), autojunk=False).ratio() >= self.dedup}
+            self.excluded = [self.pool[i]["id"] for i in near]
+            order = [i for i in order if i not in near]
         same = [i for i in order if self.pool[i]["kind"] == kind][:self.same_kind]
         other = [i for i in order if self.pool[i]["kind"] != kind][:self.k - len(same)]
         pick = sorted(other, key=lambda i: sim[i]) + sorted(same, key=lambda i: sim[i])
@@ -503,8 +512,9 @@ class Session:
         shots = None
         if self.t.selector:
             m = ERR.search(self.run.get("stderr") or "") if self.kind == "compile" else None
-            shots = self.t.selector.select(self.kind, m.group(2) if m else result, case["buggy_line"], diagnosis)
+            shots = self.t.selector.select(self.kind, m.group(2) if m else result, case["buggy_line"], diagnosis, self.code)
             self.info["fewshot_ids"] = self.t.selector.last
+            self.info["fewshot_excluded"] = self.t.selector.excluded
         msgs = compile_messages(self.task, self.code, result, diagnosis, shots)
 
         def check(h):
@@ -592,11 +602,11 @@ class Session:
 
 class Tutor:
     def __init__(self, model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv", load_models=True, use_repair=True,
-                 fewshot_pool=None):
+                 fewshot_pool=None, fewshot_dedup=None):
         self.diagnoser = self.llm = None
         self.use_repair = use_repair
         # 개선 2번: 후보 모음 json 경로를 주면 사례별 퓨샷, 없으면 고정 FEWSHOT 4개
-        self.selector = FewshotSelector(json.load(open(fewshot_pool, encoding="utf-8"))) if fewshot_pool else None
+        self.selector = FewshotSelector(json.load(open(fewshot_pool, encoding="utf-8")), dedup=fewshot_dedup) if fewshot_pool else None
         if load_models:
             t0 = time.time()
             self.diagnoser = CompileDiagnoser(model_dir, tegcer_csv)

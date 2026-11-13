@@ -71,6 +71,8 @@ def run_case(T, tc, others=("A", "B", "C", "E")):
     t0 = time.time(); h = s.hint(3); rows.append(score(tc, h, time.time() - t0, "D"))
     rep = s.info.get("repair")
     info["repair_ok"] = bool(rep)
+    info["fewshot_ids"] = s.info.get("fewshot_ids")
+    info["fewshot_excluded"] = s.info.get("fewshot_excluded")
     info["repair_tries"] = s.info.get("repair_tries")
     if rep:
         (rl, old, new), hunks = rep

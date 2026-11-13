@@ -2,6 +2,7 @@
 사용법: PYTHONPATH=src:experiments/tegcer python3 experiments/fewshot/filter_pool.py <실행된 make_pool_hints.ipynb ...> results/fewshot/pool.json
 - 노트북을 여러 번(하루 한도로 나눠) 돌렸으면 모두 넘긴다. 같은 id는 뒤 실행의 힌트를 앞에 더한다.
 - 통과 조건: 검사기 v4 위반 없음 + 힌트가 고칠 줄 번호를 말함(예시가 줄 번호를 빼먹으면 따라 하므로, 고정 8개 실험의 교훈).
+  줄 번호가 없는 힌트는 앞에 "N번째 줄을 보세요."를 붙인 뒤 다시 검사한다(gpt-oss-120b가 논리 오류 힌트에서 줄 번호를 자주 뺌).
 - 직접 작성 8개(pool_handwritten.json, 출처 "직접 작성")는 힌트를 그대로 넣는다(이완석 동의, 사람 확인 예정)."""
 import sys, json, re, collections
 from hint_checker import check_hint
@@ -21,6 +22,9 @@ for i, x in raw.items():
     case = {"buggy_line": x["buggy_line"], "fixed_lines": x["fixed_lines"], "fix": [], "code": x["code"]}
     ok = None
     for h in hints.get(i, []):
+        if not LINE.findall(h):
+            h = f"{x['line']}번째 줄을 보세요. " + h
+            stats["줄 번호 덧붙임"] += 1
         rs = check_hint(case, h)
         lines = [int(m) for m in LINE.findall(h)]
         if not rs and x["line"] in lines:
