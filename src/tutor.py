@@ -247,14 +247,45 @@ class HintLLM:
         return self.tok.decode(new, skip_special_tokens=True).strip(), len(new) >= max_new
 
 
-def compile_messages(task, code, result, diagnosis):
+def compile_messages(task, code, result, diagnosis, shots=None):
+    """shots: 사례별로 고른 퓨샷 [(문제, 코드, 결과, 진단, 힌트)]. 없으면 고정 FEWSHOT 4개 (개선 2번)."""
     def user(t, c, r, d):
         head = f"[문제]\n{t}\n\n" if t else ""
         return f"{head}[학생 코드]\n{numbered(c)}\n\n[컴파일 및 실행 결과]\n{r}\n\n[진단]\n{d}\n\n이 학생에게 줄 힌트를 작성해 줘."
     msgs = [{"role": "system", "content": L3_RULES}]
-    for t, c, r, d, h in FEWSHOT:
+    for t, c, r, d, h in (shots or FEWSHOT):
         msgs += [{"role": "user", "content": user(t, c, r, d)}, {"role": "assistant", "content": h}]
     return msgs + [{"role": "user", "content": user(task, code, result, diagnosis)}]
+
+
+class FewshotSelector:
+    """개선 2번: 사례별 퓨샷 고르기. 후보 모음(검증된 수정 진단 + 정답을 아는 검사기를 통과한 힌트)에서
+    지금 사례와 비슷한 것을 TF-IDF(문자 2~4그램) 코사인 유사도로 k개 고른다.
+    비슷함의 기준: 같은 종류(컴파일/논리) 안에서 [컴파일러 메시지 또는 실패 결과 + 고칠 줄 + 진단의 넣을·뺄 토큰]."""
+
+    def __init__(self, pool, k=4, same_kind=3):
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        self.pool = [x for x in pool if x.get("hint")]
+        self.k, self.same_kind = k, same_kind
+        self.vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True)
+        self.X = self.vec.fit_transform([self.key(x["kind"], x.get("message") or x["result"], x.get("buggy_line", ""), x["diagnosis"]) for x in self.pool])
+
+    @staticmethod
+    def key(kind, message, buggy_line, diagnosis):
+        tok = " ".join(re.findall(r"(?:새로 들어가는 것|빠지는 것):\s*([^\n]*?)(?=\s*(?:고치면서|다른 곳|이 수정으로|$))", diagnosis or ""))
+        msg = re.sub(r"\d+", "N", message or "")
+        return f"{kind} | {msg} | {(buggy_line or '').strip()} | {tok}"
+
+    def select(self, kind, message, buggy_line, diagnosis):
+        """같은 종류에서 가장 비슷한 same_kind개 + 다른 종류에서 가장 비슷한 나머지. 다른 종류를 앞에, 같은 종류 중 가장 비슷한 것을 맨 뒤(질문 바로 앞)에 둔다."""
+        q = self.vec.transform([self.key(kind, message, buggy_line, diagnosis)])
+        sim = (self.X @ q.T).toarray().ravel()
+        order = sorted(range(len(self.pool)), key=lambda i: -sim[i])
+        same = [i for i in order if self.pool[i]["kind"] == kind][:self.same_kind]
+        other = [i for i in order if self.pool[i]["kind"] != kind][:self.k - len(same)]
+        pick = sorted(other, key=lambda i: sim[i]) + sorted(same, key=lambda i: sim[i])
+        self.last = [(self.pool[i]["id"], round(float(sim[i]), 3)) for i in pick]
+        return [(x["task"], x["code"], x["result"], x["diagnosis"], x["hint"]) for x in (self.pool[i] for i in pick)]
 
 
 def loc_messages(task, code, fail):
@@ -469,7 +500,12 @@ class Session:
             return None
         diagnosis, case, line = self.repair_diagnosis(rep)
         self.info["repair_diagnosis"] = diagnosis
-        msgs = compile_messages(self.task, self.code, result, diagnosis)
+        shots = None
+        if self.t.selector:
+            m = ERR.search(self.run.get("stderr") or "") if self.kind == "compile" else None
+            shots = self.t.selector.select(self.kind, m.group(2) if m else result, case["buggy_line"], diagnosis)
+            self.info["fewshot_ids"] = self.t.selector.last
+        msgs = compile_messages(self.task, self.code, result, diagnosis, shots)
 
         def check(h):
             rs = check_hint(case, h)
@@ -555,9 +591,12 @@ class Session:
 
 
 class Tutor:
-    def __init__(self, model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv", load_models=True, use_repair=True):
+    def __init__(self, model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv", load_models=True, use_repair=True,
+                 fewshot_pool=None):
         self.diagnoser = self.llm = None
         self.use_repair = use_repair
+        # 개선 2번: 후보 모음 json 경로를 주면 사례별 퓨샷, 없으면 고정 FEWSHOT 4개
+        self.selector = FewshotSelector(json.load(open(fewshot_pool, encoding="utf-8"))) if fewshot_pool else None
         if load_models:
             t0 = time.time()
             self.diagnoser = CompileDiagnoser(model_dir, tegcer_csv)
