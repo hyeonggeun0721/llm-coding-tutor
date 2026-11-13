@@ -20,8 +20,8 @@
 | 이완석 | **[필수 2] 검사기 보강**: 한국어로 쓴 수정 지시("세미콜론을 추가하세요", "i <= n으로 변경해야 합니다")를 잡는다. 시험 사례: `docs/logs/2026-11-12_integration.md` 문제 1, `results/eval/hint_ablation_rows.json`의 유출 사례. 고친 뒤 시험 사례 50개 재평가(`experiments/eval/hint_ablation_d2.ipynb` 다시 실행) | 2026-11-12 넘김 → **2026-11-13 검사기 v4 완료** (`src/hint_checker.py`, tutor 연결, 개선 1번 이전 시스템 기준 시험 50개 비교 V0~V2: `docs/logs/2026-11-13_checker_fewshot.md`). D3 재평가는 김형근 |
 | 이완석 | **[필수 3] 유형별 기본 힌트**: 3단계 후보가 모두 검사에 떨어질 때 낼 힌트. 지금은 `src/tutor.py`의 `DEFAULT_L3` 한 문장뿐. 컴파일 오류 메시지 틀 20개(`experiments/tegcer/other_templates.py`)와 논리 오류 종류별로 | 2026-11-13 넘김 |
 | 이완석 | **[필수 4] 퓨샷 예시 확충**: 지금 4개(`src/tutor.py`의 `FEWSHOT`). 시연에서 "7번째 줄에서 선언한"처럼 예시 문장 틀을 따라 한 설명 오류가 나옴. 시험 사례 50개·실험 문제와 겹치지 않게 | **마무리** — 고정 8개(V2) 시험 결과 개선 없음, 4개 유지(2026-11-13 팀 합의). 사례별 퓨샷은 개선 2번(김형근) |
-| 김형근 | D3 실행 준비: `hint_ablation.py` v3·v4 이중 채점, `hint_ablation_d3.ipynb`에 최신 `tutor.py`·`hint_checker.py` 반영 / 개선 2번 후보 모음에 직접 작성 예시 8개 추가(`experiments/fewshot/`) | 2026-11-13 — 준비 완료, D3 Colab 실행 대기 |
-| 김형근 | D3 재실행(검사기 v4 + 질문 보정 + 주석 무시) Colab 실행 중 — 같은 노트북을 다른 세션에서 동시에 돌리지 말 것 | 2026-11-13 |
+| 김형근 | D3 실행 준비: `hint_ablation.py` v3·v4 이중 채점, `hint_ablation_d3.ipynb`에 최신 `tutor.py`·`hint_checker.py` 반영 / 개선 2번 후보 모음에 직접 작성 예시 8개 추가(`experiments/fewshot/`) | 2026-11-13 — 완료 (D3 v4 실행 끝) |
+| 김형근 | D3 재실행(검사기 v4 + 질문 보정 + 주석 무시) | 2026-11-13 완료 — `results/eval/hint_ablation_d3v4_compare.md` |
 | 김형근 | 실험 문제 4개를 모델 포함 튜터로 돌려 3단계 힌트 확인 (필수 1~4가 끝난 뒤) | — |
 | 김형근 | 정확한 제출일·발표일 확인 | — |
 | 이완석 | 검사기 개발용 유출 20개·경계 15개 사람 확인 (`results/hint_checker/dev_review_sheet.csv`) | 2026-11-13 |
