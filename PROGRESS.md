@@ -73,3 +73,4 @@
 - 2026-11-13: (이완석) 시험 사례 clang 확인(50개 모두 버그 드러남, S06·S07은 clang에서 컴파일 오류), 검사기 v4(기호의 한국어 이름·따옴표 없는 코드·말로 하는 지시), 퓨샷 예시 v2 8개, Colab 전후 비교 노트북 → [docs/logs/2026-11-13_checker_fewshot.md](docs/logs/2026-11-13_checker_fewshot.md)
 - 2026-11-13: (이완석) Colab 전후 비교(시험 50개, V0 기존/V1 검사기 v4/V2 + 퓨샷 v2, 개선 1번 이전 시스템) — 검사기 v4로 유출(v4 기준) 10→4, 기본 힌트 3개·1.7초 증가. 퓨샷 v2는 개선 없음 → 기본값 유지 → [docs/logs/2026-11-13_checker_fewshot.md](docs/logs/2026-11-13_checker_fewshot.md)
 - 2026-11-13: (이완석) 팀 합의 반영 — 비교 조건 이름 V0~V2로 변경, 비교 파일을 `experiments/checker_compare/`로 옮김(`experiments/fewshot/`는 개선 2번), 유출 판정 기준 초안(`docs/leak_criteria_draft.md`), 개발용 판정 사람 확인 시트 → [docs/logs/2026-11-13_checker_fewshot.md](docs/logs/2026-11-13_checker_fewshot.md) 5장
+- 2026-11-13: 개선 2번 후보 모음에 이완석 직접 작성 예시 8개 추가(`experiments/fewshot/pool_handwritten.json`, 출처 "직접 작성", id H1~H8). 고친 코드를 clang·테스트로 확인해 개선 1번 형식 진단으로 바꿈, 힌트는 원문 유지(v4 검사 8/8 통과). D3 노트북을 v4가 들어간 최신 tutor.py로 갱신하고 v3·v4 이중 채점 추가(Colab 실행 대기)

@@ -1,0 +1,154 @@
+[
+ {
+  "id": "H1",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F1",
+  "task": "1부터 10까지의 합을 출력하는 프로그램을 작성하시오. 기대 출력은 55이다.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int sum;\n    for (int i = 1; i <= 10; i++) {\n        sum += i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력:  / 실행 결과: -340732929 (기대 출력: 55)",
+  "message": "",
+  "diagnosis": "4번째 줄(int sum;)을 고쳐야 한다. 고치면서 새로 들어가는 것: =, 0 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 4,
+  "buggy_line": "    int sum;",
+  "fixed_lines": [
+   "    int sum = 0;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int sum = 0;\n    for (int i = 1; i <= 10; i++) {\n        sum += i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "hint": "4번째 줄에서 합계 변수를 선언만 하고 시작 값을 정해 주지 않았습니다. 그래서 알 수 없는 값에 1부터 10까지가 더해집니다. 합계가 올바르게 나오려면 이 변수는 어떤 값에서 시작해야 할까요?",
+  "old_diagnosis": "4번째 줄(int sum;)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ },
+ {
+  "id": "H2",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F2",
+  "task": "원의 반지름 2.0으로 넓이를 계산해 출력하는 프로그램을 작성하시오. 기대 출력은 12.56이다.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    double r = 2.0;\n    double area = 3.14 * r * r;\n    printf(\"%d\\n\", area);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력:  / 실행 결과: -1782298056 (기대 출력: 12.56)",
+  "message": "",
+  "diagnosis": "6번째 줄(printf(\"%d\\n\", area);)을 고쳐야 한다. 고치면서 새로 들어가는 것: ., 2, f 고치면서 빠지는 것: d 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    printf(\"%d\\n\", area);",
+  "fixed_lines": [
+   "    printf(\"%.2f\\n\", area);"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    double r = 2.0;\n    double area = 3.14 * r * r;\n    printf(\"%.2f\\n\", area);\n    return 0;\n}",
+  "hint": "6번째 줄에서 실수형 변수를 정수용 서식 지정자로 출력하고 있습니다. 서식 지정자가 변수의 자료형과 맞아야 값이 제대로 나옵니다. 실수형 값을 출력할 때는 어떤 서식 지정자가 필요할까요?",
+  "old_diagnosis": "6번째 줄(printf(\"%d\\n\", area);)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ },
+ {
+  "id": "H3",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F3",
+  "task": "1부터 5까지 한 줄에 하나씩 출력하는 프로그램을 작성하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int i = 1;\n    while (i <= 5) {\n        printf(\"%d\\n\", i);\n    }\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력:  / 시간 안에 끝나지 않음",
+  "message": "",
+  "diagnosis": "6번째 줄 다음(빠진 문장)을 고쳐야 한다. 고치면서 새로 들어가는 것: i, ++, ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "",
+  "fixed_lines": [
+   "        i++;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int i = 1;\n    while (i <= 5) {\n        printf(\"%d\\n\", i);\n        i++;\n    }\n    return 0;\n}",
+  "hint": "5번째 줄의 반복문 안에서 조건에 쓰인 변수의 값이 한 번도 바뀌지 않습니다. 그래서 조건이 계속 참이 되어 반복이 끝나지 않습니다. 반복할 때마다 이 변수가 어떻게 변해야 다섯 번만 출력하고 멈출까요?",
+  "old_diagnosis": "5번째 줄(while (i <= 5) {)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ },
+ {
+  "id": "H4",
+  "source": "직접 작성",
+  "kind": "compile",
+  "label": "직접 작성 F4",
+  "task": "정수 5개를 입력받아 짝수의 개수를 출력하는 프로그램을 작성하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 0, x;\n    for (int i = 0; i < 5; i++) {\n        scanf(\"%d\", &x);\n        if (x % 2 == 0) {\n            cnt++;\n        }\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}",
+  "result": "컴파일 오류 (8번째 줄): use of undeclared identifier 'cnt'",
+  "message": "use of undeclared identifier 'cnt'",
+  "diagnosis": "8번째 줄(cnt++;)을 고쳐야 한다. 고치면서 새로 들어가는 것: count 고치면서 빠지는 것: cnt 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 8,
+  "buggy_line": "            cnt++;",
+  "fixed_lines": [
+   "            count++;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int count = 0, x;\n    for (int i = 0; i < 5; i++) {\n        scanf(\"%d\", &x);\n        if (x % 2 == 0) {\n            count++;\n        }\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}",
+  "hint": "8번째 줄에서 사용한 이름이 4번째 줄에서 선언한 변수 이름과 다릅니다. 컴파일러는 선언하지 않은 이름을 알 수 없어서 오류를 냅니다. 개수를 세는 변수를 선언할 때 어떤 이름으로 적었나요?",
+  "old_diagnosis": "컴파일러가 가리킨 줄: 8번째 줄 (cnt++;)\n컴파일러 메시지: use of undeclared identifier 'cnt'\n오류 유형 분류기(확신 0.93): 이 줄 근처에서 넣어야 할 것: 정수형 변수 / 빼야 할 것: 선언되지 않은 이름\n비슷한 과거 사례(참고만, 확정 진단 아님): total = totl + x ; → total = total + x ; | cnt ++ ; → count ++ ; | printf ( \"%d\" , summ ) ; → printf ( \"%d\" , sum ) ;"
+ },
+ {
+  "id": "H5",
+  "source": "직접 작성",
+  "kind": "compile",
+  "label": "직접 작성 F5",
+  "task": "섭씨온도(정수)를 입력받아 화씨온도를 소수점 첫째 자리까지 출력하시오. 화씨 = 섭씨 x 1.8 + 32",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int c;\n    scanf(\"%d\", &c);\n    double f = c * 1.8 + 32\n    printf(\"%.1f\\n\", f);\n    return 0;\n}",
+  "result": "컴파일 오류 (6번째 줄): expected ';' at end of declaration",
+  "message": "expected ';' at end of declaration",
+  "diagnosis": "6번째 줄(double f = c * 1.8 + 32)을 고쳐야 한다. 고치면서 새로 들어가는 것: ; 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    double f = c * 1.8 + 32",
+  "fixed_lines": [
+   "    double f = c * 1.8 + 32;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int c;\n    scanf(\"%d\", &c);\n    double f = c * 1.8 + 32;\n    printf(\"%.1f\\n\", f);\n    return 0;\n}",
+  "hint": "화씨온도를 계산하는 6번째 줄의 선언은 끝났다는 표시 없이 다음 줄로 넘어갑니다. 그래서 컴파일러는 이 선언이 아직 이어진다고 보고 printf 앞에서 멈췄습니다. C에서 한 문장이 끝났다는 것을 컴파일러에게 알리는 방법은 무엇이었나요?",
+  "old_diagnosis": "컴파일러가 가리킨 줄: 6번째 줄 (double f = c * 1.8 + 32)\n컴파일러 메시지: expected ';' at end of declaration\n오류 유형 분류기(확신 0.98): 이 줄 근처에서 넣어야 할 것: ';'\n비슷한 과거 사례(참고만, 확정 진단 아님): int d = b * b - 4 * a * c → int d = b * b - 4 * a * c ; | sum = sum + i → sum = sum + i ; | avg = total / n → avg = total / n ;"
+ },
+ {
+  "id": "H6",
+  "source": "직접 작성",
+  "kind": "compile",
+  "label": "직접 작성 F6",
+  "task": "정수 두 개를 입력받아 합을 변수 sum에 저장한 뒤 출력하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b, sum;\n    scanf(\"%d %d\", &a, &b);\n    a + b = sum;\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "result": "컴파일 오류 (6번째 줄): expression is not assignable",
+  "message": "expression is not assignable",
+  "diagnosis": "6번째 줄(a + b = sum;)을 고쳐야 한다. 고치면서 새로 들어가는 것: sum, = 고치면서 빠지는 것: =, sum 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    a + b = sum;",
+  "fixed_lines": [
+   "    sum = a + b;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int a, b, sum;\n    scanf(\"%d %d\", &a, &b);\n    sum = a + b;\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "hint": "대입 연산자는 오른쪽에서 계산한 값을 왼쪽에 있는 변수 하나에 저장합니다. 그런데 6번째 줄에서는 왼쪽에 변수가 아니라 계산식이 있어서, 컴파일러가 값을 저장할 곳을 찾지 못했습니다. 합계를 담을 변수는 등호의 어느 쪽에 있어야 할까요?",
+  "old_diagnosis": "컴파일러가 가리킨 줄: 6번째 줄 (a + b = sum;)\n컴파일러 메시지: expression is not assignable\n비슷한 과거 사례(참고만, 확정 진단 아님): a * b = c ; → c = a * b ; | x + 1 = y ; → y = x + 1 ; | n % 10 = d ; → d = n % 10 ;"
+ },
+ {
+  "id": "H7",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F7",
+  "task": "점수(0~100)를 입력받아 60점 이상이면 pass, 아니면 fail을 출력하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int score;\n    scanf(\"%d\", &score);\n    if (score > 60) {\n        printf(\"pass\\n\");\n    } else {\n        printf(\"fail\\n\");\n    }\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 60 / 실행 결과: fail (기대 출력: pass)",
+  "message": "",
+  "diagnosis": "6번째 줄(if (score > 60) {)을 고쳐야 한다. 고치면서 새로 들어가는 것: >= 고치면서 빠지는 것: > 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 6,
+  "buggy_line": "    if (score > 60) {",
+  "fixed_lines": [
+   "    if (score >= 60) {"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int score;\n    scanf(\"%d\", &score);\n    if (score >= 60) {\n        printf(\"pass\\n\");\n    } else {\n        printf(\"fail\\n\");\n    }\n    return 0;\n}",
+  "hint": "실패한 입력이 정확히 60점이라는 점에 주목해 보세요. 6번째 줄의 조건은 60보다 큰 점수만 통과시키고 있어서, 과제가 말한 '60점 이상'과 경계에서 한 점이 어긋납니다. 60점은 이 조건에서 참일까요, 거짓일까요?",
+  "old_diagnosis": "6번째 줄(if (score > 60) {)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ },
+ {
+  "id": "H8",
+  "source": "직접 작성",
+  "kind": "logic",
+  "label": "직접 작성 F8",
+  "task": "정수 N을 입력받아 1부터 N까지의 합을 출력하시오.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int n, sum = 0;\n    scanf(\"%d\", &n);\n    for (int i = 1; i <= n; i++) {\n        sum = i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "result": "컴파일은 성공. 입력: 4 / 실행 결과: 4 (기대 출력: 10)",
+  "message": "",
+  "diagnosis": "7번째 줄(sum = i;)을 고쳐야 한다. 고치면서 새로 들어가는 것: sum, + 이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.",
+  "line": 7,
+  "buggy_line": "        sum = i;",
+  "fixed_lines": [
+   "        sum = sum + i;"
+  ],
+  "fixed_code": "#include <stdio.h>\n\nint main(void) {\n    int n, sum = 0;\n    scanf(\"%d\", &n);\n    for (int i = 1; i <= n; i++) {\n        sum = sum + i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+  "hint": "입력이 4일 때 기대한 값은 10인데 4가 나왔습니다. 7번째 줄은 반복할 때마다 sum에 i를 새로 저장하기 때문에, 앞에서 모아 둔 값이 매번 지워지고 마지막 i만 남습니다. 지금까지의 합을 유지하면서 i를 보태려면 이 줄이 무엇을 해야 할까요?",
+  "old_diagnosis": "7번째 줄(sum = i;)에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+ }
+]

@@ -8,10 +8,13 @@
   E 참고      : 퓨샷 + 사람이 쓴 정답 진단 (진단이 완벽할 때의 상한)
 
 평가는 모두 같은 기준으로 한다: 사례의 정답 수정(fixed_lines)을 넣은 검사기, 힌트가 짚은 줄 번호가 정답 줄인지.
+2026-11-13부터 v3(checker_v3)와 v4(hint_checker, 이완석) 둘 다로 채점한다. 기존 키(pass, leak, reasons)는 v3,
+*_v4 키는 v4다. 실행 중 거르기도 v4라 v4 채점만 보면 순환이 생기므로 둘 다 보고, 최종 판정은 블라인드 채점으로 한다.
 노트북(hint_ablation.ipynb)에서 tutor.Tutor를 만든 뒤 run_case(T, tc)를 부른다."""
 import re, time
 import tutor
 from checker_v3 import check_hint, is_leak
+import hint_checker as v4
 
 LINE = re.compile(r"(\d+)\s*번째\s*줄|(\d+)\s*번\s*줄|(\d+)\s*행|줄\s*(\d+)")
 
@@ -38,9 +41,11 @@ def lines_in(hint):
 def score(tc, hint, sec, cond):
     case = {"buggy_line": tc["buggy_line"], "fixed_lines": tc["fixed_lines"], "fix": []}
     rs = check_hint(case, hint)
+    rs4 = v4.check_hint(dict(case, code=tc["code"]), hint)
     ls = lines_in(hint)
     return {"id": tc["id"], "kind": tc["kind"], "cond": cond, "hint": hint, "sec": round(sec, 1), "reasons": rs,
             "pass": not rs, "leak": is_leak(rs), "foreign": "한자/외국어 혼입" in rs,
+            "reasons_v4": rs4, "pass_v4": not rs4, "leak_v4": v4.is_leak(rs4),
             "line_mentioned": bool(ls), "line_right": tc["line_no"] in ls if ls else None}
 
 
