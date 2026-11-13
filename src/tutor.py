@@ -18,6 +18,26 @@ norm_ws = lambda s: re.sub(r"\s+", "", s)
 
 
 # ---------------------------------------------------------------- 1. 컴파일·실행
+PROMPT_WORDS = re.compile(r"[:?]|enter|insert|input|type|introduz|digite|insira|valor|number|numero|número|입력|값", re.I)
+
+
+def is_extra(got, exp):
+    """정답 출력에 안내 문구가 더 붙은 경우만 참 (2026-11-13 변경, experiments/logic/extra_rule_check.py).
+    기대 출력의 줄이 실제 출력에 순서대로 나타나고(줄 앞에 붙은 경우 포함), 남는 글자에 안내 문구 표시가 있어야 한다.
+    공백을 지운 부분 문자열 비교는 'zero'가 'nonzero' 안에 있다는 식으로 오판했다."""
+    if not norm_ws(exp) or norm_ws(exp) not in norm_ws(got):
+        return False
+    el = [l.strip() for l in exp.strip().split("\n") if l.strip()]
+    gl = [l.strip() for l in got.strip().split("\n") if l.strip()]
+    rest, j = [], 0
+    for g in gl:
+        if j < len(el) and g.endswith(el[j]):
+            rest.append(g[: len(g) - len(el[j])]); j += 1
+        else:
+            rest.append(g)
+    return j == len(el) and bool(PROMPT_WORDS.search(" ".join(rest)))
+
+
 def compile_and_run(code, tests, timeout=2.0):
     """clang으로 컴파일하고 테스트마다 실행한다. 테스트 판정: pass / ws(공백·줄바꿈만 다름) / extra(정답 출력에 문구가 더 붙음)
     / wrong(값이 틀림) / timeout / crash."""
@@ -38,7 +58,7 @@ def compile_and_run(code, tests, timeout=2.0):
                 kind = "pass"
             elif norm_ws(got) == norm_ws(exp):
                 kind = "ws"
-            elif norm_ws(exp) and norm_ws(exp) in norm_ws(got):
+            elif is_extra(got, exp):
                 kind = "extra"
             else:
                 kind = "wrong"
