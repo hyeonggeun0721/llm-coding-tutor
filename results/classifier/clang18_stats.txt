@@ -1,0 +1,23 @@
+TEGCER 21995행 중 원래 clang 오류가 있는 행 21117개
+- clang 18에서 오류 없음(경고만이거나 통과): 29 (0.1%)
+- 첫 오류 줄 같음: 19894 (94.2%)
+- 첫 오류 메시지 틀 같음: 18665 (88.4%)
+- 둘 다 같음: 18665 (88.4%)
+- 메시지 3개 모두 같음: 17712 (83.9%)
+
+가장 많이 바뀐 첫 메시지 틀 (원래 → clang 18)
+- 269회: expected ';' before 'return'  →  expected ';' after expression
+- 145회: expected ')'  →  unexpected ';' before ')'
+- 122회: expected ')' before 'X'  →  expected ')'
+- 114회: expected ';' after expression  →  call to undeclared function 'X'; ISO CN and later do not support implicit function declarations [-Wimplicit-function-declaration]
+- 73회: 'X' undeclared (first use in this function)  →  use of undeclared identifier 'X'
+- 64회: expected expression  →  call to undeclared function 'X'; ISO CN and later do not support implicit function declarations [-Wimplicit-function-declaration]
+- 56회: use of undeclared identifier 'X'  →  call to undeclared library function 'X' with type 'X'; ISO CN and later do not support implicit function declarations [-Wimplicit-function-declaration]
+- 51회: member reference type 'X' is a pointer; maybe you meant to use '->'?  →  member reference type 'X' is a pointer; did you mean to use '->'?
+- 51회: expected ';' after expression  →  call to undeclared library function 'X' with type 'X'; ISO CN and later do not support implicit function declarations [-Wimplicit-function-declaration]
+- 49회: expected ';' before 'X'  →  expected ';' after expression
+- 37회: use of undeclared identifier 'X'  →  call to undeclared function 'X'; ISO CN and later do not support implicit function declarations [-Wimplicit-function-declaration]
+- 35회: expected expression  →  call to undeclared library function 'X' with type 'X'; ISO CN and later do not support implicit function declarations [-Wimplicit-function-declaration]
+- 32회: expected ')'  →  call to undeclared library function 'X' with type 'X'; ISO CN and later do not support implicit function declarations [-Wimplicit-function-declaration]
+- 31회: member reference type 'X'  is a pointer; maybe you meant to use '->'?  →  member reference type 'X'  is a pointer; did you mean to use '->'?
+- 31회: expected ';' after expression  →  type specifier missing, defaults to 'X'; ISO CN and later do not support implicit int [-Wimplicit-int]
