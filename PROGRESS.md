@@ -84,3 +84,4 @@
 - 2026-11-13: 직접 작성 후보 H3(F3) 힌트를 이완석 수정본으로 교체 — 진단 줄(6번째 줄 다음)과 맞춤, v4 통과, 원문은 `old_hint`에 보존. H6·H7·H8은 답을 거의 알려 주는지 이완석이 사람 판정 중
 - 2026-11-13: 개선 2 — Groq로 후보 115개 힌트 생성, 검사기 v4·줄 번호로 걸러 89개 + 직접 작성 8개 = 97개(`results/fewshot/pool.json`). 직접 작성 8개가 시험 사례와 83~96% 같아 평가에서는 80% 이상 같은 후보를 뺌. 김형근 Colab GPU 한도로 D4 실행은 이완석에게 넘김 → [docs/handoff_d4_run.md](docs/handoff_d4_run.md)
 - 2026-11-13: GPU 없이 — 개선 6 판정기 노트북(블라인드 80행 + D3 50개), 개선 3 TEGCER clang 18 재컴파일(첫 메시지 틀 88.4% 같음, 입력이 바뀌는 행 18%)과 재학습 노트북, 3단계 미리 만들기(1·2단계를 보는 동안 백그라운드 생성) → [docs/logs/2026-11-13_gpu_free_work.md](docs/logs/2026-11-13_gpu_free_work.md)
+- 2026-11-13: (이완석) 후배 실험용 화면(필수 1): `src/study_ui.py`, Colab 노트북 `experiments/study_screen/study_screen.ipynb` — 튜터/컴파일만 모드, 단계별 힌트, 경로·시간 기록, 숨은 수정 켜고 끄기. 모델 없이 로컬·Colab에서 동작 확인, GPU 확인은 아직 → [docs/logs/2026-11-13_study_screen.md](docs/logs/2026-11-13_study_screen.md)
