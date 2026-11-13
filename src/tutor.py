@@ -366,32 +366,35 @@ class Session:
         return best or DEFAULT_L3.format(line=line)
 
     def _logic_l3(self):
+        """논리 오류 3단계: 위치 찾기 프롬프트로 줄 번호만 얻고, 힌트 문장은 퓨샷 힌트 프롬프트로 새로 만든다.
+        (2026-11-13 변경: 위치 찾기 설명을 그대로 쓰면 "i <= n으로 변경하면 됩니다"처럼 고칠 방법을 말해 유출이 늘었다)"""
         f = self.info["fail"]
+        fallback = LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
         if not self.t.llm:
-            return LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
-        msgs = loc_messages(self.task, self.code, f)
-        raw = []
-
-        def make(smp, seed):
-            r = self.t.llm.chat(msgs, max_new=120, sample=smp, seed=seed)[0]
-            raw.append(r)
-            m = re.search(r"줄\s*[:：]\s*(\d+)", r)
-            e = re.search(r"설명\s*[:：]\s*(.*)", r, re.S)
-            if not m or not e:
-                return ""  # 형식이 깨진 답: 검사에서 떨어진다
-            return f"{m.group(1)}번째 줄을 살펴보세요. {e.group(1).strip()} 실패한 테스트의 입력으로 이 줄을 따라가면 값이 어떻게 달라지나요?"
+            return fallback
+        raw = self.t.llm.chat(loc_messages(self.task, self.code, f), max_new=120)[0]
+        self.info["l3_raw"] = [raw]
+        m = re.search(r"줄\s*[:：]\s*(\d+)", raw)
+        n_lines = self.code.count("\n") + 1
+        line = int(m.group(1)) if m and 1 <= int(m.group(1)) <= n_lines else None
+        self.info["loc_line"] = line
+        if line is None:
+            return fallback
+        if f["kind"] in ("timeout", "crash"):
+            result = f"컴파일은 성공. 입력: {f['input'].strip()} / " + ("시간 안에 끝나지 않음" if f["kind"] == "timeout" else "실행 중 비정상 종료")
+        else:
+            result = f"컴파일은 성공. 입력: {f['input'].strip()} / 실행 결과: {f['actual'].strip()} (기대 출력: {f['expected'].strip()})"
+        code_line = self.code.split("\n")[line - 1].strip()
+        diagnosis = f"{line}번째 줄({code_line})에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
+        msgs = compile_messages(self.task, self.code, result, diagnosis)
 
         def check(h):
-            if not h:
-                return ["형식 오류"]
-            rs = check_hint({"buggy_line": "", "fixed_lines": [""], "fix": []}, h)
+            rs = check_hint({"buggy_line": code_line, "fixed_lines": [code_line], "fix": []}, h)
             if logic_leak(self.code, h):
                 rs.append("수정방법 유출")
             return rs
-        cands = [c for c in self._generate(make, check) if c]
-        self.info["l3_raw"] = raw
-        best = self._pick(cands, check) if cands else None
-        return best or LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
+        cands = self._generate(lambda smp, seed: self.t.llm.chat(msgs, sample=smp, seed=seed)[0], check)
+        return self._pick(cands, check) or fallback
 
 
 class Tutor:

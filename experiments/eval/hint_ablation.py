@@ -44,7 +44,7 @@ def score(tc, hint, sec, cond):
             "line_mentioned": bool(ls), "line_right": tc["line_no"] in ls if ls else None}
 
 
-def run_case(T, tc):
+def run_case(T, tc, others=("A", "B", "C", "E")):
     s = T.start(tc["code"], tc["task"], [(tc["stdin"], tc["expected_output"])])
     info = {"id": tc["id"], "kind": tc["kind"], "system_kind": s.kind, "summary": s.summary()}
     if s.kind == "pass":
@@ -78,6 +78,8 @@ def run_case(T, tc):
         info["diag_line"] = line
     info["diag_line_right"] = info["diag_line"] == tc["line_no"] if info.get("diag_line") else None
     for cond, diag, few in (("A", None, False), ("B", None, True), ("C", diag_auto, True), ("E", tc["diagnosis"], True)):
+        if cond not in others:
+            continue
         t0 = time.time()
         h, _ = T.llm.chat(messages(tc["task"], tc["code"], result, diag, few))
         rows.append(score(tc, h, time.time() - t0, cond))
