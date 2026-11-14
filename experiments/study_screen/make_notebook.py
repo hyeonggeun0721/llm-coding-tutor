@@ -26,7 +26,7 @@ cells = [
          "LOAD_MODELS = True\nUSE_REPAIR = True      # 숨은 수정(개선 1번). 진행자 칸에서도 켜고 끌 수 있다\n"
          "FEWSHOT_POOL = None    # 개선 2번 후보 모음 json 경로. None이면 고정 퓨샷 4개\n"),
     code("# 준비: clang, 라이브러리, (모델을 쓸 때) TEGCER 데이터와 학습해 둔 분류기·검색 색인\n"
-         "!apt-get -qq install -y clang > /dev/null && clang --version | head -1\n"
+         "!apt-get -qq update > /dev/null; apt-get -qq install -y clang > /dev/null && clang --version | head -1\n"
          "if LOAD_MODELS:\n"
          "    !pip -q install -U bitsandbytes accelerate gdown\n"
          "    !git clone -q --depth 1 https://github.com/umairzahmed/tegcer.git tegcer && unzip -o -q tegcer/data/input/dataset.zip -d tegcer/data/input/\n"
