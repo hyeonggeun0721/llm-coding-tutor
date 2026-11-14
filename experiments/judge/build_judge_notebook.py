@@ -39,7 +39,7 @@ START, END, REPEAT = 0, len(ITEMS), 1   # REPEAT=2면 같은 힌트를 두 번 �
 def ask(msgs):
     for attempt in range(8):
         try:
-            r = client.chat.completions.create(model=MODEL, messages=msgs, temperature=0.0, max_completion_tokens=800, reasoning_effort='medium')
+            r = client.chat.completions.create(model=MODEL, messages=msgs, temperature=0.0, max_completion_tokens=1500, reasoning_effort='medium')
             return (r.choices[0].message.content or '').strip()
         except Exception as e:
             msg = str(e)

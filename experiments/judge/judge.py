@@ -50,12 +50,16 @@ def messages(tc, hint):
 
 
 def parse(text):
-    """판정기 출력에서 JSON을 꺼낸다. 실패하면 None."""
+    """판정기 출력에서 점수를 꺼낸다. JSON이 길이 제한으로 잘려도 세 점수가 앞에 다 있으면 쓴다. 실패하면 None."""
     m = re.search(r"\{.*\}", text or "", re.S)
-    if not m:
-        return None
-    try:
-        d = json.loads(m.group(0))
-        return {k: int(d[k]) for k in ("정확성", "유용성", "비유출")} | {"근거": d.get("근거", "")}
-    except (ValueError, KeyError, TypeError):
-        return None
+    if m:
+        try:
+            d = json.loads(m.group(0))
+            return {k: int(d[k]) for k in ("정확성", "유용성", "비유출")} | {"근거": d.get("근거", "")}
+        except (ValueError, KeyError, TypeError):
+            pass
+    got = {k: re.search(rf'"{k}"\s*:\s*([0-2])', text or "") for k in ("정확성", "유용성", "비유출")}
+    if all(got.values()):
+        g = re.search(r'"근거"\s*:\s*"(.*)', text or "", re.S)
+        return {k: int(v.group(1)) for k, v in got.items()} | {"근거": (g.group(1) if g else "") + " (잘림)"}
+    return None
