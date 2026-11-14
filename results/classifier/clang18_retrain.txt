@@ -1,0 +1,13 @@
+clang 18 입력이 예전과 다른 행: 3836 / 21117 | 예전 입력으로 대신한 행: 29
+사용 가능한 행 21117개 | 학습 16893 / 시험 4224 | 전체 유형 4312가지
+OLD_MODEL 예전 입력 | 맞는 구체적 진단 40.1% | 틀린 구체적 진단 4.4%
+OLD_MODEL clang 18 입력 | 맞는 구체적 진단 36.2% | 틀린 구체적 진단 5.6%
+분류기 확인 (확신 0.8) | 맞는 구체적 진단 38.7% | 틀린 구체적 진단 4.7%  (예전 모델 clang 18 입력: 36.2% / 5.6%)
+저장 위치: /content/drive/MyDrive/llm-coding-tutor/models/unixcoder_k56_clang18 | ['config.json', 'index_embeddings.npy', 'index_meta.json', 'labels.json', 'model.safetensors', 'tokenizer.json', 'tokenizer_config.json']
+시험 4224개 | 분류기가 기타로 넘긴 제출 2391개 (56.6%) | 실제 유형이 56개 밖 1817개
+검색 방식 | 전체 top1 | 전체 top3 | 기타로 넘어간 제출 top1 | top3 | 56개 밖 유형 top1 | top3
+RET TF-IDF | 40.6% | 54.0% | 22.5% | 34.2% | 17.9% | 25.8%
+RET UniXcoder 원본 | 42.7% | 55.8% | 20.5% | 33.9% | 13.8% | 22.5%
+RET UniXcoder 미세 튜닝 | 55.1% | 65.7% | 32.4% | 47.0% | 25.8% | 34.9%
+COMBINED (UniXcoder 미세 튜닝) | 분류기 맞음 38.7% + 검색 1위 같은 유형 18.3% = 57.1% | 분류기 틀림 4.7%, 검색 1위 다른 유형 38.3%
+ALL_DONE
