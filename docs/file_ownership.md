@@ -32,3 +32,5 @@
 | 이완석 | "기타" 템플릿 블라인드 채점 40개 (`results/tegcer/other_templates_review_sample.csv`) | — |
 
 참고: `experiments/hint_quality/`의 기존 노트북 3개는 김형근이 만든 실험 기록이다. 힌트 프롬프트는 이완석 담당으로 넘어왔지만, 기록 보존을 위해 기존 노트북은 고치지 않고 새 파일로 이어 간다.
+
+- 2026-11-14 김형근(Claude): 분류기를 clang 18 재학습 모델로 교체하면서 `experiments/study_screen/make_notebook.py`, `study_screen.ipynb`의 모델 폴더 주소만 바꿈(이완석 파일, 다른 부분은 그대로).

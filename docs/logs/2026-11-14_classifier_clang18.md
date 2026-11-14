@@ -24,4 +24,7 @@
 분류기가 맞히거나 검색 1위가 같은 유형인 비율 57.1%(예전 모델·예전 입력 59.1%). 지금 모델을 clang 18 입력으로 검색한 수치는 재지 않았다.
 
 ## 저장
-새 모델과 검색 색인: 김형근 드라이브 `MyDrive/llm-coding-tutor/models/unixcoder_k56_clang18`. 튜터·평가 노트북은 링크 공유된 `unixcoder_k56` 폴더를 받으므로, 새 모델로 바꾸려면 이 폴더도 링크 공유하고 노트북의 gdown 주소를 바꿔야 한다(김형근 결정 필요).
+새 모델과 검색 색인: 김형근 드라이브 `MyDrive/llm-coding-tutor/models/unixcoder_k56_clang18`. 2026-11-14 김형근 결정으로 **새 모델로 교체**했다. 폴더를 링크 공유(보기)하고, 앞으로 쓰는 노트북의 모델 주소를 바꿨다:
+`experiments/study_screen/make_notebook.py`·`study_screen.ipynb`(후배 실험 화면, 이완석 파일), `demo/tutor_demo.ipynb`.
+받는 폴더 이름은 그대로 `unixcoder_k56`이라 `tutor.py`는 바꿀 것이 없다. 이미 실행한 평가 노트북(D2·D3·D4 등)과 검사기 비교 노트북은 실행 기록이라 예전 주소를 그대로 둔다.
+새 모델 폴더: https://drive.google.com/drive/folders/1sFf5vKVqLazeNmdxtbACi3b7csBclQV8 (예전: 1g7RHLNSF2OOnlfrVnmUsaZxquIsumVzM)
