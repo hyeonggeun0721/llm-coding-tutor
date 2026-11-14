@@ -26,7 +26,7 @@ cells[0]["source"] = src(
     "런타임: T4 GPU / 실행: 런타임 > 모두 실행. 드라이브 연결 창이 뜨면 허용해야 드라이브에 저장된다(안 하면 런타임 디스크에 저장).")
 cells[1]["source"] = src(
     "# TEGCER 공개 저장소(Ahmed 외, ASE 2019, GPL-3.0) + clang 18 + 지금 쓰는 모델(링크 공유 폴더)\n"
-    "!apt-get -qq install -y clang > /dev/null && clang --version | head -1\n"
+    "!apt-get -qq update > /dev/null; apt-get -qq install -y clang > /dev/null && clang --version | head -1\n"
     "!pip -q install -U gdown\n"
     "!git clone -q --depth 1 https://github.com/umairzahmed/tegcer.git tegcer\n"
     "!unzip -o -q tegcer/data/input/dataset.zip -d tegcer/data/input/\n"
