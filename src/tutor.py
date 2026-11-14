@@ -185,6 +185,8 @@ def link_template(code, stderr):
 
 
 DEFAULT_L3 = "{line}번째 줄을 다시 한 번 천천히 읽어 보세요. 컴파일러 메시지가 말하는 문제가 이 줄의 어느 부분에서 생겼을까요?"
+# 논리 오류용 기본 3단계 힌트 (2026-11-15: 논리 오류에 컴파일러 메시지를 말하던 문제)
+DEFAULT_L3_LOGIC = "{line}번째 줄을 다시 한 번 천천히 읽어 보세요. 실패한 테스트의 입력을 넣고 이 줄을 손으로 계산하면 어떤 값이 나오고, 기대한 값과 어디서 달라지나요?"
 
 
 # ---------------------------------------------------------------- 4. 3단계 LLM
@@ -606,7 +608,7 @@ class Session:
                 rs.append("수정방법 유출")
             return rs
         cands = self._generate(lambda smp, seed: self._chat(msgs, sample=smp, seed=seed)[0], check)
-        return self._pick(cands, check) or DEFAULT_L3.format(line=line)
+        return self._pick(cands, check) or (DEFAULT_L3_LOGIC if self.kind == "logic" else DEFAULT_L3).format(line=line)
 
     def compile_diagnosis(self):
         """3단계 LLM에 넣을 자동 진단 문장, 학생에게 보이는 결과 문장, 검사기용 사례, 줄 번호."""
