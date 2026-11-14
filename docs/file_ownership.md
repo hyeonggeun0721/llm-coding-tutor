@@ -34,3 +34,4 @@
 참고: `experiments/hint_quality/`의 기존 노트북 3개는 김형근이 만든 실험 기록이다. 힌트 프롬프트는 이완석 담당으로 넘어왔지만, 기록 보존을 위해 기존 노트북은 고치지 않고 새 파일로 이어 간다.
 
 - 2026-11-14 김형근(Claude): 분류기를 clang 18 재학습 모델로 교체하면서 `experiments/study_screen/make_notebook.py`, `study_screen.ipynb`의 모델 폴더 주소만 바꿈(이완석 파일, 다른 부분은 그대로).
+- 2026-11-15 김형근(Claude): 엄격 유출 규칙을 `src/strict_leak.py`로 따로 만들어 `tutor.check_hint`에서 v4에 더함(`hint_checker.py`는 손대지 않음, v5로 합칠 때 참고). `experiments/study_screen/make_notebook.py`에 `strict_leak.py` 파일 한 줄과 apt-get update만 추가.

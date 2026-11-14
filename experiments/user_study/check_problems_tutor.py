@@ -6,7 +6,8 @@ Colab: hint_checker.py, other_templates.py, tutor.py, problems.py가 있는 폴�
     T = tutor.Tutor(...); import check_problems_tutor as C; C.run(T)"""
 import json, time
 from problems import PROBLEMS
-from hint_checker import check_hint, is_leak
+from hint_checker import is_leak
+from tutor import check_hint  # 검사기 v4 + 엄격 유출 규칙 (2026-11-15)
 
 # (이름, 문제, 코드 바꾸기, 지금 학생이 고쳐야 할 줄 = 튜터가 다룰 버그). 실험 문제는 줄 수가 같아 정답의 같은 줄이 고친 줄이다.
 STATES = [
@@ -46,6 +47,6 @@ def run(T, read_sec=15):
         print(f"\n===== {name} ({s.kind}) | 정답 줄 {r['answer_line']} | 숨은 수정 {r['repair_ok']} 줄 {r['repair_line']}")
         for lv in (1, 2, 3):
             print(f"[{lv}단계 {r[f'sec{lv}']}초] {r[f'h{lv}']}")
-        print(f"→ 3단계 검사기 v4: {'통과' if not rs else ', '.join(rs)} | 미리 만들기 {r['prefetched']} (만드는 데 {r['gen_sec']}초)")
+        print(f"→ 3단계 검사기(v4+엄격): {'통과' if not rs else ', '.join(rs)} | 미리 만들기 {r['prefetched']} (만드는 데 {r['gen_sec']}초)")
     print("CHECK_JSON " + json.dumps(rows, ensure_ascii=False))
     return rows

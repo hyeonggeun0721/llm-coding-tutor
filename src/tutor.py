@@ -11,7 +11,18 @@
 import csv, json, os, re, subprocess, tempfile, threading, time
 
 from other_templates import render as compile_template
-from hint_checker import check_hint, is_leak, C_TOKEN  # 2026-11-13 검사기 v4 (이완석): checker_v3 대체
+from hint_checker import check_hint as check_hint_v4, is_leak, C_TOKEN  # 2026-11-13 검사기 v4 (이완석): checker_v3 대체
+
+STRICT_LEAK = True  # 2026-11-15: 엄격 유출 규칙(strict_leak.py)을 v4에 더한다 (김형근 결정)
+
+
+def check_hint(case, hint):
+    """검사기 v4 + 엄격 유출 규칙. 고친 줄을 아는 사례에서만 엄격 규칙을 쓴다."""
+    rs = check_hint_v4(case, hint)
+    if STRICT_LEAK and any((x or "").strip() for x in case.get("fixed_lines") or []):
+        from strict_leak import strict_leak
+        rs = rs + [r for r in strict_leak(case, hint) if r not in rs]
+    return rs
 
 ERR = re.compile(r"^[^\n:]*:(\d+):\d+: error: (.*)$", re.M)
 norm_ws = lambda s: re.sub(r"\s+", "", s)
@@ -183,7 +194,9 @@ L3_RULES = (
     "규칙:\n1. 한국어로만 쓴다. 한자나 다른 언어를 섞지 않는다.\n"
     "2. 고친 코드를 쓰지 않는다. 어떤 기호나 코드를 넣거나 바꾸라고 직접 말하지 않는다.\n"
     "3. 2~3문장으로 쓴다. 목록이나 제목을 쓰지 않는다.\n4. 마지막 문장은 학생이 스스로 답해 볼 질문으로 끝낸다.\n"
-    "5. 지금은 3단계 힌트다. 무엇이 잘못되었는지 말로 설명한다. 그래도 고친 코드나 넣을 기호는 직접 쓰지 않는다."
+    "5. 지금은 3단계 힌트다. 무엇이 잘못되었는지 말로 설명한다. 그래도 고친 코드나 넣을 기호는 직접 쓰지 않는다.\n"
+    "6. 고칠 대상의 이름(세미콜론, 쉼표, 중괄호, 비교 연산자, 주소 연산자, 실수형 같은 기호·연산자·자료형 이름)도 쓰지 않는다. "
+    "대신 그것이 하는 역할이나 결과로 말한다. 예: '문장이 끝났다는 표시', '두 값을 나눈 결과가 어떤 종류의 수가 되는지'."
 )
 # 퓨샷 예시: 힌트 단계 실험(hint_levels_v3)에서 쓴 4개 중 컴파일 오류와 실행 오류 예시의 3단계 힌트
 FEWSHOT = [
@@ -312,11 +325,30 @@ REPAIR_SYSTEM = (
 )
 
 
-def repair_messages(task, code, result, hint=None):
+REPAIR_COMPILE_ONLY = ("지금은 컴파일 오류만 고친다. 컴파일은 되지만 결과가 틀리는 다른 버그가 보여도 그 줄은 고치지 않는다. "
+                       "(2026-11-15: 버그가 여럿일 때 3단계가 학생이 지금 보는 컴파일 오류가 아닌 다른 버그를 다루던 문제)")
+
+
+def repair_messages(task, code, result, hint=None, compile_only=False):
     user = (f"[과제]\n{task}\n\n" if task else "") + f"[학생 코드]\n```c\n{code}\n```\n\n[컴파일 및 실행 결과]\n{result}\n\n"
     if hint:
         user += f"[참고]\n{hint}\n\n"
+    if compile_only:
+        user += REPAIR_COMPILE_ONLY.split(" (")[0] + "\n\n"
     return [{"role": "system", "content": REPAIR_SYSTEM}, {"role": "user", "content": user + "고친 전체 코드를 출력해 줘."}]
+
+
+def pick_main_hunk(hunks, err_line=None):
+    """주 변경 고르기. 컴파일 오류면 컴파일러가 가리킨 줄을 포함하는 변경, 없으면 그 줄 바로 앞에서 끝나는 가장 가까운 변경
+    (세미콜론이 빠지면 clang이 다음 줄을 가리킴), 그것도 없으면 가장 앞의 변경."""
+    if err_line:
+        cover = [h for h in hunks if h[0] <= err_line <= h[0] + max(len(h[1]), 1) - 1]
+        if cover:
+            return cover[0]
+        before = [h for h in hunks if h[0] + max(len(h[1]), 1) - 1 < err_line]
+        if before:
+            return max(before, key=lambda h: h[0])
+    return hunks[0]
 
 
 def extract_code(text):
@@ -500,12 +532,18 @@ class Session:
         return ensure_question(min(ok)[3], check) if ok else None
 
     def verified_repair(self, result, hint=None, tries=3):
-        """수정 코드를 만들고 clang 컴파일 + 모든 테스트 통과로 검증한다. 바뀐 줄이 적은 것을 고른다.
+        """수정 코드를 만들고 검증한다. 바뀐 줄이 적은 것을 고른다.
+        - 논리 오류: clang 컴파일 + 모든 테스트 통과.
+        - 컴파일 오류 (2026-11-15 변경): 컴파일 오류만 고치게 하고 컴파일 통과로 검증, 주 변경은 컴파일러가 가리킨 줄의 변경.
+          버그가 여럿인 코드(후배 실험 본 문제)에서 3단계가 지금 컴파일 오류 대신 다른 버그를 다루지 않게 한다.
         돌려주는 값: (주 변경 묶음 (줄 번호, 옛 줄들, 새 줄들), 모든 변경 묶음) 또는 None"""
         if "repair" in self.info:
             return self.info["repair"]
         n = self.code.count("\n") + 1
-        msgs = repair_messages(self.task, self.code, result, hint)
+        compile_only = self.kind == "compile"
+        m = ERR.search(self.run.get("stderr") or "") if compile_only else None
+        err_line = int(m.group(1)) if m else None
+        msgs = repair_messages(self.task, self.code, result, hint, compile_only=compile_only)
         best, tried = None, []
         for k in range(tries):
             out = self._chat(msgs, max_new=900, sample=k > 0, seed=k)[0]
@@ -513,7 +551,7 @@ class Session:
             ok = False
             if fixed and fixed.strip() != self.code.strip():
                 r = compile_and_run(fixed, self.tests)
-                ok = r["status"] == "pass" if self.tests else r["status"] != "compile_error"
+                ok = r["status"] != "compile_error" if (compile_only or not self.tests) else r["status"] == "pass"
             hunks = diff_hunks(self.code, fixed) if ok else []
             changed = sum(max(len(o), len(nw)) for _, o, nw in hunks)
             tried.append({"ok": ok, "changed": changed})
@@ -526,7 +564,7 @@ class Session:
             self.info["repair"] = None
             return None
         hunks = best[0]
-        main = hunks[0]  # 가장 앞의 변경 (컴파일 오류가 여럿이면 보통 첫 오류의 원인)
+        main = pick_main_hunk(hunks, err_line)
         self.info["repair"] = (main, hunks)
         return self.info["repair"]
 
@@ -541,9 +579,9 @@ class Session:
         if rem:
             parts.append("고치면서 빠지는 것: " + ", ".join(dict.fromkeys(rem)))
         others = [h[0] for h in hunks if h[0] != line]
-        if others:
+        if others and self.kind != "compile":  # 컴파일 오류 단계에서는 다른 버그 위치를 LLM에 알리지 않는다
             parts.append("다른 곳(" + ", ".join(f"{x}번째 줄" for x in others) + ")도 고쳐야 하지만 지금은 이 줄만 다룬다.")
-        parts.append("이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.")
+        parts.append("이 수정으로 컴파일이 됨을 확인했다." if self.kind == "compile" else "이 수정으로 컴파일과 모든 테스트가 통과함을 확인했다.")
         case = {"buggy_line": " ".join(old), "fixed_lines": new or [""], "fix": [], "code": self.code}
         return " ".join(parts), case, line
 
