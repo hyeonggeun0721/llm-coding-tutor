@@ -1,0 +1,38 @@
+문장 35개 점검, 문제 0개
+컴파일 틀 22개 모두 연결: True
+
+개발용 사례: 숨은 수정 → 고른 유형 (엄격 규칙 결과)
+  T01                    compile end_stmt        엄격 통과      | printf ( "%d" , N ) → printf ( "%d" , N ) ;
+  T02                    compile name            엄격 통과      | for ( j = 0 ; j <= n2 ; J ++ ) → for ( j = 0 ; j <= n2 ; j ++ )
+  T03                    compile block_pair      엄격 통과      | } → } }
+  T04                    compile paren_pair      엄격 통과      | printf ( "%d" , a ; → printf ( "%d" , a ) ;
+  T05                    compile end_stmt        엄격 통과      | int C [ N1 + N2 + 1 ] → int C [ N1 + N2 + 1 ] ;
+  T06                    compile assign_compare  엄격 통과      | if ( count % 2 = 0 ) → if ( count % 2 == 0 )
+  T08                    compile separator       엄격 통과      | for ( j = 1 ; j <= n , j ++ ) → for ( j = 1 ; j <= n ; j ++ )
+  T09                    compile name            엄격 통과      | if ( array [ j ] >= '0' && a [ j ] <= '9' ) count ++ ; → if ( array [ j ] >= '0' && array [ j ] <= '9' ) count ++ ;
+  T10                    compile separator       엄격 통과      | scanf ( "%d %d" , & n & m ) ; → scanf ( "%d %d" , & n , & m ) ;
+  T11                    compile missing_part    엄격 통과      | scanf ( "%d" , & ) ; → scanf ( "%d" , & m ) ;
+  T12                    compile missing_part    엄격 통과      | for ( i = ; i <= ( c - 2 ) ; i ++ ) { → for ( i = 1 ; i <= ( c - 2 ) ; i ++ ) {
+  T13                    compile separator       엄격 통과      | int N , a , b , c , ; → int N , a , b , c ;
+  T14                    compile end_stmt        엄격 통과      | return 0 → return 0 ;
+  T17                    compile multiply        엄격 통과      | amt = P ( 1.0 + ( T * R ) / 100.0 ) ; //calculating final amount using formula → amt = P * ( 1.0 + ( T * R ) / 100.0 ) ; //calculating final amount using formula
+  T18                    compile block_pair      엄격 통과      | } } → }
+  C1                     compile end_stmt        엄격 통과      | int sum = a + b → int sum = a + b;
+  C2                     compile scanf_addr      엄격 통과      | scanf("%d", n); → scanf("%d", &n);
+  C3                     logic   loop_bound      엄격 통과      | for (int i = 0; i <= 5; i++) { → for (int i = 0; i < 5; i++) {
+  C4                     compile assign_compare  엄격 통과      | if (x = 10) { → if (x == 10) {
+  C5                     logic   int_division    엄격 통과      | double avg = (a + b) / 2; → double avg = (a + b) / 2.0;
+  c1-세미콜론                compile end_stmt        엄격 통과      | printf("%d\n", a + b) → printf("%d\n", a + b);
+  c2-이름 오타               compile name            엄격 통과      | printf("%d\n", sume); → printf("%d\n", sum);
+  c3-대입과 비교              compile assign_compare  엄격 통과      | if (x + 0 = 10) → if (x + 0 == 10)
+  l1-반복 범위               logic   loop_bound      엄격 통과      | for (int i = 1; i < n; i++) { → for (int i = 1; i <= n; i++) {
+  l2-최댓값 초기화             logic   init            엄격 통과      | int x, max = 0; → 
+  H1 직접 작성 F1            logic   init            엄격 통과      | int sum; → int sum = 0;
+  H2 직접 작성 F2            logic   논리:None         엄격 통과      | printf("%d\n", area); → printf("%.2f\n", area);
+  H3 직접 작성 F3            logic   loop_update     엄격 통과      |  → i++;
+  H4 직접 작성 F4            compile name            엄격 통과      | cnt++; → count++;
+  H5 직접 작성 F5            compile end_stmt        엄격 통과      | double f = c * 1.8 + 32 → double f = c * 1.8 + 32;
+  H6 직접 작성 F6            compile assign_target   엄격 통과      | a + b = sum; → sum = a + b;
+  H7 직접 작성 F7            logic   boundary        엄격 통과      | if (score > 60) { → if (score >= 60) {
+  H8 직접 작성 F8            logic   loop_update     엄격 통과      | sum = i; → sum = sum + i;
+엄격 규칙에 걸린 사례: 0/33

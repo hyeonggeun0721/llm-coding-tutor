@@ -70,9 +70,8 @@ def hint_path(session, level, hint):
         return TEMPLATE_PATH
     if session.kind == "logic" and session.info["type"] in ("ws", "extra"):
         return TEMPLATE_PATH
-    default_compile = tutor_mod.DEFAULT_L3.split("{line}번째 줄")[1]
-    if default_compile in hint or (session.kind == "logic" and hint.startswith("다음 테스트에서 결과가 다릅니다.")):
-        return "기본 힌트"
+    if session.info.get("l3_default"):  # 필수 3 유형별 기본 힌트 (tutor.Session._default가 남김)
+        return "기본 힌트(" + session.info["l3_default"] + ")"
     if session.info.get("repair"):
         return "숨은 수정"
     if session.kind == "logic" and session.info.get("loc_line"):

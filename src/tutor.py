@@ -12,6 +12,7 @@ import csv, json, os, re, subprocess, tempfile, threading, time
 
 from other_templates import render as compile_template
 from hint_checker import check_hint as check_hint_v4, is_leak, C_TOKEN  # 2026-11-13 검사기 v4 (이완석): checker_v3 대체
+from default_hints import default_l3  # 2026-11-13 필수 3 유형별 기본 힌트 (이완석)
 
 STRICT_LEAK = True  # 2026-11-15: 엄격 유출 규칙(strict_leak.py)을 v4에 더한다 (김형근 결정)
 
@@ -608,7 +609,11 @@ class Session:
                 rs.append("수정방법 유출")
             return rs
         cands = self._generate(lambda smp, seed: self._chat(msgs, sample=smp, seed=seed)[0], check)
-        return self._pick(cands, check) or (DEFAULT_L3_LOGIC if self.kind == "logic" else DEFAULT_L3).format(line=line)
+        best = self._pick(cands, check)
+        if best:
+            return best
+        (_, old, new), _ = rep
+        return self._default(line, change=(old, new) + token_change(old, new))
 
     def compile_diagnosis(self):
         """3단계 LLM에 넣을 자동 진단 문장, 학생에게 보이는 결과 문장, 검사기용 사례, 줄 번호."""
@@ -637,7 +642,7 @@ class Session:
     def _compile_l3(self):
         diagnosis, result, case, line = self.compile_diagnosis()
         if not self.t.llm:
-            return DEFAULT_L3.format(line=line)
+            return self._default(line)
         if self.t.use_repair:
             h = self._l3_with_repair(result, diagnosis, line)
             if h:
@@ -646,15 +651,14 @@ class Session:
         check = lambda h: check_hint(case, h)
         cands = self._generate(lambda smp, seed: self._chat(msgs, sample=smp, seed=seed)[0], check)
         best = self._pick(cands, check)
-        return best or DEFAULT_L3.format(line=line)
+        return best or self._default(line)
 
     def _logic_l3(self):
         """논리 오류 3단계: 위치 찾기 프롬프트로 줄 번호만 얻고, 힌트 문장은 퓨샷 힌트 프롬프트로 새로 만든다.
         (2026-11-13 변경: 위치 찾기 설명을 그대로 쓰면 "i <= n으로 변경하면 됩니다"처럼 고칠 방법을 말해 유출이 늘었다)"""
         f = self.info["fail"]
-        fallback = LOGIC_T["wrong"][1].format(input=f["input"].strip(), expected=f["expected"].strip(), actual=f["actual"].strip())
         if not self.t.llm:
-            return fallback
+            return self._default(None)
         if f["kind"] in ("timeout", "crash"):
             result = f"컴파일은 성공. 입력: {f['input'].strip()} / " + ("시간 안에 끝나지 않음" if f["kind"] == "timeout" else "실행 중 비정상 종료")
         else:
@@ -670,7 +674,7 @@ class Session:
         line = int(m.group(1)) if m and 1 <= int(m.group(1)) <= n_lines else None
         self.info["loc_line"] = line
         if line is None:
-            return fallback
+            return self._default(None)
         code_line = self.code.split("\n")[line - 1].strip()
         diagnosis = f"{line}번째 줄({code_line})에서 실패한 테스트의 값이 기대와 달라지기 시작한다."
         msgs = compile_messages(self.task, self.code, result, diagnosis)
@@ -682,7 +686,15 @@ class Session:
                 rs.append("수정방법 유출")
             return rs
         cands = self._generate(lambda smp, seed: self._chat(msgs, sample=smp, seed=seed)[0], check)
-        return self._pick(cands, check) or fallback
+        return self._pick(cands, check) or self._default(line)
+
+    def _default(self, line, change=None):
+        """필수 3: 유형별 기본 힌트 (src/default_hints.py). 고른 유형은 info["l3_default"]에 남긴다.
+        change = (옛 줄들, 새 줄들, 넣은 토큰, 뺀 토큰): 숨은 수정이 있으면 그 내용으로 개념 유형을 고른다(학생에게 토큰은 보이지 않음)."""
+        tp, fail = self.info.get("template") or {}, self.info.get("fail") or {}
+        h, key = default_l3(self.kind, line, template=tp.get("template"), fail_kind=fail.get("kind"), change=change)
+        self.info["l3_default"] = key
+        return h
 
 
 class Tutor:

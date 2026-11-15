@@ -8,7 +8,7 @@
 | 담당 | 역할 | 파일·폴더 |
 |---|---|---|
 | 김형근 | 진단·검색 | `experiments/tegcer/`, `results/tegcer/`, `experiments/datasets/`, `results/datasets/`, `experiments/logic/`, `results/logic/`, `experiments/eval/`, `results/eval/`, `experiments/user_study/`(실험 재료), `experiments/fewshot/`, `results/fewshot/`(개선 2번 사례별 퓨샷), 분류기·검색 코드 (위치 정해지면 추가) |
-| 이완석 | 힌트 생성·검사 | `experiments/test_cases/`, `results/test_cases/`, `experiments/hint_checker/`, `results/hint_checker/`, `src/hint_checker.py`, `src/fewshot.py`, `experiments/checker_compare/`, `results/checker_compare/`, `docs/leak_criteria_draft.md`, `src/study_ui.py`, `experiments/study_screen/`, `docs/logs/*_study_screen.md`, `docs/logs/*_test_cases.md`, `docs/logs/*_checker_fewshot.md` |
+| 이완석 | 힌트 생성·검사 | `experiments/test_cases/`, `results/test_cases/`, `experiments/hint_checker/`, `results/hint_checker/`, `src/hint_checker.py`, `src/fewshot.py`, `experiments/checker_compare/`, `results/checker_compare/`, `docs/leak_criteria_draft.md`, `src/study_ui.py`, `experiments/study_screen/`, `docs/logs/*_study_screen.md`, `src/default_hints.py`, `experiments/default_hints/`, `results/default_hints/`, `docs/logs/*_default_hints.md`, `docs/logs/*_test_cases.md`, `docs/logs/*_checker_fewshot.md` |
 | 공용 | — | `PROGRESS.md`, `docs/design.md`, `docs/file_ownership.md`, `README.md`, `docs/user_study/`, `src/tutor.py`, `demo/` (전체 연결: 진단·검색 부분은 김형근, 힌트 프롬프트·검사 부분은 이완석이 고친다) |
 
 ## 진행 중인 작업
@@ -18,7 +18,7 @@
 |---|---|---|
 | 이완석 | **[후배 실험 전 필수 1] 실험용 화면**: Colab에서 쓰는 화면 하나에 (a) 튜터 모드: 코드 입력, 실행, "힌트" 버튼(누를 때마다 1→2→3단계), 힌트 요청 기록 (b) 컴파일만 모드: 실행 결과만, 힌트 없음. `src/tutor.py`의 `Tutor.start()`·`Session.hint()`를 쓰면 된다. 요구사항: `docs/user_study/protocol.md` 준비물 | 2026-11-13 시작 → **화면 완료** (`experiments/study_screen/study_screen.ipynb`, 모델 없이 확인). GPU에서 실제 힌트·대기 시간 확인과 예행연습 남음 |
 | 이완석 | **[필수 2] 검사기 보강**: 한국어로 쓴 수정 지시("세미콜론을 추가하세요", "i <= n으로 변경해야 합니다")를 잡는다. 시험 사례: `docs/logs/2026-11-12_integration.md` 문제 1, `results/eval/hint_ablation_rows.json`의 유출 사례. 고친 뒤 시험 사례 50개 재평가(`experiments/eval/hint_ablation_d2.ipynb` 다시 실행) | 2026-11-12 넘김 → **2026-11-13 검사기 v4 완료** (`src/hint_checker.py`, tutor 연결, 개선 1번 이전 시스템 기준 시험 50개 비교 V0~V2: `docs/logs/2026-11-13_checker_fewshot.md`). D3 재평가는 김형근 |
-| 이완석 | **[필수 3] 유형별 기본 힌트**: 3단계 후보가 모두 검사에 떨어질 때 낼 힌트. 지금은 `src/tutor.py`의 `DEFAULT_L3` 한 문장뿐. 컴파일 오류 메시지 틀 20개(`experiments/tegcer/other_templates.py`)와 논리 오류 종류별로 | 2026-11-13 넘김 |
+| 이완석 | **[필수 3] 유형별 기본 힌트**: 3단계 후보가 모두 검사에 떨어질 때 낼 힌트. 지금은 `src/tutor.py`의 `DEFAULT_L3` 한 문장뿐. 컴파일 오류 메시지 틀 20개(`experiments/tegcer/other_templates.py`)와 논리 오류 종류별로 | 2026-11-13 넘김 → **2026-11-13 완료** (`src/default_hints.py`, tutor.py `Session._default` 연결, 사람 판정 시트 `results/default_hints/default_hints_review.csv` 남음) |
 | 이완석 | **[필수 4] 퓨샷 예시 확충**: 지금 4개(`src/tutor.py`의 `FEWSHOT`). 시연에서 "7번째 줄에서 선언한"처럼 예시 문장 틀을 따라 한 설명 오류가 나옴. 시험 사례 50개·실험 문제와 겹치지 않게 | **마무리** — 고정 8개(V2) 시험 결과 개선 없음, 4개 유지(2026-11-13 팀 합의). 사례별 퓨샷은 개선 2번(김형근) |
 | 김형근 | D3 실행 준비: `hint_ablation.py` v3·v4 이중 채점, `hint_ablation_d3.ipynb`에 최신 `tutor.py`·`hint_checker.py` 반영 / 개선 2번 후보 모음에 직접 작성 예시 8개 추가(`experiments/fewshot/`) | 2026-11-13 — 완료 (D3 v4 실행 끝) |
 | 김형근 | D3 재실행(검사기 v4 + 질문 보정 + 주석 무시) | 2026-11-13 완료 — `results/eval/hint_ablation_d3v4_compare.md` |

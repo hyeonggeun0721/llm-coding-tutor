@@ -6,6 +6,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FILES = [("other_templates.py", "experiments/tegcer/other_templates.py"),
          ("hint_checker.py", "src/hint_checker.py"),
          ("strict_leak.py", "src/strict_leak.py"),  # 2026-11-15 엄격 유출 규칙 (tutor.py가 불러옴)
+         ("default_hints.py", "src/default_hints.py"),
          ("tutor.py", "src/tutor.py"),
          ("problems.py", "experiments/user_study/problems.py"),
          ("study_ui.py", "src/study_ui.py"),
