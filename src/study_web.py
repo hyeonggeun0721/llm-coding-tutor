@@ -33,9 +33,27 @@ def next_phase(phase):
     return study_ui.PHASES[i + 1] if i + 1 < len(study_ui.PHASES) else None
 
 
-def create_app(ctrl, assignment):
-    from flask import Flask, jsonify, request, send_file, Response, redirect
+def create_app(ctrl, assignment, key=None):
+    """key가 있으면 주소에 ?k=<key>를 붙여 처음 들어온 브라우저만 쓸 수 있다(쿠키로 기억). 공개 터널용."""
+    from flask import Flask, jsonify, request, send_file, Response, redirect, g
     app = Flask(__name__, static_folder=None)
+
+    if key:
+        @app.before_request
+        def check_key():
+            if request.cookies.get("study_key") == key:
+                return None
+            if request.args.get("k") == key:
+                g.set_key = True
+                return None
+            return Response("접근 키가 필요합니다. 노트북에 나온 주소 전체(?k=... 포함)로 들어오세요.", status=403,
+                            mimetype="text/plain; charset=utf-8")
+
+        @app.after_request
+        def remember_key(resp):
+            if g.get("set_key"):
+                resp.set_cookie("study_key", key, httponly=True, secure=True, samesite="Lax")
+            return resp
 
     def elapsed():
         return round(ctrl.clock() - ctrl.t0, 1) if ctrl.t0 else 0
@@ -117,12 +135,12 @@ def create_app(ctrl, assignment):
     return app
 
 
-def launch(ctrl, assignment, port=8000, show=True):
+def launch(ctrl, assignment, port=8000, show=True, key=None):
     """Colab: 백그라운드로 서버를 띄우고 새 탭 링크를 보여 준다.
     다시 실행하면(파일을 고친 뒤 importlib.reload 포함) 서버는 그대로 두고 화면 코드만 새것으로 바꾼다."""
     import builtins, logging
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
-    app = create_app(ctrl, assignment)
+    app = create_app(ctrl, assignment, key=key)
     servers = builtins.__dict__.setdefault("_study_web_servers", {})  # reload해도 남도록 모듈 밖에 둔다
     if port in servers:
         servers[port]["app"] = app
@@ -139,6 +157,47 @@ def launch(ctrl, assignment, port=8000, show=True):
     except ImportError:
         print(f"http://localhost:{port}/")
     return app
+
+
+TUNNEL = {}
+
+
+def tunnel(ctrl, assignment, port=8000):
+    """공개 주소로 실험 화면을 연다 (Colab 프록시 주소는 새 탭에서 404가 나서, 2026-11-16 김형근 결정).
+    Cloudflare 무료 임시 터널(가입 없음)로 https 주소를 만들고, 무작위 비밀 키가 붙은 주소로만 열리게 한다.
+    C 코드를 실행하는 서버이므로 실험할 때만 켜고, 끝나면 stop_tunnel()로 끈다. 주소를 다른 곳에 올리지 말 것."""
+    import re as _re, secrets, subprocess, time, urllib.request
+    key = secrets.token_urlsafe(16)
+    launch(ctrl, assignment, port=port, show=False, key=key)
+    stop_tunnel()
+    exe = "/usr/local/bin/cloudflared"
+    if not os.path.exists(exe):
+        url = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64"
+        urllib.request.urlretrieve(url, exe)
+        os.chmod(exe, 0o755)
+    proc = subprocess.Popen([exe, "tunnel", "--no-autoupdate", "--url", f"http://localhost:{port}"],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    TUNNEL["proc"] = proc
+    found, t0 = None, time.time()
+    while time.time() - t0 < 60 and not found:
+        line = proc.stdout.readline()
+        m = _re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line or "")
+        found = m.group(0) if m else None
+    if not found:
+        raise RuntimeError("터널 주소를 받지 못했습니다. 셀을 다시 실행해 보세요.")
+    threading.Thread(target=lambda: [None for _ in proc.stdout], daemon=True).start()  # 출력이 막히지 않게 계속 읽음
+    full = f"{found}/?k={key}"
+    TUNNEL["url"] = full
+    print("실험 화면 주소 (진행자 노트북 크롬에서 열기, 1분쯤 지나야 열릴 수 있음):\n" + full)
+    print("실험이 끝나면: study_web.stop_tunnel()")
+    return full
+
+
+def stop_tunnel():
+    p = TUNNEL.pop("proc", None)
+    if p and p.poll() is None:
+        p.terminate()
+        print("터널을 껐습니다.")
 
 
 PAGE = r"""<!doctype html>

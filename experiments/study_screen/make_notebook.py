@@ -45,11 +45,10 @@ cells += [
          "                use_repair=USE_REPAIR, fewshot_pool=FEWSHOT_POOL)\n"
          "ctrl = study_ui.StudyController(T, PROBLEMS, log_dir='study_logs')\n"
          "ASSIGN = study_ui.read_assignment('assignment.csv')\nprint('준비 완료, 참가자', len(ASSIGN), '명')\n"),
-    code("# 실험 화면 (웹, 백준 형식 — 김형근 2026-11-16). 아래 링크를 누르면 새 탭에 열린다. 진행자 칸은 위쪽 '진행자' 버튼으로 접고 편다.\n"
-         "import study_web\napp = study_web.launch(ctrl, ASSIGN, show=False)\n"
-         "from google.colab.output import eval_js, serve_kernel_port_as_iframe\n"
-         "print('주소 (새 탭에서 열기):', eval_js('google.colab.kernel.proxyPort(8000)'))\n"
-         "serve_kernel_port_as_iframe(8000, height=1000)  # 노트북 안에서도 바로 보기\n"),
+    code("# 실험 화면 (웹, 백준 형식 — 김형근 2026-11-16). 아래에 나오는 https://…trycloudflare.com/?k=… 주소를 진행자 크롬에서 연다.\n"
+         "# 공개 임시 주소(Cloudflare 무료 터널)라 비밀 키가 붙은 주소로만 열린다. 실험할 때만 켜고, 끝나면 study_web.stop_tunnel()\n"
+         "# (Colab 자체 주소는 새 탭에서 404가 나서 이 방식으로 바꿈)\n"
+         "import study_web\nURL = study_web.tunnel(ctrl, ASSIGN)\n"),
     code("# (예전) 노트북 안 위젯 화면 — 웹 화면을 쓸 수 없을 때만\nfrom google.colab import output\noutput.enable_custom_widget_manager()\nui = study_ui.build_ui(ctrl, ASSIGN)\n"),
     code("# 기록 내려받기 (실험이 끝날 때마다)\nimport shutil\nfrom google.colab import files\n"
          "shutil.make_archive('study_logs', 'zip', 'study_logs')\nfiles.download('study_logs.zip')\n"),

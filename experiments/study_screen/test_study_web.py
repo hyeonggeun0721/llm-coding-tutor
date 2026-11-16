@@ -53,4 +53,10 @@ ev = [json.loads(l)["event"] for l in open(os.path.join(d, "P01.jsonl"), encodin
 recs = [json.loads(l) for l in open(os.path.join(d, "P01.jsonl"), encoding="utf-8")]
 assert ev.count("start") == 3 and ev.count("hint") == 5 and ev.count("end") == 3, ev
 assert [r["reason"] for r in recs if r["event"] == "end"] == ["해결", "다음 문제로", "시간 종료"], recs
+# 비밀 키: 키 없이 403, ?k=키로 들어오면 쿠키가 생겨 그다음부터는 키 없이도 됨
+kc = study_web.create_app(c, assign, key="abc").test_client()
+assert kc.get("/").status_code == 403 and kc.get("/api/plan?participant=P01&phase=1차 본 문제").status_code == 403
+assert kc.get("/?k=abc").status_code == 200
+assert kc.get("/api/plan?participant=P01&phase=1차 본 문제").status_code == 200
+assert study_web.create_app(c, assign, key="abc").test_client().get("/?k=zzz").status_code == 403
 print("study_web OK:", ev)
