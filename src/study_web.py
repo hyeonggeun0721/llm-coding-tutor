@@ -124,11 +124,12 @@ def create_app(ctrl, assignment, password=None):
         if ctrl.mode != "튜터":
             return jsonify(error="이 단계에서는 힌트를 쓸 수 없습니다."), 400
         with LOCK:
-            before = ctrl.sig
+            before, runs = ctrl.sig, ctrl.n_runs
             h = ctrl.hint(request.get_json()["code"])
             payload = run_payload(ctrl, ctrl.session.run)
             changed = ctrl.sig != before
-        return jsonify(hint=h, result=payload, elapsed=elapsed(), changed=changed)
+            auto_ran = ctrl.n_runs != runs  # 실행을 누르지 않고 고친 코드로 힌트를 눌러 자동 실행됨
+        return jsonify(hint=h, result=payload, elapsed=elapsed(), changed=changed, auto_ran=auto_ran)
 
     @app.post("/api/end")
     def end():
@@ -165,8 +166,9 @@ def launch(ctrl, assignment, port=8000, show=True, password=None):
     servers = builtins.__dict__.setdefault("_study_web_servers", {})  # reload해도 남도록 모듈 밖에 둔다
     if port in servers:
         servers[port]["app"] = app
+        servers[port]["password"] = password
     else:
-        holder = servers[port] = {"app": app}
+        holder = servers[port] = {"app": app, "password": password}
         from werkzeug.serving import run_simple
         wsgi = lambda env, start: holder["app"](env, start)
         threading.Thread(target=lambda: run_simple("0.0.0.0", port, wsgi, threaded=True, use_reloader=False), daemon=True).start()
@@ -180,7 +182,19 @@ def launch(ctrl, assignment, port=8000, show=True, password=None):
     return app
 
 
-TUNNEL = {}
+import builtins as _b
+TUNNEL = _b.__dict__.setdefault("_study_web_tunnel", {})  # reload해도 켜 둔 터널을 끌 수 있게 모듈 밖에 둔다
+
+
+def refresh(ctrl, assignment, port=8000):
+    """study_web.py를 고친 뒤 터널 주소·비밀번호는 그대로 두고 화면만 새 코드로 바꾼다 (importlib.reload 다음에 부른다).
+    진행자는 다시 로그인해야 한다."""
+    import builtins
+    holder = builtins.__dict__.get("_study_web_servers", {}).get(port)
+    if not holder:
+        raise RuntimeError("켜진 서버가 없습니다. tunnel()로 먼저 켜세요.")
+    launch(ctrl, assignment, port=port, show=False, password=holder.get("password") or get_password())
+    print("화면을 새 코드로 바꿨습니다. 주소는 그대로, 비밀번호를 다시 넣으세요:", TUNNEL.get("url", "(주소는 앞 출력 참고)"))
 
 
 def get_password():
@@ -330,6 +344,7 @@ td pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;white-spac
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .tag.pass{background:var(--ok-bg);color:var(--ok)}.tag.fail{background:var(--bad-bg);color:var(--bad)}
 .empty{color:var(--muted);font-size:14px}
+.autonote{font-size:12.5px;color:var(--muted);background:#f3f4f6;border-radius:6px;padding:6px 10px;margin-bottom:8px}
 .wait{padding:60px 24px;text-align:center;color:var(--muted)}
 #done{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:50}
 #done.hidden{display:none}
@@ -434,7 +449,8 @@ $('hintBtn').onclick=async()=>{if(busy)return;busy=true;$('hintBtn').disabled=tr
   const wait=document.createElement('div');wait.className='hcard';wait.innerHTML='<div class="loading"><span class="spin"></span>힌트를 준비하고 있어요…</div>';$('hints').prepend(wait);
   try{const j=await api('api/hint',{code:cm.getValue()});wait.remove();const h=j.hint;
     if(j.changed)$('hints').innerHTML='';  // 앞 오류를 고쳐 새 오류가 되면 그 오류의 힌트는 지운다
-    showResult(j.result,j.result.status==='pass');
+    if(j.auto_ran){showResult(j.result,j.result.status==='pass');  // 힌트가 가리키는 결과와 같도록 보여 주되, 자동 실행임을 알린다
+      $('result').insertAdjacentHTML('afterbegin','<div class="autonote">ⓘ 힌트를 만들기 위해 지금 코드로 실행한 결과예요.</div>')}
     if(j.result.status==='pass'){finish('해결');return}
     const c=document.createElement('div');c.className='hcard l'+(h.level||1);
     c.innerHTML=(h.level?`<span class="lv">${h.level}단계 힌트</span>`+(h.level===3?'<span class="note">가장 자세한 힌트입니다</span>':''):'')+`<div>${esc(h.text).replace(/\n/g,'<br>')}</div>`;

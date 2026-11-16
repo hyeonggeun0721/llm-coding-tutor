@@ -32,8 +32,9 @@ h = [cl.post("/api/hint", json={"code": s["code"]}).json["hint"]["level"] for _ 
 assert h == [1, 2, 3], h
 # 컴파일 오류를 고치고 힌트를 누르면 오류가 바뀌었다고 알려 준다(화면은 앞 힌트를 지움) → 다시 1단계
 j = cl.post("/api/hint", json={"code": s["code"].replace("sume", "sum")}).json
-assert j["changed"] and j["hint"]["level"] == 1, j
-assert not cl.post("/api/hint", json={"code": s["code"].replace("sume", "sum")}).json["changed"]
+assert j["changed"] and j["auto_ran"] and j["hint"]["level"] == 1, j
+j = cl.post("/api/hint", json={"code": s["code"].replace("sume", "sum")}).json
+assert not j["changed"] and not j["auto_ran"], j
 good = s["code"].replace("sume", "sum").replace("sum / 3", "sum / 3.0")
 r = cl.post("/api/run", json={"code": good}).json
 assert r["solved"] and r["result"]["n_pass"] == r["result"]["n_tests"], r
