@@ -31,3 +31,15 @@ PYTHONPATH=src:experiments/tegcer python3 experiments/distill/build_train_set.py
 ## 참고
 - 노트북 만드는 스크립트: `experiments/distill/make_split_notebook.py <이름> <START> <END>` (D5 판정 셀을 빼고 범위를 정해 둔 사본).
 - 진행 기록: `docs/logs/2026-11-16_distill_progress.md`
+
+## 2단계: 검사에서 떨어진 것 다시 만들기 (2026-11-16 저녁, 김형근 결정)
+지금까지(0~87, 126~224) 선생 힌트 중 84개가 검사에서 떨어졌다. 특히 **논리 오류 26개 중 25개**가 "N번째 줄"을 말하지 않아 탈락해서, 이대로면 학습 데이터에 논리 오류가 2개뿐이다.
+노트북에 원래 적혀 있던 계획대로 **떨어진 것만 TEMP 0.7로 다시** 만든다. 오늘 한도가 남은 이완석 계정으로 한다.
+
+1. `experiments/distill/make_teacher_hints_ws_retry.ipynb`를 Colab에서 연다 (GPU 필요 없음). 🔑 `GROQ_API_KEY`는 자기 계정 키 그대로.
+2. 위에서부터 실행. 다시 만들 84개가 **논리 오류 25개 먼저** 순서로 들어 있다.
+3. 끝나면(또는 하루 한도에 걸리면) .ipynb로 받아 `experiments/distill/teacher_ws_retry1.ipynb`로 올린다.
+   - 한도에 걸리면 `중단: 남은 N 개`가 나온다. 다음 날 마지막 셀의 `ONLY_ORDER` 목록에서 앞쪽 완료분을 지우고 다시 실행 → `teacher_ws_retry2.ipynb`.
+4. `build_train_set.py`는 같은 id의 원래 힌트와 다시 만든 힌트를 모두 후보로 보고 **검사를 통과한 것**을 쓴다 (노트북 순서 상관없음).
+
+김형근 몫 남은 88~125(38개)는 2026-11-17 오전에 김형근 계정으로 만들고, 거기서 떨어진 것도 같은 방식으로 다시 만든다.

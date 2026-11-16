@@ -15,24 +15,33 @@ for p in nbs:
     text = "".join("".join(o.get("text", "")) for c in nb["cells"] for o in c.get("outputs", []))
     for part in text.split("POOL_JSON ")[1:]:
         for r in json.loads(part.split("\n", 1)[0]):
-            if r["hints"] and r["hints"][0].strip():
-                hints[r["id"]] = (r["hints"][0], "teacher")
+            for h in r["hints"]:
+                if h.strip():  # 같은 id를 다시 만든 것(retry)도 후보로 모은다. 검사를 먼저 통과한 것을 쓴다
+                    hints.setdefault(r["id"], []).append((h, "teacher"))
 for x in json.load(open("results/fewshot/pool.json", encoding="utf-8")):
     if not x["id"].startswith("H") and x["id"] not in hints:
-        hints[x["id"]] = (re.sub(r"^\d+번째 줄을 보세요\. ", "", x["hint"]), "pool")  # 거르기 때 붙인 문장은 뗀다
+        hints[x["id"]] = [(re.sub(r"^\d+번째 줄을 보세요\. ", "", x["hint"]), "pool")]  # 거르기 때 붙인 문장은 뗀다
 LINE = re.compile(r"(\d+)\s*번째\s*줄")
 data, st = [], collections.Counter()
-for i, (h, src) in hints.items():
-    x = raw[i]
+def why(x, h):
     case = {"buggy_line": x["buggy_line"], "fixed_lines": x["fixed_lines"], "fix": [], "code": x["code"]}
     rs = tutor.check_hint(case, h)
     if rs:
-        st[f"{src} 탈락: " + rs[0].split(":")[0]] += 1
-        continue
+        return rs[0].split(":")[0]
     if x["line"] not in [int(m) for m in LINE.findall(h)]:
-        st[f"{src} 탈락: 줄 번호 없음/다름"] += 1
+        return "줄 번호 없음/다름"
+    return None
+
+
+for i, cands in hints.items():
+    x = raw[i]
+    src = cands[0][1]
+    ok = next(((h, s_) for h, s_ in cands if why(x, h) is None), None)
+    if not ok:
+        st[f"{src} 탈락: " + why(x, cands[-1][0])] += 1
         continue
-    st[f"{src} 통과"] += 1
+    h, src = ok
+    st[f"{src} 통과" + (" (다시 만든 것)" if len(cands) > 1 and h != cands[0][0] else "")] += 1
     data.append({"id": i, "kind": x["kind"], "source": src,
                  "messages": tutor.compile_messages(x["task"], x["code"], x["result"], x["diagnosis"]) + [{"role": "assistant", "content": h}]})
 json.dump(data, open(out, "w", encoding="utf-8"), ensure_ascii=False)
