@@ -241,7 +241,8 @@ def numbered(code):
 
 
 class HintLLM:
-    def __init__(self, name="Qwen/Qwen2.5-Coder-7B-Instruct"):
+    def __init__(self, name="Qwen/Qwen2.5-Coder-7B-Instruct", adapter=None):
+        """adapter: 개선 4번 증류 LoRA 폴더. 주면 3단계 힌트 생성에만 쓰고, 숨은 수정 코드 생성에는 끈다."""
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
         self.torch = torch
@@ -249,16 +250,22 @@ class HintLLM:
         self.model = AutoModelForCausalLM.from_pretrained(
             name, device_map="auto",
             quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)).eval()
+        self.adapter = adapter
+        if adapter:
+            from peft import PeftModel
+            self.model = PeftModel.from_pretrained(self.model, adapter).eval()
         self.lock = threading.Lock()  # 미리 만들기(백그라운드)와 화면 요청이 GPU를 동시에 쓰지 않게
 
-    def chat(self, messages, max_new=200, sample=False, seed=0):
+    def chat(self, messages, max_new=200, sample=False, seed=0, use_adapter=True):
         torch = self.torch
         text = self.tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         inputs = self.tok(text, return_tensors="pt").to(self.model.device)
         kw = dict(do_sample=True, temperature=0.7, top_p=0.9) if sample else dict(do_sample=False)
         if sample:
             torch.manual_seed(seed)
-        with torch.no_grad():
+        import contextlib
+        off = self.model.disable_adapter() if (self.adapter and not use_adapter) else contextlib.nullcontext()
+        with torch.no_grad(), off:
             out = self.model.generate(**inputs, max_new_tokens=max_new, repetition_penalty=1.05, **kw)
         new = out[0][inputs.input_ids.shape[1]:]
         return self.tok.decode(new, skip_special_tokens=True).strip(), len(new) >= max_new
@@ -549,7 +556,7 @@ class Session:
         msgs = repair_messages(self.task, self.code, result, hint, compile_only=compile_only)
         best, tried = None, []
         for k in range(tries):
-            out = self._chat(msgs, max_new=900, sample=k > 0, seed=k)[0]
+            out = self._chat(msgs, max_new=900, sample=k > 0, seed=k, **({"use_adapter": False} if getattr(self.t.llm, "adapter", None) else {}))[0]
             fixed = extract_code(out)
             ok = False
             if fixed and fixed.strip() != self.code.strip():
@@ -699,7 +706,7 @@ class Session:
 
 class Tutor:
     def __init__(self, model_dir="unixcoder_k56", tegcer_csv="tegcer/data/input/dataset.csv", load_models=True, use_repair=True,
-                 fewshot_pool=None, fewshot_dedup=None, prefetch=True):
+                 fewshot_pool=None, fewshot_dedup=None, prefetch=True, adapter=None):
         self.diagnoser = self.llm = None
         self.use_repair = use_repair
         self.prefetch = prefetch  # 1·2단계를 보여 줄 때 3단계를 백그라운드로 미리 만든다 (화면용, 평가 코드는 hint(3)만 불러 영향 없음)
@@ -711,7 +718,7 @@ class Tutor:
             self.diagnoser = CompileDiagnoser(model_dir, tegcer_csv)
             print(f"진단·검색 부품 로드 {time.time() - t0:.0f}초")
             t0 = time.time()
-            self.llm = HintLLM()
+            self.llm = HintLLM(adapter=adapter)
             print(f"Qwen2.5-Coder 7B 로드 {time.time() - t0:.0f}초")
 
     def start(self, code, task="", tests=()):
