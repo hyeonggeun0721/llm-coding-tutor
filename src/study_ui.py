@@ -88,7 +88,7 @@ class StudyController:
         self.last_code = self.session = self.sig = None
         self.level = 0
         self.solved_at = None
-        self.n_hints = self.max_level = self.n_runs = 0
+        self.n_hints = self.max_level = self.n_runs = self.n_auto = 0
 
     # ---- 기록
     def _log(self, event, **kw):
@@ -106,7 +106,7 @@ class StudyController:
         self.t0 = self.clock()
         self.last_code = self.session = self.sig = None
         self.level, self.solved_at = 0, None
-        self.n_hints = self.max_level = self.n_runs = 0
+        self.n_hints = self.max_level = self.n_runs = self.n_auto = 0
         p = self.problems[problem_id]
         self._log("start", use_repair=getattr(self.t, "use_repair", None), llm=bool(getattr(self.t, "llm", None)))
         return p["code"]
@@ -118,6 +118,7 @@ class StudyController:
         s = self.t.start(code, p["task"], p["tests"])
         self.last_code, self.session = code, s
         self.n_runs += 1
+        self.n_auto += bool(auto)  # 2026-11-16 김형근: 힌트 때 자동 실행은 따로 센다 (실행 횟수 = 학생이 직접 누른 것)
         sig = signature(s)
         if sig != self.sig:
             self.sig, self.level = sig, 0
@@ -155,7 +156,7 @@ class StudyController:
 
     def end(self, reason="진행자 종료"):
         rec = self._log("end", reason=reason, solved_sec=self.solved_at, n_hints=self.n_hints, max_level=self.max_level,
-                        n_runs=self.n_runs)
+                        n_runs=self.n_runs - self.n_auto, n_auto_runs=self.n_auto)
         return rec
 
     def summary_line(self):
@@ -163,7 +164,7 @@ class StudyController:
         lim = LIMIT_SEC["전이 문제" if "전이" in (self.phase or "") else "본 문제"]
         solved = self.solved_at is not None and self.solved_at <= lim
         return (f"{self.participant} {self.phase} {self.problem_id}({self.mode}) | 해결 {'Y' if solved else 'N'} | "
-                f"시간 {self.solved_at if solved else lim}초 | 힌트 {self.n_hints}회, 최고 {self.max_level or '-'}단계 | 실행 {self.n_runs}회")
+                f"시간 {self.solved_at if solved else lim}초 | 힌트 {self.n_hints}회, 최고 {self.max_level or '-'}단계 | 실행 {self.n_runs - self.n_auto}회 (힌트 때 자동 실행 {self.n_auto}회 따로)")
 
 
 def read_assignment(path):
