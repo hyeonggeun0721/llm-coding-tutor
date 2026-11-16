@@ -1,0 +1,280 @@
+"""후배 실험용 웹 화면 (2026-11-16, 김형근 요청: 백준 같은 웹사이트 형식).
+
+이완석의 study_ui.py(ipywidgets 화면)는 그대로 두고, 같은 StudyController(실행·힌트 단계·기록)를 Flask 웹 페이지로 보여 준다.
+기록 파일(study_logs/P01.jsonl)과 실험 절차는 study_ui.py와 같다.
+
+Colab에서:
+    import study_web
+    study_web.launch(ctrl, ASSIGN)     # 새 탭으로 여는 링크가 나온다
+화면: 위쪽 바(문제 제목·남은 시간), 접을 수 있는 진행자 칸, 왼쪽 문제(설명·예제 입출력), 오른쪽 코드 편집기·실행·힌트, 아래 채점 결과.
+"""
+import io, json, os, re, threading, zipfile
+
+import study_ui
+
+LOCK = threading.Lock()
+# 코드 편집기(CodeMirror 5.65.16, MIT). src/study_static/에 파일이 있으면 그것을, 없으면(Colab) CDN 주소로 보낸다.
+STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "study_static")
+CDN = "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/"
+STATIC_CDN = {"codemirror.js": "codemirror.min.js", "codemirror.css": "codemirror.min.css",
+              "clike.js": "mode/clike/clike.min.js", "matchbrackets.js": "addon/edit/matchbrackets.min.js"}  # 실행·힌트 요청은 한 번에 하나씩 (StudyController는 한 참가자용)
+
+
+def run_payload(ctrl, run):
+    """StudyController의 실행 결과를 화면용 구조로 바꾼다 (study_ui.format_run과 같은 정보)."""
+    if run["status"] == "compile_error":
+        return {"status": "compile_error", "stderr": study_ui.clean_stderr(run["stderr"]), "tests": [], "n_pass": 0, "n_tests": 0}
+    tests = [{"kind": r["kind"], "input": r["input"], "expected": r["expected"], "actual": r.get("actual", "")} for r in run["tests"]]
+    return {"status": run["status"], "stderr": "", "tests": tests, "n_pass": sum(t["kind"] == "pass" for t in tests), "n_tests": len(tests)}
+
+
+def create_app(ctrl, assignment):
+    from flask import Flask, jsonify, request, send_file, Response, redirect
+    app = Flask(__name__, static_folder=None)
+
+    def elapsed():
+        return round(ctrl.clock() - ctrl.t0, 1) if ctrl.t0 else 0
+
+    @app.get("/")
+    def index():
+        return Response(PAGE.replace("__PARTICIPANTS__", json.dumps(sorted(assignment), ensure_ascii=False))
+                        .replace("__PHASES__", json.dumps(study_ui.PHASES, ensure_ascii=False)), mimetype="text/html")
+
+    @app.get("/static/<name>")
+    def static_file(name):
+        if name not in STATIC_CDN:
+            return "", 404
+        path = os.path.join(STATIC, name)
+        return send_file(path) if os.path.exists(path) else redirect(CDN + STATIC_CDN[name])
+
+    @app.get("/api/plan")
+    def plan():
+        prob, mode = study_ui.phase_plan(assignment[request.args["participant"]], request.args["phase"])
+        return jsonify(problem=prob, title=ctrl.problems[prob]["title"], mode=mode, repair=bool(getattr(ctrl.t, "use_repair", False)))
+
+    @app.post("/api/start")
+    def start():
+        j = request.get_json()
+        prob, mode = study_ui.phase_plan(assignment[j["participant"]], j["phase"])
+        with LOCK:
+            code = ctrl.begin(j["participant"], j["phase"], prob, mode)
+        p = ctrl.problems[prob]
+        limit = study_ui.LIMIT_SEC["전이 문제" if "전이" in j["phase"] else "본 문제"]
+        return jsonify(code=code, title=p["title"], task=p["task"], mode=mode, limit=limit, problem=prob,
+                       examples=[{"input": i, "output": o} for i, o in p["tests"]])
+
+    @app.post("/api/run")
+    def run():
+        with LOCK:
+            r = ctrl.run(request.get_json()["code"])
+            payload = run_payload(ctrl, ctrl.session.run)
+        return jsonify(result=payload, solved=r["solved"], elapsed=r["elapsed"])
+
+    @app.post("/api/hint")
+    def hint():
+        if ctrl.mode != "튜터":
+            return jsonify(error="이 단계에서는 힌트를 쓸 수 없습니다."), 400
+        with LOCK:
+            h = ctrl.hint(request.get_json()["code"])
+            payload = run_payload(ctrl, ctrl.session.run)
+        return jsonify(hint=h, result=payload, elapsed=elapsed())
+
+    @app.post("/api/end")
+    def end():
+        with LOCK:
+            ctrl.end()
+        return jsonify(summary=ctrl.summary_line())
+
+    @app.post("/api/repair")
+    def repair():
+        ctrl.t.use_repair = bool(request.get_json()["on"])
+        return jsonify(repair=ctrl.t.use_repair)
+
+    @app.get("/api/logs.zip")
+    def logs():
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for f in sorted(os.listdir(ctrl.log_dir)):
+                z.write(os.path.join(ctrl.log_dir, f), f)
+        buf.seek(0)
+        return send_file(buf, mimetype="application/zip", as_attachment=True, download_name="study_logs.zip")
+
+    return app
+
+
+def launch(ctrl, assignment, port=8000):
+    """Colab: 백그라운드로 서버를 띄우고 새 탭 링크를 보여 준다. 다시 실행해도 서버는 하나만 뜬다."""
+    import logging
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    app = create_app(ctrl, assignment)
+    if not getattr(launch, "started", False):
+        threading.Thread(target=lambda: app.run(host="0.0.0.0", port=port, threaded=True, use_reloader=False), daemon=True).start()
+        launch.started = True
+    try:
+        from google.colab.output import serve_kernel_port_as_window
+        serve_kernel_port_as_window(port, path="/", anchor_text="▶ 실험 화면 열기 (새 탭)")
+    except ImportError:
+        print(f"http://localhost:{port}/")
+    return app
+
+
+PAGE = r"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 연습</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/codemirror.css">
+<script src="static/codemirror.js"></script>
+<script src="static/clike.js"></script>
+<script src="static/matchbrackets.js"></script>
+<style>
+:root{--blue:#0076c0;--blue-d:#005a94;--line:#e5e7eb;--muted:#6b7280;--bg:#f5f6f8;--ok:#009874;--ok-bg:#e8f7f2;--bad:#dd4124;--bad-bg:#fdecea;--warn:#e67700;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:#1f2937;font-size:15px}
+header{background:var(--blue);color:#fff;height:52px;display:flex;align-items:center;padding:0 20px;gap:16px}
+header .logo{font-weight:700;font-size:18px;letter-spacing:-.3px}
+header .crumb{opacity:.85;font-size:14px}
+header .spacer{flex:1}
+#timer{font-family:"JetBrains Mono",monospace;font-size:18px;font-weight:600;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:6px}
+#timer.over{background:var(--bad)}
+#facToggle{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px}
+#fac{background:#fff8e6;border-bottom:1px solid #f3d38a;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+#fac.hidden{display:none}
+#fac select,#fac button{font:inherit;padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff}
+#fac button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+#fac .plan{color:#7c5800}
+#fac .summary{flex-basis:100%;font-family:"JetBrains Mono",monospace;font-size:13px;color:#374151}
+main{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.problem{padding:20px 24px;overflow:auto;max-height:calc(100vh - 120px)}
+.problem h1{font-size:24px;margin:0 0 4px}
+.problem .meta{color:var(--muted);font-size:13px;margin-bottom:16px}
+.problem h2{font-size:17px;color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:6px;margin:22px 0 10px;display:inline-block}
+.problem p{line-height:1.75;margin:0}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.ex h3{font-size:14px;margin:0 0 6px;color:#374151}
+pre.io{margin:0;background:#f8f9fa;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-family:"JetBrains Mono",monospace;font-size:14px;white-space:pre-wrap;min-height:40px}
+.right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.editor{overflow:hidden}
+.editor .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.CodeMirror{height:340px;font-family:"JetBrains Mono",monospace;font-size:14.5px}
+.actions{display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+.btn{font:inherit;font-weight:500;border:0;border-radius:6px;padding:9px 22px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.run{background:var(--blue);color:#fff}.btn.run:hover:not(:disabled){background:var(--blue-d)}
+.btn.hint{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.hint:hover:not(:disabled){background:#eef6fc}
+.actions .kbd{margin-left:auto;color:var(--muted);font-size:12px}
+.hints{display:flex;flex-direction:column;gap:8px}
+.hcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;line-height:1.7}
+.hcard .lv{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:1px 10px;margin-bottom:6px}
+.hcard.l2{border-left-color:#7c3aed}.hcard.l2 .lv{background:#7c3aed}
+.hcard.l3{border-left-color:#db2777}.hcard.l3 .lv{background:#db2777}
+.hcard .note{color:var(--muted);font-size:12px;margin-left:6px}
+.loading{display:flex;gap:10px;align-items:center;color:var(--muted)}
+.spin{width:16px;height:16px;border:2px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.result{padding:14px 16px}
+.result h2{font-size:15px;margin:0 0 10px}
+.verdict{font-weight:700;font-size:16px;padding:10px 14px;border-radius:6px;margin-bottom:10px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict.ce{background:#fff4e5;color:var(--warn)}
+pre.ce{margin:0;background:#1f2937;color:#f9fafb;border-radius:6px;padding:12px;font-family:"JetBrains Mono",monospace;font-size:13px;white-space:pre-wrap;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px}
+td pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;white-space:pre-wrap}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.pass{background:var(--ok-bg);color:var(--ok)}.tag.fail{background:var(--bad-bg);color:var(--bad)}
+.empty{color:var(--muted);font-size:14px}
+.wait{padding:60px 24px;text-align:center;color:var(--muted)}
+@media (max-width:900px){main{grid-template-columns:1fr}.problem{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">C 연습</span><span class="crumb" id="crumb">시작 전</span>
+  <span class="spacer"></span>
+  <span id="timer">--:--</span>
+  <button id="facToggle">진행자</button>
+</header>
+<div id="fac">
+  <b>진행자</b>
+  <select id="who"></select><select id="phase"></select>
+  <span class="plan" id="plan"></span>
+  <label><input type="checkbox" id="repair"> 숨은 수정</label>
+  <button class="primary" id="startBtn">시작</button>
+  <button id="endBtn" disabled>종료·기록</button>
+  <a href="api/logs.zip"><button>기록 내려받기</button></a>
+  <span class="summary" id="summary"></span>
+</div>
+<main>
+  <section class="panel problem" id="problem"><div class="wait">진행자가 시작하면 문제가 나타납니다.</div></section>
+  <section class="right">
+    <div class="panel editor">
+      <div class="bar"><span>C · main.c</span><span id="mode"></span></div>
+      <textarea id="code"></textarea>
+      <div class="actions">
+        <button class="btn run" id="runBtn" disabled>실행</button>
+        <button class="btn hint" id="hintBtn" disabled>힌트</button>
+        <span class="kbd">Ctrl + Enter: 실행</span>
+      </div>
+    </div>
+    <div class="hints" id="hints"></div>
+    <div class="panel result"><h2>실행 결과</h2><div id="result"><div class="empty">코드를 실행하면 결과가 여기에 나옵니다.</div></div></div>
+  </section>
+</main>
+<script>
+function plainEditor(t){t.style.cssText='width:100%;height:340px;border:0;padding:10px;font:14px monospace';  // 편집기 파일을 못 받으면 기본 입력창
+  return {getValue:()=>t.value,setValue:v=>t.value=v,focus:()=>t.focus(),setOption:(k,v)=>{if(k==='readOnly')t.readOnly=!!v}}}
+const P=__PARTICIPANTS__, PH=__PHASES__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const api=(u,b)=>fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j});
+const cm=window.CodeMirror?CodeMirror.fromTextArea($('code'),{mode:'text/x-csrc',lineNumbers:true,indentUnit:4,tabSize:4,matchBrackets:true,readOnly:'nocursor',
+  extraKeys:{'Ctrl-Enter':()=>run(),'Cmd-Enter':()=>run(),Tab:c=>c.replaceSelection('    ')}}):plainEditor($('code'));
+P.forEach(p=>$('who').add(new Option(p,p)));PH.forEach(p=>$('phase').add(new Option(p,p)));
+let mode=null,limit=0,t0=0,tick=null,busy=false,level=0;
+async function showPlan(){const j=await api(`api/plan?participant=${encodeURIComponent($('who').value)}&phase=${encodeURIComponent($('phase').value)}`);
+  $('plan').textContent=`문제 ${j.problem} (${j.title}) · ${j.mode} 모드`;$('repair').checked=j.repair}
+$('who').onchange=$('phase').onchange=showPlan;showPlan();
+$('repair').onchange=()=>api('api/repair',{on:$('repair').checked});
+$('facToggle').onclick=()=>$('fac').classList.toggle('hidden');
+function timer(){const left=limit-(Date.now()-t0)/1000,a=Math.abs(left),m=Math.floor(a/60),s=Math.floor(a%60);
+  $('timer').textContent=(left<0?'+':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('timer').classList.toggle('over',left<0)}
+$('startBtn').onclick=async()=>{const j=await api('api/start',{participant:$('who').value,phase:$('phase').value});
+  mode=j.mode;limit=j.limit;t0=Date.now();clearInterval(tick);tick=setInterval(timer,500);timer();level=0;
+  $('crumb').textContent=`${$('phase').value}`;
+  $('problem').innerHTML=`<h1>${esc(j.title)}</h1><div class="meta">제한 시간 ${Math.round(j.limit/60)}분 · ${mode==='튜터'?'튜터 사용':'도구 없이'}</div>
+   <h2>문제</h2><p>${esc(j.task)}</p>`+j.examples.map((e,i)=>`<h2>예제 ${i+1}</h2><div class="ex"><div><h3>입력</h3><pre class="io">${esc(e.input)}</pre></div><div><h3>출력</h3><pre class="io">${esc(e.output)}</pre></div></div>`).join('');
+  cm.setOption('readOnly',false);cm.setValue(j.code);cm.focus();
+  $('mode').textContent=mode==='튜터'?'튜터 모드':'';$('runBtn').disabled=false;$('endBtn').disabled=false;
+  $('hintBtn').style.display=mode==='튜터'?'':'none';$('hintBtn').disabled=mode!=='튜터';
+  $('hints').innerHTML='';$('result').innerHTML='<div class="empty">코드를 실행하면 결과가 여기에 나옵니다.</div>';$('summary').textContent='';
+  $('fac').classList.add('hidden')};
+$('endBtn').onclick=async()=>{const j=await api('api/end',{});$('summary').textContent='기록됨: '+j.summary;clearInterval(tick);
+  cm.setOption('readOnly','nocursor');$('runBtn').disabled=$('hintBtn').disabled=true;$('endBtn').disabled=true};
+function showResult(r,solved){
+  if(r.status==='compile_error'){$('result').innerHTML=`<div class="verdict ce">컴파일 에러</div><pre class="ce">${esc(r.stderr)}</pre>`;return}
+  const head=solved?`<div class="verdict ok">맞았습니다!! (${r.n_tests}개 테스트 모두 통과)</div>`:`<div class="verdict bad">틀렸습니다 (${r.n_tests}개 중 ${r.n_pass}개 통과)</div>`;
+  const label={pass:'통과',wrong:'출력이 다름',timeout:'시간 초과',crash:'실행 중 오류'};
+  const rows=r.tests.map((t,i)=>`<tr><td>${i+1}</td><td><pre>${esc(t.input)||'(없음)'}</pre></td><td><pre>${esc(t.expected)}</pre></td><td><pre>${t.kind==='timeout'?'(시간 안에 끝나지 않음)':esc(t.actual)||'(출력 없음)'}</pre></td><td><span class="tag ${t.kind==='pass'?'pass':'fail'}">${label[t.kind]||'출력이 다름'}</span></td></tr>`).join('');
+  $('result').innerHTML=head+`<table><tr><th>#</th><th>입력</th><th>기대 출력</th><th>내 출력</th><th>결과</th></tr>${rows}</table>`}
+async function run(){if(busy||$('runBtn').disabled)return;busy=true;$('runBtn').disabled=true;$('runBtn').textContent='실행 중…';
+  try{const j=await api('api/run',{code:cm.getValue()});showResult(j.result,j.solved)}catch(e){alert(e.message)}
+  finally{busy=false;$('runBtn').disabled=false;$('runBtn').textContent='실행'}}
+$('runBtn').onclick=run;
+$('hintBtn').onclick=async()=>{if(busy)return;busy=true;$('hintBtn').disabled=true;$('runBtn').disabled=true;
+  const wait=document.createElement('div');wait.className='hcard';wait.innerHTML='<div class="loading"><span class="spin"></span>힌트를 준비하고 있어요…</div>';$('hints').prepend(wait);
+  try{const j=await api('api/hint',{code:cm.getValue()});wait.remove();const h=j.hint;
+    if(h.level&&h.level<level)$('hints').innerHTML='';level=h.level||level;
+    showResult(j.result,j.result.status==='pass');
+    const c=document.createElement('div');c.className='hcard l'+(h.level||1);
+    c.innerHTML=(h.level?`<span class="lv">${h.level}단계 힌트</span>`+(h.level===3?'<span class="note">가장 자세한 힌트입니다</span>':''):'')+`<div>${esc(h.text).replace(/\n/g,'<br>')}</div>`;
+    $('hints').prepend(c)}catch(e){wait.remove();alert(e.message)}
+  finally{busy=false;$('hintBtn').disabled=false;$('runBtn').disabled=false}};
+</script>
+</body>
+</html>"""

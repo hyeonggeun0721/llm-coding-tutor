@@ -35,3 +35,4 @@
 
 - 2026-11-14 김형근(Claude): 분류기를 clang 18 재학습 모델로 교체하면서 `experiments/study_screen/make_notebook.py`, `study_screen.ipynb`의 모델 폴더 주소만 바꿈(이완석 파일, 다른 부분은 그대로).
 - 2026-11-15 김형근(Claude): 엄격 유출 규칙을 `src/strict_leak.py`로 따로 만들어 `tutor.check_hint`에서 v4에 더함(`hint_checker.py`는 손대지 않음, v5로 합칠 때 참고). `experiments/study_screen/make_notebook.py`에 `strict_leak.py` 파일 한 줄과 apt-get update만 추가.
+- 2026-11-16 김형근(Claude): 웹 실험 화면 `src/study_web.py`, `src/study_static/`, `experiments/study_screen/test_study_web.py` 새로 만듦(김형근 담당). `study_ui.py`는 손대지 않고 `StudyController`를 그대로 씀. `make_notebook.py`에는 파일 한 줄과 웹 화면 셀만 추가.
