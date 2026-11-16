@@ -42,11 +42,14 @@ def run(T, read_sec=15):
         rs = check_hint(case, r["h3"]) if case else []
         r.update({"answer_line": case["line_no"] if case else None, "h3_reasons": rs, "h3_leak": is_leak(rs),
                   "prefetched": s.info.get("l3_prefetched", False), "gen_sec": s.info.get("l3_gen_sec"),
+                  "default": s.info.get("l3_default"),  # 3단계가 유형별 기본 힌트로 나갔으면 그 유형 (이완석 요청, 2026-11-16)
                   "repair_ok": bool(s.info.get("repair")), "repair_line": (s.info.get("repair") or [[None]])[0][0]})
         rows.append(r)
         print(f"\n===== {name} ({s.kind}) | 정답 줄 {r['answer_line']} | 숨은 수정 {r['repair_ok']} 줄 {r['repair_line']}")
         for lv in (1, 2, 3):
             print(f"[{lv}단계 {r[f'sec{lv}']}초] {r[f'h{lv}']}")
-        print(f"→ 3단계 검사기(v4+엄격): {'통과' if not rs else ', '.join(rs)} | 미리 만들기 {r['prefetched']} (만드는 데 {r['gen_sec']}초)")
+        print(f"→ 3단계 검사기(v4+엄격): {'통과' if not rs else ', '.join(rs)} | 미리 만들기 {r['prefetched']} (만드는 데 {r['gen_sec']}초)"
+              + (f" | 기본 힌트 사용: {r['default']}" if r['default'] else ""))
+    print(f"\n3단계 기본 힌트 사용 {sum(bool(r['default']) for r in rows)}/{len(rows)}: " + ", ".join(f"{r['state']}({r['default']})" for r in rows if r['default']))
     print("CHECK_JSON " + json.dumps(rows, ensure_ascii=False))
     return rows
