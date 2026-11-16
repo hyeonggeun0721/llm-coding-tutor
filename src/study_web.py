@@ -12,12 +12,12 @@ import io, json, os, re, threading, zipfile
 
 import study_ui
 
-LOCK = threading.Lock()
+LOCK = threading.Lock()  # 실행·힌트 요청은 한 번에 하나씩 (StudyController는 한 참가자용)
 # 코드 편집기(CodeMirror 5.65.16, MIT). src/study_static/에 파일이 있으면 그것을, 없으면(Colab) CDN 주소로 보낸다.
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "study_static")
 CDN = "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/"
 STATIC_CDN = {"codemirror.js": "codemirror.min.js", "codemirror.css": "codemirror.min.css",
-              "clike.js": "mode/clike/clike.min.js", "matchbrackets.js": "addon/edit/matchbrackets.min.js"}  # 실행·힌트 요청은 한 번에 하나씩 (StudyController는 한 참가자용)
+              "clike.js": "mode/clike/clike.min.js", "matchbrackets.js": "addon/edit/matchbrackets.min.js"}
 
 
 def run_payload(ctrl, run):
