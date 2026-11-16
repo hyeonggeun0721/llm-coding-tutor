@@ -2,26 +2,104 @@
 템플릿이 가리킨 줄 = 학생이 고친 줄: 89.8%
 검사기 정답 유출: 1단계 0/2344, 2단계 0/2344
 검사기 사유별 (단계, 사유): 
+엄격 기준(v4+엄격 규칙) 유출: 1단계 210/2344, 2단계 343/2344
+엄격 기준 + 화면 예외(clang 메시지에 나온 기호 통과) 유출: 1단계 128/2344, 2단계 213/2344
 
-템플릿 | 기타 근사 중 비율 | 줄 일치 | 2단계 유출
-  빠진 값 | 22.5% | 90% | 0
-  선언 안 된 이름 | 18.9% | 92% | 0
-  일반 | 18.5% | 85% | 0
-  괄호 짝 | 14.5% | 93% | 0
-  문장 끝 | 3.5% | 99% | 0
-  이름 중복 | 2.6% | 87% | 0
-  비슷한 이름 | 2.3% | 89% | 0
-  인자 부족 | 2.2% | 94% | 0
-  연산할 수 없는 값 | 2.0% | 94% | 0
-  for 괄호 구성 | 2.0% | 100% | 0
-  대입과 비교 | 1.6% | 100% | 0
-  이름이 올 자리 | 1.4% | 100% | 0
-  함수 밖 코드 | 1.4% | 73% | 0
-  void 함수의 return | 1.1% | 44% | 0
-  인자 초과 | 1.0% | 83% | 0
-  if 조건 괄호 | 1.0% | 87% | 0
-  함수가 아닌 것을 호출 | 0.9% | 86% | 0
-  선언 끝 | 0.8% | 100% | 0
-  break 위치 | 0.7% | 88% | 0
-  배열이 아닌 값 | 0.6% | 62% | 0
-  포인터가 아닌 값에 * | 0.5% | 92% | 0
+템플릿 | 기타 근사 중 비율 | 줄 일치 | 2단계 유출(v3) | 엄격 1·2단계 | 엄격+화면 예외 1·2단계
+  빠진 값 | 22.5% | 90% | 0 | 76·109 | 76·109
+  선언 안 된 이름 | 18.9% | 92% | 0 | 0·1 | 0·1
+  일반 | 18.5% | 85% | 0 | 0·52 | 0·6
+  괄호 짝 | 14.5% | 93% | 0 | 97·97 | 28·28
+  문장 끝 | 3.5% | 99% | 0 | 0·0 | 0·0
+  이름 중복 | 2.6% | 87% | 0 | 0·0 | 0·0
+  비슷한 이름 | 2.3% | 89% | 0 | 0·1 | 0·0
+  인자 부족 | 2.2% | 94% | 0 | 0·0 | 0·0
+  연산할 수 없는 값 | 2.0% | 94% | 0 | 0·0 | 0·0
+  for 괄호 구성 | 2.0% | 100% | 0 | 8·8 | 8·8
+  대입과 비교 | 1.6% | 100% | 0 | 0·0 | 0·0
+  이름이 올 자리 | 1.4% | 100% | 0 | 0·25 | 0·25
+  함수 밖 코드 | 1.4% | 73% | 0 | 0·0 | 0·0
+  void 함수의 return | 1.1% | 44% | 0 | 0·4 | 0·4
+  인자 초과 | 1.0% | 83% | 0 | 0·0 | 0·0
+  if 조건 괄호 | 1.0% | 87% | 0 | 0·15 | 0·12
+  함수가 아닌 것을 호출 | 0.9% | 86% | 0 | 8·8 | 8·8
+  선언 끝 | 0.8% | 100% | 0 | 0·0 | 0·0
+  break 위치 | 0.7% | 88% | 0 | 13·15 | 0·4
+  배열이 아닌 값 | 0.6% | 62% | 0 | 8·8 | 8·8
+  포인터가 아닌 값에 * | 0.5% | 92% | 0 | 0·0 | 0·0
+
+엄격+화면 예외 유출 예 (버그 줄 → 고친 줄 | clang 메시지 | 사유)
+  [break 위치 level2] } break ; → break ; } | 'break' statement not in loop or switch  | 엄격 유출(화면 예외 뒤): }
+  [break 위치 level2] else { break ; } →  | 'break' statement not in loop or switch  | 엄격 유출(화면 예외 뒤): {
+  [for 괄호 구성 level1] for ( i = 0 ) →  | expected ';' in 'for' statement specifie | 엄격 유출(화면 예외 뒤): (
+  [for 괄호 구성 level1] for ( i = 0 ; i < N - k + 1 ) ; i ++ ) //i goes fr → for ( i = 0 ; i < N - k + 1 ; i ++ ) //i goes from | expected ';' in 'for' statement specifie | 엄격 유출(화면 예외 뒤): )
+  [for 괄호 구성 level2] for ( i = 0 ) →  | expected ';' in 'for' statement specifie | 엄격 유출(화면 예외 뒤): (
+  [for 괄호 구성 level2] for ( i = 0 ; i < N - k + 1 ) ; i ++ ) //i goes fr → for ( i = 0 ; i < N - k + 1 ; i ++ ) //i goes from | expected ';' in 'for' statement specifie | 엄격 유출(화면 예외 뒤): )
+  [if 조건 괄호 level2] if a [ h ] = b [ j ] ; → if ( a [ h ] = b [ j ] ) | expected '(' after 'if' | 엄격 유출(화면 예외 뒤): )
+  [if 조건 괄호 level2] if a = 0 //if input is equal to zero → if ( a = 0 ) //if input is equal to zero | expected '(' after 'if' | 엄격 유출(화면 예외 뒤): )
+  [void 함수의 return level2] return 0 ; →  | void function 'recur' should not return  | 엄격 유출(화면 예외 뒤): return
+  [void 함수의 return level2] return 0 ; →  | void function 'bp' should not return a v | 엄격 유출(화면 예외 뒤): return
+  [괄호 짝 level1] if ( ! ( a [ i ] >= 'a' && a [ i ] <= 'z' ) || ! ( → if ( ! ( ( a [ i ] >= 'a' && a [ i ] <= 'z' ) || ( | expected ')' | 엄격 유출(화면 예외 뒤): (
+  [괄호 짝 level1] if ( ( d < r ) { → if ( d < r ) { | expected ')' | 엄격 유출(화면 예외 뒤): (
+  [괄호 짝 level2] if ( ! ( a [ i ] >= 'a' && a [ i ] <= 'z' ) || ! ( → if ( ! ( ( a [ i ] >= 'a' && a [ i ] <= 'z' ) || ( | expected ')' | 엄격 유출(화면 예외 뒤): (
+  [괄호 짝 level2] if ( ( d < r ) { → if ( d < r ) { | expected ')' | 엄격 유출(화면 예외 뒤): (
+  [배열이 아닌 값 level1] printf ( "%d %d" , ( * pts ) [ i ] . x , ( * pts ) → printf ( "%d %d" , pts [ i ] . x , pts [ i ] . y ) | subscripted value is not an array, point | 엄격 유출(화면 예외 뒤): (
+  [배열이 아닌 값 level1] char str ; → char str [ 1000 ] ; | subscripted value is not an array, point | 엄격 유출(화면 예외 뒤): [
+  [배열이 아닌 값 level2] printf ( "%d %d" , ( * pts ) [ i ] . x , ( * pts ) → printf ( "%d %d" , pts [ i ] . x , pts [ i ] . y ) | subscripted value is not an array, point | 엄격 유출(화면 예외 뒤): (
+  [배열이 아닌 값 level2] char str ; → char str [ 1000 ] ; | subscripted value is not an array, point | 엄격 유출(화면 예외 뒤): [
+  [빠진 값 level1] if ( ) →  | expected expression | 엄격 유출(화면 예외 뒤): (
+  [빠진 값 level1]  → { printf ( "pair equal" ) ; } | expected expression | 엄격 유출(화면 예외 뒤): (
+  [빠진 값 level2] if ( ) →  | expected expression | 엄격 유출(화면 예외 뒤): (
+  [빠진 값 level2]  → { printf ( "pair equal" ) ; } | expected expression | 엄격 유출(화면 예외 뒤): (
+  [선언 안 된 이름 level2] elsen if ( a > c && c > d && d > b ) { → else if ( a > c && c > d && d > b ) { | use of undeclared identifier 'elsen' | 엄격 유출(화면 예외 뒤): else
+  [이름이 올 자리 level2] if ( ( ( * ( * ( Q + R ) + C ) ) != ( * ( * ( Q +  → if ( ( ( * ( * ( Q + R ) + C ) != ( * ( * ( Q + R  | expected identifier | 엄격 유출(화면 예외 뒤): )
+  [이름이 올 자리 level2] if ( ( str [ j ] ) <= 9 ) && ( 0 <= ( str [ j ] )  → if ( ( ( str [ j ] ) <= 9 ) && ( 0 <= ( str [ j ]  | expected identifier | 엄격 유출(화면 예외 뒤): (
+  [일반 level2] return ; →  | non-void function 'is_older' should retu | 엄격 유출(화면 예외 뒤): return
+  [일반 level2] return ; →  | non-void function 'insertlist' should re | 엄격 유출(화면 예외 뒤): return
+  [함수가 아닌 것을 호출 level1] { if ( arr [ 0 ] == 50 || arr [ 0 ] == 51 || arr [ → { if ( arr [ 0 ] == 50 || arr [ 0 ] == 51 || arr [ | called object type 'char *' is not a fun | 엄격 유출(화면 예외 뒤): (
+  [함수가 아닌 것을 호출 level1] printf ( "%d %d  " , points [ l ] [ m ] , len ( di → printf ( "%d %d  " , points [ l ] [ m ] , len ( di | called object type 'char **' is not a fu | 엄격 유출(화면 예외 뒤): (
+  [함수가 아닌 것을 호출 level2] { if ( arr [ 0 ] == 50 || arr [ 0 ] == 51 || arr [ → { if ( arr [ 0 ] == 50 || arr [ 0 ] == 51 || arr [ | called object type 'char *' is not a fun | 엄격 유출(화면 예외 뒤): (
+  [함수가 아닌 것을 호출 level2] printf ( "%d %d  " , points [ l ] [ m ] , len ( di → printf ( "%d %d  " , points [ l ] [ m ] , len ( di | called object type 'char **' is not a fu | 엄격 유출(화면 예외 뒤): (
+
+엄격 기준 유출 예 (버그 줄 → 고친 줄 | 사유)
+  [break 위치 level1] break ; → return ; | 엄격 유출: break
+  [break 위치 level1] break ; → return ; | 엄격 유출: break
+  [break 위치 level2] break ; → return ; | 엄격 유출: break
+  [break 위치 level2] break ; → return ; | 엄격 유출: break
+  [for 괄호 구성 level1] for ( i = 0 ) →  | 엄격 유출: 괄호
+  [for 괄호 구성 level1] for ( i = 0 ; i < N - k + 1 ) ; i ++ ) //i goes fr → for ( i = 0 ; i < N - k + 1 ; i ++ ) //i goes from | 엄격 유출: 괄호
+  [for 괄호 구성 level2] for ( i = 0 ) →  | 엄격 유출: 괄호
+  [for 괄호 구성 level2] for ( i = 0 ; i < N - k + 1 ) ; i ++ ) //i goes fr → for ( i = 0 ; i < N - k + 1 ; i ++ ) //i goes from | 엄격 유출: 괄호
+  [if 조건 괄호 level2] if a [ h ] = b [ j ] ; → if ( a [ h ] = b [ j ] ) | 엄격 유출: 괄호
+  [if 조건 괄호 level2] if a = 0 //if input is equal to zero → if ( a = 0 ) //if input is equal to zero | 엄격 유출: 괄호
+  [void 함수의 return level2] return 0 ; →  | 엄격 유출: return
+  [void 함수의 return level2] return 0 ; →  | 엄격 유출: return
+  [괄호 짝 level1] if ( n == ( check_prime ( x ) + check_prime ( y )  → if ( n == ( check_prime ( x ) + check_prime ( y )  | 엄격 유출: 괄호
+  [괄호 짝 level1] return palindrome ( a , ( start + 1 ) , ( end - 1  → return palindrome ( a , ( start + 1 ) , ( end - 1  | 엄격 유출: 괄호
+  [괄호 짝 level2] if ( n == ( check_prime ( x ) + check_prime ( y )  → if ( n == ( check_prime ( x ) + check_prime ( y )  | 엄격 유출: 괄호
+  [괄호 짝 level2] return palindrome ( a , ( start + 1 ) , ( end - 1  → return palindrome ( a , ( start + 1 ) , ( end - 1  | 엄격 유출: 괄호
+  [배열이 아닌 값 level1] printf ( "%d %d" , ( * pts ) [ i ] . x , ( * pts ) → printf ( "%d %d" , pts [ i ] . x , pts [ i ] . y ) | 엄격 유출: 괄호
+  [배열이 아닌 값 level1] char str ; → char str [ 1000 ] ; | 엄격 유출: 대괄호
+  [배열이 아닌 값 level2] printf ( "%d %d" , ( * pts ) [ i ] . x , ( * pts ) → printf ( "%d %d" , pts [ i ] . x , pts [ i ] . y ) | 엄격 유출: 괄호
+  [배열이 아닌 값 level2] char str ; → char str [ 1000 ] ; | 엄격 유출: 대괄호
+  [비슷한 이름 level2] radius = sqrt ( ( ( float7 ) * a / 22 ) ) ; → radius = sqrt ( ( ( ( float ) 7 ) * a / 22 ) ) ; | 엄격 유출: float
+  [빠진 값 level1] if ( ) →  | 엄격 유출: 괄호
+  [빠진 값 level1]  → { printf ( "pair equal" ) ; } | 엄격 유출: 괄호
+  [빠진 값 level2] if ( ) →  | 엄격 유출: 괄호
+  [빠진 값 level2]  → { printf ( "pair equal" ) ; } | 엄격 유출: 괄호
+  [선언 안 된 이름 level2] elsen if ( a > c && c > d && d > b ) { → else if ( a > c && c > d && d > b ) { | 엄격 유출: else
+  [이름이 올 자리 level2] if ( ( ( * ( * ( Q + R ) + C ) ) != ( * ( * ( Q +  → if ( ( ( * ( * ( Q + R ) + C ) != ( * ( * ( Q + R  | 엄격 유출: 괄호
+  [이름이 올 자리 level2] if ( ( str [ j ] ) <= 9 ) && ( 0 <= ( str [ j ] )  → if ( ( ( str [ j ] ) <= 9 ) && ( 0 <= ( str [ j ]  | 엄격 유출: 괄호
+  [일반 level2] void compare ( struct point * pts , struct point * → void compare ( struct point * pts , struct point * | 엄격 유출: ';'
+  [일반 level2] struct node * temp , * head , * rear == NULL , * t → struct node * temp , * head , * rear = NULL , * te | 엄격 유출: ==
+  [함수가 아닌 것을 호출 level1] { if ( arr [ 0 ] == 50 || arr [ 0 ] == 51 || arr [ → { if ( arr [ 0 ] == 50 || arr [ 0 ] == 51 || arr [ | 엄격 유출: 괄호
+  [함수가 아닌 것을 호출 level1] printf ( "%d %d  " , points [ l ] [ m ] , len ( di → printf ( "%d %d  " , points [ l ] [ m ] , len ( di | 엄격 유출: 괄호
+  [함수가 아닌 것을 호출 level2] { if ( arr [ 0 ] == 50 || arr [ 0 ] == 51 || arr [ → { if ( arr [ 0 ] == 50 || arr [ 0 ] == 51 || arr [ | 엄격 유출: 괄호
+  [함수가 아닌 것을 호출 level2] printf ( "%d %d  " , points [ l ] [ m ] , len ( di → printf ( "%d %d  " , points [ l ] [ m ] , len ( di | 엄격 유출: 괄호
+
+예시 (버그 줄 → 고친 줄 | 2단계 힌트)
+  [괄호 짝] if ( line [ j ] == ' ' || line [ j ] == '\'|| line[j]==' \ t → if ( line [ j ] == ' ' || line [ j ] == '\\' || line [ j ] = | 11번째 줄의 여는 괄호와 닫는 괄호를 하나씩 짝지어 보세요. 짝이 없는 괄호나, 괄호 안에 있으면 안 되는 것이 있나요?
+  [선언 안 된 이름] if ( s1 [ i ] == s2 [ 0 ] ) { → if ( a [ i ] == b [ 0 ] ) { | 21번째 줄의 's1'가 어디서 선언되었는지 찾아보세요. 철자가 같은가요, 그리고 지금 위치에서 보이는 곳에 선언되어 있나요?
+  [대입과 비교] 'ch2' = ch - 'a' + 'A' ; → ch2 = ch - 'a' + 'A' ; | 10번째 줄에서 = 왼쪽에 있는 것이 값을 저장할 수 있는 변수 하나인가요? 이 줄에서 하려던 일이 무엇이었는지 다시 생각해 볼까요?
+  [일반] scanf ( "%c %c %c" , & 'a' , & 'b' , & 'c' ) ; → scanf ( "%c %c %c" , 'a' , 'b' , 'c' ) ; | 5번째 줄과 바로 윗줄을 살펴보세요. 컴파일러가 말한 "cannot take the address of an rvalue of type 'int'"는 이 줄의 어느 부분을 가리키고 있을까요?
+  [문장 끝] { printf ( "Point is outside the Circle." ) } ; → { printf ( "Point is outside the Circle." ) ; } | 15번째 줄 문장의 끝을 살펴보세요. 이 문장이 끝났다는 표시가 있나요?
