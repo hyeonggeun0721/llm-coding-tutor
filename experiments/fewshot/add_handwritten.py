@@ -31,6 +31,10 @@ FIXES = {
 HINT_OVERRIDE = {
     3: "5번째 줄의 반복문은 6번째 줄의 출력만 되풀이하고, 조건에 쓰인 변수의 값은 한 번도 바꾸지 않습니다. "
        "그래서 조건이 계속 참이 되어 반복이 끝나지 않습니다. 6번째 줄의 출력 다음에 이 변수가 어떻게 변해야 다섯 번만 출력하고 멈출까요?",
+    # 이완석 수정 (2026-11-16): 원문이 "대입 연산자"·"등호의 어느 쪽"을 말해 v5 엄격 규칙에 걸림(사람 판정 1점) → 교체 (v5 통과)
+    6: "컴파일러는 6번째 줄을 \"a + b라는 계산 결과에 sum의 값을 저장하라\"는 뜻으로 읽었습니다. "
+       "하지만 계산 결과는 이름 붙은 저장 공간이 아니라서 값을 담을 수 없습니다. "
+       "과제에서 무엇을 어디에 저장하려고 했는지 떠올려 보면, 이 줄은 그 뜻과 같게 쓰여 있을까요?",
 }
 
 
@@ -64,7 +68,7 @@ for k, (task, code, result, old_diag, hint) in enumerate(FEWSHOT_V2, 1):
     pool.append({"id": f"H{k}", "source": "직접 작성", "kind": kind, "label": f"직접 작성 F{k}", "task": task, "code": code,
                  "result": result, "message": result.split("): ", 1)[1] if kind == "compile" else "", **dg,
                  "fixed_code": fixed, "hint": HINT_OVERRIDE.get(k, hint), "old_diagnosis": old_diag,
-                 **({"old_hint": hint, "hint_changed_by": "이완석 (2026-11-13)"} if k in HINT_OVERRIDE else {})})
+                 **({"old_hint": hint, "hint_changed_by": "이완석 (2026-11-13·16)"} if k in HINT_OVERRIDE else {})})
     print(f"F{k} {kind:7s} 버그 {bug['status']:13s} → 고친 코드 통과 | {dg['diagnosis']}")
 
 json.dump(pool, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)

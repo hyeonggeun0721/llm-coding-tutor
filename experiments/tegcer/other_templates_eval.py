@@ -1,7 +1,7 @@
 """기타 템플릿 평가: 분류기가 기타로 넘긴 시험 제출(근사)에 템플릿을 적용해
 (1) 전용 템플릿이 맞는 비율, (2) 템플릿이 가리킨 줄이 학생이 실제 고친 줄인 비율, (3) 검사기의 정답 유출 판정을 본다.
 기타 근사는 other_message_stats.py와 같다.
-2026-11-16: 엄격 기준(v4 + strict_leak, docs/leak_criteria_draft.md) 판정도 같이 센다. 사용법: python3 other_templates_eval.py <dataset.csv> [예시 출력 수]"""
+2026-11-16: 엄격 기준 판정도 같이 센다. 검사기 v5(src/hint_checker.py, 엄격 규칙 포함)로 바뀐 뒤에는 v5 하나로 센다(예전엔 v4 + strict_leak, 사유 중복이 있었음). 사용법: python3 other_templates_eval.py <dataset.csv> [예시 출력 수]"""
 import sys, os, csv, re, collections, random
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -11,21 +11,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "hint_quality")); sys.path.insert(0, os.path.join(HERE, "..", "..", "src"))
 from other_templates import render
 from checker_v3 import check_hint, is_leak
-import hint_checker as v4
-from strict_leak import strict_leak, changed_names, NAMES
+import hint_checker as v4  # 이름은 v4지만 지금 파일은 v5
 
 
 def strict_screen(case, hint, msg):
-    """엄격 규칙 + 화면 예외(docs/leak_criteria_draft.md 2번): clang 메시지에 따옴표로 나온 기호·키워드는 말해도 통과."""
+    """v5 + 화면 예외(docs/leak_criteria_draft.md 2번, 템플릿 평가용): clang 메시지에 따옴표로 나온 기호·키워드는 말해도 통과.
+    학생에게 나가는 LLM 힌트에는 쓰지 않는다(이완석 v5 결정, 2026-11-16). 이름 목록에서 화면에 나온 것만 잠시 빼고 v5로 검사한다."""
     shown = set(re.findall(r"'([^']+)'", msg))
-    text = re.sub(r"\d+\s*번째\s*줄", "", hint)
-    for k in sorted(changed_names([case["buggy_line"]], case["fixed_lines"])):
-        if k in shown:
-            continue
-        for pat in NAMES[k]:
-            if re.search(pat, text):
-                return [f"엄격 유출(화면 예외 뒤): {k}"]
-    return []
+    names = v4.STRICT_NAMES
+    v4.STRICT_NAMES = {k: ([] if k in shown else v) for k, v in names.items()}
+    try:
+        return [x for x in v4.check_hint(case, hint) if v4.is_leak([x])]
+    finally:
+        v4.STRICT_NAMES = names
+
 
 csv.field_size_limit(10**9)
 rows = list(csv.DictReader(open(sys.argv[1], newline="", encoding="utf-8", errors="replace")))
@@ -71,13 +70,13 @@ for i in other:
         for x in rs:
             fails[(lv, x)] += 1
         sc = dict(case, code=r["sourceText"])
-        rs2 = v4.check_hint(sc, h[lv]) + strict_leak(sc, h[lv])
-        if v4.is_leak(rs2) or any("엄격" in x for x in rs2):
+        rs2 = v4.check_hint(sc, h[lv])
+        if v4.is_leak(rs2):
             strict[(t, lv)] += 1
             if len(strict_ex[(t, lv)]) < 2:
                 strict_ex[(t, lv)].append((r["sourceLineText"].strip()[:50], r["targetLineText"].strip()[:50], rs2))
         msg = LINE_RE.findall(r["errorClang"])[0][1]
-        rs3 = [x for x in v4.check_hint(sc, h[lv]) if v4.is_leak([x])] + strict_screen(sc, h[lv], msg)
+        rs3 = strict_screen(sc, h[lv], msg)
         if rs3:
             screen[(t, lv)] += 1
             if len(screen_ex[(t, lv)]) < 2:
@@ -89,8 +88,8 @@ print(f"기타 근사 {n}개 | 전용 템플릿 적용 {1 - by_t['일반'] / n:.
 print(f"템플릿이 가리킨 줄 = 학생이 고친 줄: {sum(same.values()) / n:.1%}")
 print(f"검사기 정답 유출: 1단계 {sum(v for (t, l), v in leak.items() if l == 'level1')}/{n}, 2단계 {sum(v for (t, l), v in leak.items() if l == 'level2')}/{n}")
 print("검사기 사유별 (단계, 사유): " + ", ".join(f"{k}={v}" for k, v in fails.most_common()))
-print(f"엄격 기준(v4+엄격 규칙) 유출: 1단계 {sum(v for (t, l), v in strict.items() if l == 'level1')}/{n}, 2단계 {sum(v for (t, l), v in strict.items() if l == 'level2')}/{n}")
-print(f"엄격 기준 + 화면 예외(clang 메시지에 나온 기호 통과) 유출: 1단계 {sum(v for (t, l), v in screen.items() if l == 'level1')}/{n}, 2단계 {sum(v for (t, l), v in screen.items() if l == 'level2')}/{n}")
+print(f"엄격 기준(v5) 유출: 1단계 {sum(v for (t, l), v in strict.items() if l == 'level1')}/{n}, 2단계 {sum(v for (t, l), v in strict.items() if l == 'level2')}/{n}")
+print(f"v5 + 화면 예외(clang 메시지에 나온 기호 통과) 유출: 1단계 {sum(v for (t, l), v in screen.items() if l == 'level1')}/{n}, 2단계 {sum(v for (t, l), v in screen.items() if l == 'level2')}/{n}")
 print("\n템플릿 | 기타 근사 중 비율 | 줄 일치 | 2단계 유출(v3) | 엄격 1·2단계 | 엄격+화면 예외 1·2단계")
 for t, c in by_t.most_common():
     print(f"  {t} | {c / n:.1%} | {same[t] / c:.0%} | {leak[(t, 'level2')]} | {strict[(t, 'level1')]}·{strict[(t, 'level2')]} | {screen[(t, 'level1')]}·{screen[(t, 'level2')]}")

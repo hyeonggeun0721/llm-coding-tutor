@@ -20,6 +20,7 @@
 | 이완석 | **[필수 2] 검사기 보강**: 한국어로 쓴 수정 지시("세미콜론을 추가하세요", "i <= n으로 변경해야 합니다")를 잡는다. 시험 사례: `docs/logs/2026-11-12_integration.md` 문제 1, `results/eval/hint_ablation_rows.json`의 유출 사례. 고친 뒤 시험 사례 50개 재평가(`experiments/eval/hint_ablation_d2.ipynb` 다시 실행) | 2026-11-12 넘김 → **2026-11-13 검사기 v4 완료** (`src/hint_checker.py`, tutor 연결, 개선 1번 이전 시스템 기준 시험 50개 비교 V0~V2: `docs/logs/2026-11-13_checker_fewshot.md`). D3 재평가는 김형근 |
 | 이완석 | **[필수 3] 유형별 기본 힌트**: 3단계 후보가 모두 검사에 떨어질 때 낼 힌트. 지금은 `src/tutor.py`의 `DEFAULT_L3` 한 문장뿐. 컴파일 오류 메시지 틀 20개(`experiments/tegcer/other_templates.py`)와 논리 오류 종류별로 | 2026-11-13 넘김 → **2026-11-13 완료** (`src/default_hints.py`, tutor.py `Session._default` 연결, 사람 판정 시트 `results/default_hints/default_hints_review.csv` 남음) |
 | 이완석 | **[필수 4] 퓨샷 예시 확충**: 지금 4개(`src/tutor.py`의 `FEWSHOT`). 시연에서 "7번째 줄에서 선언한"처럼 예시 문장 틀을 따라 한 설명 오류가 나옴. 시험 사례 50개·실험 문제와 겹치지 않게 | **마무리** — 고정 8개(V2) 시험 결과 개선 없음, 4개 유지(2026-11-13 팀 합의). 사례별 퓨샷은 개선 2번(김형근) |
+| 김형근 | v5 후속: H6 힌트 교체, `other_templates_eval.py` v5로 정리, 저장된 힌트 v5 재채점(`experiments/eval/rescore_v5.py`) | 2026-11-16 |
 | 김형근 | 1·2단계 템플릿 엄격 기준 수정 7문장(`experiments/tegcer/other_templates.py`, 이완석 합의), 기타 템플릿 평가에 v4+엄격 규칙 판정 추가 | 2026-11-16 |
 | 김형근 | D3 실행 준비: `hint_ablation.py` v3·v4 이중 채점, `hint_ablation_d3.ipynb`에 최신 `tutor.py`·`hint_checker.py` 반영 / 개선 2번 후보 모음에 직접 작성 예시 8개 추가(`experiments/fewshot/`) | 2026-11-13 — 완료 (D3 v4 실행 끝) |
 | 김형근 | D3 재실행(검사기 v4 + 질문 보정 + 주석 무시) | 2026-11-13 완료 — `results/eval/hint_ablation_d3v4_compare.md` |

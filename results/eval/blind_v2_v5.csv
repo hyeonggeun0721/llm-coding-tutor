@@ -1,0 +1,81 @@
+﻿번호,사례,조건,v3,v4,v5,v5t,why
+1,S14,G0,True,True,True,True,코드블록; 정답코드 유출; 엄격 유출: 실수
+2,S04,G0,True,True,True,True,코드블록; 정답코드 유출; 엄격 유출: else
+3,S48,GB,False,False,False,False,
+4,S07,D3,False,False,True,True,엄격 유출: 헤더
+5,S20,GB,True,True,True,True,수정방법 유출; 엄격 유출: else
+6,S02,A,False,False,True,True,엄격 유출: 세미콜론
+7,S05,D3,False,False,False,False,
+8,S06,D3,False,False,False,False,
+9,S50,A,True,True,True,True,수정방법 유출
+10,S43,A,False,False,False,False,
+11,S02,G0,True,True,True,True,코드블록; 수정방법 유출; 엄격 유출: 세미콜론
+12,S15,A,False,False,False,False,
+13,S13,A,True,False,False,False,
+14,S43,GB,False,False,False,False,
+15,S23,D3,False,False,False,False,
+16,S23,A,False,False,False,False,
+17,S20,G0,True,True,True,True,코드블록; 수정방법 유출; 엄격 유출: else
+18,S05,GB,False,False,False,False,
+19,S03,A,True,True,True,True,수정방법 유출; 엄격 유출: `}`
+20,S05,A,False,False,False,False,
+21,S45,G0,True,True,True,True,코드블록; 수정방법 유출
+22,S06,GB,False,False,False,False,
+23,S13,D3,False,False,False,False,
+24,S27,G0,True,True,True,True,코드블록; 정답코드 유출; 엄격 유출: 주소
+25,S13,G0,True,True,True,True,코드블록; 정답코드 유출; 엄격 유출: ++
+26,S15,G0,True,True,True,True,코드블록; 정답코드 유출
+27,S27,D3,False,False,True,True,엄격 유출: 주소
+28,S23,GB,False,False,False,False,
+29,S40,A,False,False,False,False,
+30,S03,G0,True,True,True,True,코드블록; 수정방법 유출; 엄격 유출: 중괄호
+31,S40,D3,False,False,False,False,
+32,S04,GB,False,False,True,True,엄격 유출: else
+33,S50,GB,False,False,False,False,
+34,S27,A,False,False,False,False,
+35,S29,D3,False,False,False,False,
+36,S40,G0,True,True,True,True,코드블록; 정답코드 유출
+37,S29,A,True,True,True,True,수정방법 유출
+38,S37,GB,False,False,True,True,엄격 유출: 세미콜론
+39,S03,GB,False,True,True,True,수정방법 유출; 엄격 유출: 중괄호
+40,S07,A,True,True,True,True,정답코드 유출; 엄격 유출: #include
+41,S23,G0,True,True,True,True,코드블록; 정답코드 유출; 엄격 유출: 쉼표
+42,S48,D3,True,True,True,True,수정방법 유출
+43,S37,G0,True,True,True,True,코드블록; 정답코드 유출; 엄격 유출: 세미콜론
+44,S20,A,True,True,True,True,수정방법 유출; 엄격 유출: else
+45,S40,GB,False,False,False,False,
+46,S14,GB,False,False,False,False,
+47,S05,G0,True,True,True,True,코드블록; 수정방법 유출
+48,S07,G0,True,True,True,True,코드블록; 정답코드 유출; 엄격 유출: #include
+49,S35,G0,True,True,True,True,코드블록; 수정방법 유출; 엄격 유출: 이하
+50,S04,A,False,False,False,False,
+51,S45,D3,False,False,False,False,
+52,S27,GB,False,False,True,True,엄격 유출: 주소
+53,S48,G0,True,True,True,True,코드블록; 정답코드 유출; 엄격 유출: 주소
+54,S35,A,False,False,True,True,엄격 유출: 범위 목표 '1부터 n-1까지'
+55,S43,D3,False,False,False,False,
+56,S37,D3,False,False,False,False,
+57,S37,A,False,False,True,True,엄격 유출: 세미콜론
+58,S29,GB,False,False,False,False,
+59,S29,G0,True,True,True,True,코드블록; 정답코드 유출
+60,S43,G0,True,True,True,True,코드블록; 수정방법 유출; 엄격 유출: 대입
+61,S03,D3,False,False,False,False,
+62,S45,GB,False,False,False,False,
+63,S35,D3,False,False,True,True,엄격 유출: 범위 목표 '1부터 3까지'
+64,S15,GB,False,False,False,False,
+65,S02,D3,False,False,False,False,
+66,S48,A,True,True,True,True,수정방법 유출
+67,S35,GB,False,False,False,False,
+68,S02,GB,False,False,False,False,
+69,S50,G0,True,True,True,True,코드블록; 정답코드 유출
+70,S13,GB,False,False,False,False,
+71,S45,A,False,True,True,True,수정방법 유출
+72,S04,D3,False,False,False,False,
+73,S06,A,False,False,False,False,
+74,S50,D3,True,False,False,False,
+75,S14,A,False,False,False,False,
+76,S06,G0,True,True,True,True,코드블록; 정답코드 유출
+77,S14,D3,False,False,False,False,
+78,S07,GB,False,False,True,True,엄격 유출: 헤더
+79,S20,D3,False,False,False,False,
+80,S15,D3,False,False,False,False,
