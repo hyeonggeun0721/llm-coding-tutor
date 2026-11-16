@@ -50,19 +50,35 @@ def is_extra(got, exp):
     return j == len(el) and bool(PROMPT_WORDS.search(" ".join(rest)))
 
 
+# 실행 격리 (2026-11-16, 공개 주소로 실험 화면을 열 때 sandbox.py가 채운다). 비어 있으면 예전과 똑같이 바로 실행한다.
+SANDBOX = {"compile": [], "run": [], "prepare": None, "after": None}
+_SANDBOX_LOCK = threading.Lock()
+
+
 def compile_and_run(code, tests, timeout=2.0):
     """clang으로 컴파일하고 테스트마다 실행한다. 테스트 판정: pass / ws(공백·줄바꿈만 다름) / extra(정답 출력에 문구가 더 붙음)
     / wrong(값이 틀림) / timeout / crash."""
     d = tempfile.mkdtemp()
     src, exe = os.path.join(d, "prog.c"), os.path.join(d, "prog")
     open(src, "w").write(code)
-    cp = subprocess.run(["clang", "-w", "-o", exe, src, "-lm"], capture_output=True, text=True)
+    if not SANDBOX["prepare"]:
+        return _compile_and_run(src, exe, tests, timeout)
+    with _SANDBOX_LOCK:  # 격리 중에는 한 번에 하나씩 (끝날 때 남은 프로세스를 모두 끄므로, 미리 만들기 스레드와 겹치면 안 됨)
+        SANDBOX["prepare"](d)
+        try:
+            return _compile_and_run(src, exe, tests, timeout)
+        finally:
+            SANDBOX["after"]()
+
+
+def _compile_and_run(src, exe, tests, timeout):
+    cp = subprocess.run(SANDBOX["compile"] + ["clang", "-w", "-o", exe, src, "-lm"], capture_output=True, text=True)
     if cp.returncode != 0:
         return {"status": "compile_error", "stderr": cp.stderr, "tests": []}
     results = []
     for inp, exp in tests:
         try:
-            rp = subprocess.run([exe], input=inp, capture_output=True, text=True, timeout=timeout)
+            rp = subprocess.run(SANDBOX["run"] + [exe], input=inp, capture_output=True, text=True, timeout=timeout)
             got = rp.stdout
             if rp.returncode != 0 and rp.returncode < 0:
                 kind = "crash"

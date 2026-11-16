@@ -37,3 +37,4 @@
 - 2026-11-15 김형근(Claude): 엄격 유출 규칙을 `src/strict_leak.py`로 따로 만들어 `tutor.check_hint`에서 v4에 더함(`hint_checker.py`는 손대지 않음, v5로 합칠 때 참고). `experiments/study_screen/make_notebook.py`에 `strict_leak.py` 파일 한 줄과 apt-get update만 추가.
 - 2026-11-16 김형근(Claude): 웹 실험 화면 `src/study_web.py`, `src/study_static/`, `experiments/study_screen/test_study_web.py` 새로 만듦(김형근 담당). `study_ui.py`는 손대지 않고 `StudyController`를 그대로 씀. `make_notebook.py`에는 파일 한 줄과 웹 화면 셀만 추가.
 - 2026-11-16 김형근(Claude): `study_web.py`에 공개 터널(cloudflared)+비밀 키 추가, 노트북 웹 화면 셀을 `study_web.tunnel`로 바꿈.
+- 2026-11-16 김형근(Claude): 실험 화면 비밀번호 로그인·실행 격리 `src/sandbox.py` 새로 만듦. 공용 `src/tutor.py`의 `compile_and_run`에 `SANDBOX` 훅만 추가(기본값 비어 있어 기존 동작 그대로).

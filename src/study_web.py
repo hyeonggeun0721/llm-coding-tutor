@@ -33,26 +33,47 @@ def next_phase(phase):
     return study_ui.PHASES[i + 1] if i + 1 < len(study_ui.PHASES) else None
 
 
-def create_app(ctrl, assignment, key=None):
-    """key가 있으면 주소에 ?k=<key>를 붙여 처음 들어온 브라우저만 쓸 수 있다(쿠키로 기억). 공개 터널용."""
-    from flask import Flask, jsonify, request, send_file, Response, redirect, g
+MAX_TRIES = 5  # 비밀번호를 이만큼 틀리면 잠근다 (터널을 다시 켜면 풀림)
+
+
+def create_app(ctrl, assignment, password=None):
+    """password가 있으면 첫 화면에서 비밀번호를 받는다. 맞히면 그 브라우저에 무작위 로그인 쿠키를 준다(비밀번호 자체는 저장 안 함).
+    5번 틀리면 이 서버는 더 이상 로그인을 받지 않는다."""
+    import hashlib, hmac, secrets
+    from flask import Flask, jsonify, request, send_file, Response, redirect
     app = Flask(__name__, static_folder=None)
 
-    if key:
-        @app.before_request
-        def check_key():
-            if request.cookies.get("study_key") == key:
-                return None
-            if request.args.get("k") == key:
-                g.set_key = True
-                return None
-            return Response("접근 키가 필요합니다. 노트북에 나온 주소 전체(?k=... 포함)로 들어오세요.", status=403,
-                            mimetype="text/plain; charset=utf-8")
+    if password:
+        pw_hash = hashlib.sha256(password.encode()).digest()
+        tokens, state = set(), {"fails": 0}
 
-        @app.after_request
-        def remember_key(resp):
-            if g.get("set_key"):
-                resp.set_cookie("study_key", key, httponly=True, secure=True, samesite="Lax")
+        def login_page(msg=""):
+            return Response(LOGIN.replace("__MSG__", msg), mimetype="text/html", status=401 if msg else 200)
+
+        @app.before_request
+        def check_login():
+            if request.cookies.get("study_session") in tokens:
+                return None
+            if request.path == "/login" and request.method == "POST":
+                return None
+            if request.path.startswith("/api/"):
+                return jsonify(error="로그인이 필요합니다. 새로고침 후 비밀번호를 넣으세요."), 401
+            return login_page()
+
+        @app.post("/login")
+        def login():
+            if state["fails"] >= MAX_TRIES:
+                return login_page("비밀번호를 여러 번 틀려 잠겼습니다. 노트북에서 터널을 다시 켜세요.")
+            given = hashlib.sha256(request.form.get("pw", "").encode()).digest()
+            if not hmac.compare_digest(given, pw_hash):
+                state["fails"] += 1
+                left = MAX_TRIES - state["fails"]
+                return login_page(f"비밀번호가 틀렸습니다. 남은 기회 {left}번." if left else "비밀번호를 여러 번 틀려 잠겼습니다. 노트북에서 터널을 다시 켜세요.")
+            tok = secrets.token_urlsafe(32)
+            tokens.add(tok)
+            resp = redirect("/")
+            resp.set_cookie("study_session", tok, httponly=True, secure=request.is_secure or request.headers.get("X-Forwarded-Proto") == "https",
+                            samesite="Lax")
             return resp
 
     def elapsed():
@@ -135,12 +156,12 @@ def create_app(ctrl, assignment, key=None):
     return app
 
 
-def launch(ctrl, assignment, port=8000, show=True, key=None):
+def launch(ctrl, assignment, port=8000, show=True, password=None):
     """Colab: 백그라운드로 서버를 띄우고 새 탭 링크를 보여 준다.
     다시 실행하면(파일을 고친 뒤 importlib.reload 포함) 서버는 그대로 두고 화면 코드만 새것으로 바꾼다."""
     import builtins, logging
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
-    app = create_app(ctrl, assignment, key=key)
+    app = create_app(ctrl, assignment, password=password)
     servers = builtins.__dict__.setdefault("_study_web_servers", {})  # reload해도 남도록 모듈 밖에 둔다
     if port in servers:
         servers[port]["app"] = app
@@ -162,13 +183,40 @@ def launch(ctrl, assignment, port=8000, show=True, key=None):
 TUNNEL = {}
 
 
-def tunnel(ctrl, assignment, port=8000):
+def get_password():
+    """비밀번호를 읽는 곳 (먼저 찾은 것 사용). 노트북·GitHub에는 절대 적지 않는다.
+    1) Colab 왼쪽 열쇠(🔑 보안 비밀)의 STUDY_PASSWORD  2) 환경 변수 STUDY_PASSWORD  3) 현재 폴더 .env 파일의 STUDY_PASSWORD=...
+    4) 모두 없으면 입력 칸(getpass, 화면에 안 보임)."""
+    try:
+        from google.colab import userdata
+        pw = userdata.get("STUDY_PASSWORD")
+        if pw:
+            return pw
+    except Exception:
+        pass
+    if os.environ.get("STUDY_PASSWORD"):
+        return os.environ["STUDY_PASSWORD"]
+    if os.path.exists(".env"):
+        for line in open(".env", encoding="utf-8"):
+            k, _, v = line.strip().partition("=")
+            if k.strip() == "STUDY_PASSWORD" and v.strip():
+                return v.strip().strip('"').strip("'")
+    import getpass
+    return getpass.getpass("실험 화면 비밀번호: ")
+
+
+def tunnel(ctrl, assignment, port=8000, password=None, sandbox_on=True):
     """공개 주소로 실험 화면을 연다 (Colab 프록시 주소는 새 탭에서 404가 나서, 2026-11-16 김형근 결정).
-    Cloudflare 무료 임시 터널(가입 없음)로 https 주소를 만들고, 무작위 비밀 키가 붙은 주소로만 열리게 한다.
-    C 코드를 실행하는 서버이므로 실험할 때만 켜고, 끝나면 stop_tunnel()로 끈다. 주소를 다른 곳에 올리지 말 것."""
-    import re as _re, secrets, subprocess, time, urllib.request
-    key = secrets.token_urlsafe(16)
-    launch(ctrl, assignment, port=port, show=False, key=key)
+    Cloudflare 무료 임시 터널(가입 없음)로 https 주소를 만들고, 비밀번호를 맞힌 브라우저만 쓰게 한다(5번 틀리면 잠김).
+    학생 코드는 sandbox.py로 격리해 실행한다. 실험할 때만 켜고, 끝나면 stop_tunnel()로 끈다."""
+    import re as _re, subprocess, time, urllib.request
+    password = password or get_password()
+    if len(password) < 8:
+        raise ValueError("비밀번호는 8자 이상으로 정하세요.")
+    if sandbox_on:
+        import sandbox
+        sandbox.setup(protect=(ctrl.log_dir,))
+    launch(ctrl, assignment, port=port, show=False, password=password)
     stop_tunnel()
     exe = "/usr/local/bin/cloudflared"
     if not os.path.exists(exe):
@@ -186,11 +234,10 @@ def tunnel(ctrl, assignment, port=8000):
     if not found:
         raise RuntimeError("터널 주소를 받지 못했습니다. 셀을 다시 실행해 보세요.")
     threading.Thread(target=lambda: [None for _ in proc.stdout], daemon=True).start()  # 출력이 막히지 않게 계속 읽음
-    full = f"{found}/?k={key}"
-    TUNNEL["url"] = full
-    print("실험 화면 주소 (진행자 노트북 크롬에서 열기, 1분쯤 지나야 열릴 수 있음):\n" + full)
+    TUNNEL["url"] = found
+    print("실험 화면 주소 (진행자 노트북 크롬에서 열고 비밀번호 입력, 1분쯤 지나야 열릴 수 있음):\n" + found)
     print("실험이 끝나면: study_web.stop_tunnel()")
-    return full
+    return found
 
 
 def stop_tunnel():
@@ -198,6 +245,18 @@ def stop_tunnel():
     if p and p.poll() is None:
         p.terminate()
         print("터널을 껐습니다.")
+
+
+LOGIN = r"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 연습 · 진행자 로그인</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f5f6f8;font-family:system-ui,"Noto Sans KR",sans-serif}
+form{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:28px;width:min(360px,calc(100% - 32px));box-shadow:0 10px 30px rgba(0,0,0,.06)}
+h1{font-size:20px;margin:0 0 4px;color:#0076c0}p{color:#6b7280;font-size:14px;margin:0 0 16px}
+input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:12px}
+button{width:100%;font:inherit;font-weight:600;padding:10px;border:0;border-radius:8px;background:#0076c0;color:#fff;cursor:pointer}
+.err{color:#dd4124;font-size:14px;margin:0 0 12px}</style></head>
+<body><form method="post" action="login"><h1>C 연습</h1><p>진행자 비밀번호를 입력하세요.</p><div class="err">__MSG__</div>
+<input type="password" name="pw" autofocus autocomplete="current-password" placeholder="비밀번호"><button>들어가기</button></form></body></html>"""
 
 
 PAGE = r"""<!doctype html>

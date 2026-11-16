@@ -53,10 +53,15 @@ ev = [json.loads(l)["event"] for l in open(os.path.join(d, "P01.jsonl"), encodin
 recs = [json.loads(l) for l in open(os.path.join(d, "P01.jsonl"), encoding="utf-8")]
 assert ev.count("start") == 3 and ev.count("hint") == 5 and ev.count("end") == 3, ev
 assert [r["reason"] for r in recs if r["event"] == "end"] == ["해결", "다음 문제로", "시간 종료"], recs
-# 비밀 키: 키 없이 403, ?k=키로 들어오면 쿠키가 생겨 그다음부터는 키 없이도 됨
-kc = study_web.create_app(c, assign, key="abc").test_client()
-assert kc.get("/").status_code == 403 and kc.get("/api/plan?participant=P01&phase=1차 본 문제").status_code == 403
-assert kc.get("/?k=abc").status_code == 200
+# 비밀번호: 로그인 전에는 화면 대신 로그인 창, API는 401. 맞히면 쿠키로 통과. 5번 틀리면 맞는 비밀번호도 거절
+kc = study_web.create_app(c, assign, password="correct-horse").test_client()
+assert "비밀번호" in kc.get("/").get_data(as_text=True) and "C 연습" in kc.get("/").get_data(as_text=True)
+assert kc.get("/api/plan?participant=P01&phase=1차 본 문제").status_code == 401
+assert kc.post("/login", data={"pw": "wrong"}).status_code == 401
+assert kc.post("/login", data={"pw": "correct-horse"}).status_code == 302
 assert kc.get("/api/plan?participant=P01&phase=1차 본 문제").status_code == 200
-assert study_web.create_app(c, assign, key="abc").test_client().get("/?k=zzz").status_code == 403
+lc = study_web.create_app(c, assign, password="correct-horse").test_client()
+for _ in range(5):
+    lc.post("/login", data={"pw": "nope"})
+r = lc.post("/login", data={"pw": "correct-horse"}); assert r.status_code == 401 and "잠겼" in r.get_data(as_text=True)
 print("study_web OK:", ev)
