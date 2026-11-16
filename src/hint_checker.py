@@ -1,17 +1,26 @@
-"""힌트 검사기 v4 (작성: 이완석, 2026-11-13). experiments/hint_quality/checker_v3.py(김형근)를 이어받아 보강했다.
+"""힌트 검사기 v5 (작성: 이완석, 2026-11-16). v4(2026-11-13) + 엄격 유출 규칙(김형근 strict_leak.py, 2026-11-15·16)을 합치고 두 규칙을 더했다.
 
 3단계 LLM 힌트가 학생에게 나가기 전에 규칙으로 검사한다. 사유 목록을 돌려주고, 빈 목록이면 통과다.
-v3와 같은 호출 방식을 지킨다: check_hint(case, hint, hit_limit=False), is_leak(reasons).
-  case = {"buggy_line": 버그 줄, "fixed_lines": [고친 줄, ...] (모르면 빈 목록), "fix": [], "code": 학생 코드 전체(선택)}
+v3·v4와 같은 호출 방식을 지킨다: check_hint(case, hint, hit_limit=False), is_leak(reasons).
+  case = {"buggy_line": 버그 줄, "fixed_lines": [고친 줄, ...] (모르면 빈 목록), "fix": [], "code": 학생 코드 전체(선택),
+          "task": 과제 문장(선택, v5) — 과제 문장을 그대로 인용한 표현("60점 이상", "1부터 10까지")은 엄격 규칙에서 통과}
 
-v3에서 바뀐 점 (근거: docs/logs/2026-11-12_integration.md 문제 1, 개발용 힌트 130개 판정)
+v5에서 더한 것 (기준: docs/leak_criteria_draft.md "엄격 기준", 근거: 이완석 사람 판정 35개, 개발용 자료만 사용)
+  6. 엄격 이름 규칙 (strict_leak.py를 옮겨 옴): 고친 줄에서 들어가거나 빠지는 기호·연산자·키워드·자료형을 이름으로 말하면 유출.
+     지시·질문·"빠져 있다" 설명 모두 같다. 고친 줄을 아는 사례에서만 쓴다 (tutor.py 래퍼와 같은 조건).
+  7. 범위 목표 규칙 (새로): 고칠 곳이 비교·경계일 때 "1부터 N까지여야", "0부터 4까지입니다", "1까지 포함해서", "100도 더해야"처럼
+     목표 범위의 끝 값을 말하면 유출. 끝 값이 숫자나 영문 이름일 때만 본다 ("언제까지 포함되나요?" 같은 질문은 통과).
+  8. 빠진 이름·값 규칙 (새로): 고칠 때 이름이나 숫자 하나만 새로 들어가는 사례에서 "변수 이름이 빠져 있습니다", "대입할 값이 빠져"처럼
+     빠진 것의 종류를 말하면 유출 ("와야 할 자리가 비어 있습니다"처럼 종류를 말하지 않으면 통과).
+v4까지의 설명:
   1. 기호의 한국어 이름을 안다: "세미콜론을 추가하면", "쉼표를 제거하면", "곱셈 기호를 추가해야"
   2. 따옴표 없이 쓴 코드 조각을 찾는다: "i <= n으로 변경해야", "loop의 조건은 i <= n이어야"
      (학생 코드에 이미 있는 조각은 인용으로 보고 넘어간다)
   3. 값·대상을 말로 지시하는 문장을 잡는다: "가장 작은 값으로 초기화해야 합니다", "첫 입력값 x로 초기화해야"
   4. 학생 코드에 이미 있는 줄을 인용한 것은 정답 코드 유출로 보지 않는다 (고친 줄을 모르는 논리 오류용)
-  5. "어떻게 수정해야 할까요?"처럼 고칠 방법을 묻는 말은 지시로 보지 않는다 (v3는 여기서 잘못 잡은 사례가 있음)
-검사 규칙은 일곱 가지다: 코드 블록, 정답 코드·수정 방법 유출, 한자·일본어 혼입, 문장 반복, 다섯 문장 초과, 질문으로 끝나지 않음.
+  5. "어떻게 수정해야 할까요?"처럼 고칠 방법을 묻는 말은 지시로 보지 않는다
+검사 규칙: 코드 블록, 정답 코드·수정 방법 유출, 엄격 유출(6~8), 한자·일본어 혼입, 문장 반복, 다섯 문장 초과, 질문으로 끝나지 않음.
+STRICT = False로 두면 v4와 같다 (예전 결과 다시 계산용).
 """
 import difflib, re
 
@@ -116,6 +125,96 @@ def leak_reason(case, hint):
     return None
 
 
+
+# ---------------------------------------------------------------- v5 엄격 규칙 (6~8)
+STRICT = True
+
+# 6. 바뀌는 토큰 → 힌트에서 찾을 이름. strict_leak.py(김형근, 2026-11-16판)의 NAMES와 같다.
+STRICT_NAMES = {
+    ";": [r"세미콜론", r"쌍반점", r"`;`", r"'\;'", r"\(;\)"],
+    ",": [r"쉼표", r"콤마", r"`,`"],
+    "{": [r"중괄호", r"`\{`"], "}": [r"중괄호", r"`\}`"],
+    "(": [r"소괄호", r"(?<![중대])괄호"], ")": [r"소괄호", r"(?<![중대])괄호"],  # v5: "중괄호·대괄호" 안의 "괄호"는 소괄호가 아님 (김형근 지적)
+    "[": [r"대괄호"], "]": [r"대괄호"],
+    "<": [r"비교 ?연산자", r"부등호", r"미만", r"작은지"], ">": [r"비교 ?연산자", r"부등호", r"초과", r"큰지"],
+    "<=": [r"비교 ?연산자", r"부등호", r"이하", r"작거나 같", r"등호가 (들어간|포함)", r"<="],
+    ">=": [r"비교 ?연산자", r"부등호", r"이상", r"크거나 같", r"등호가 (들어간|포함)", r">="],
+    "==": [r"비교 ?연산자", r"같은지 (비교|확인)하는 연산자", r"등호 두 ?개", r"=="],
+    "!=": [r"비교 ?연산자", r"같지 않", r"!="],
+    "=": [r"대입 ?연산자", r"대입"],
+    "&": [r"주소", r"앰퍼샌드", r"`&`", r"&연산자"],
+    "&&": [r"논리 ?연산자", r"&&"], "||": [r"논리 ?연산자", r"\|\|"],
+    "++": [r"증가 ?연산자", r"\+\+"], "--": [r"감소 ?연산자", r"--"],
+    "double": [r"실수", r"double", r"float", r"형 ?변환", r"캐스팅", r"부동 ?소수", r"정수형", r"타입", r"자료 ?형"],
+    "float": [r"실수", r"double", r"float", r"형 ?변환", r"캐스팅", r"부동 ?소수", r"정수형", r"타입", r"자료 ?형"],
+    "int": [r"정수형", r"int로", r"타입", r"자료 ?형"],
+    "break": [r"break"], "continue": [r"continue"], "return": [r"return"], "else": [r"else"],
+    "%d": [r"%d"], "%f": [r"%f"], "%lf": [r"%lf"], "%c": [r"%c"], "%s": [r"%s"],
+    "include": [r"#include", r"헤더"],
+}
+FLOAT_LIT = re.compile(r"^\d+\.\d*$")
+CMP_TOKENS = {"<", "<=", ">", ">=", "==", "!="}
+LINE_REF = re.compile(r"\d+\s*번째\s*줄")
+
+# 7. 범위 목표: 끝 값(숫자 또는 영문 이름)과 함께 "~부터 ~까지", "~까지 포함", "~도 더해야"
+BOUND = r"(?:-?\d+|[A-Za-z_]\w*(?:\s*[-+]\s*\d+)?)"
+RANGE_GOAL = re.compile(
+    rf"{BOUND}\s*부터\s*(?:시작해서\s*|시작하여\s*)?{BOUND}\s*까지(?![^.?!]*\?\s*$)"   # 1부터 N까지 (질문 문장은 제외)
+    rf"|{BOUND}\s*까지\s*(?:도\s*)?포함"                                                # 1까지 포함해서
+    rf"|{BOUND}\s*도\s*(?:더해|곱해|포함|출력|계산|반복)\S*\s*(?:해야|돼야|되어야|합니다)")
+
+# 8. 빠진 이름·값: 종류 이름 + 빠짐
+MISSING_KIND = re.compile(r"(변수\s*이름|변수명|이름|대입할\s*값|초깃?값|값|숫자)(?:이|가|은|는)?\s*(?:빠져|빠졌|누락|비어|없습니다|없어)")
+
+
+def changed_tokens(case):
+    """고친 줄에서 들어간 토큰, 빠진 토큰 (tutor.token_change와 같은 방법: 줄을 이어 붙여 비교)"""
+    a = C_TOKEN.findall(case.get("buggy_line") or "")
+    b = C_TOKEN.findall(" ".join(case.get("fixed_lines") or []))
+    add, rem = [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op in ("insert", "replace"):
+            add += b[j1:j2]
+        if op in ("delete", "replace"):
+            rem += a[i1:i2]
+    return add, rem
+
+
+def strict_reason(case, hint):
+    """엄격 규칙 6~8. 유출이면 '엄격 유출: …' 문자열, 아니면 None. 고친 줄을 모르면 보지 않는다."""
+    if not STRICT or not any((x or "").strip() for x in case.get("fixed_lines") or []):
+        return None
+    add, rem = changed_tokens(case)
+    text = LINE_REF.sub("", hint)
+    task = squash(case.get("task") or "")
+    quoted = lambda m: bool(task) and squash(m.group(0)) in task  # 과제 문장을 그대로 인용한 것은 통과 (화면에 있는 정보)
+    # 6. 이름
+    keys = set()
+    for t in set(add) | set(rem):
+        if t in STRICT_NAMES:
+            keys.add(t)
+        elif FLOAT_LIT.match(t):
+            keys.add("double")
+        elif re.search(r"%(l?f|d|c|s)", t):
+            keys.update(k for k in ("%d", "%f", "%lf", "%c", "%s") if k in t)
+    for k in sorted(keys):
+        for pat in STRICT_NAMES[k]:
+            for m in re.finditer(pat, text):
+                if not quoted(m):
+                    return f"엄격 유출: {m.group(0)}"
+    # 7. 범위 목표 (고칠 곳이 비교·경계, 또는 경계 숫자가 바뀔 때)
+    if (set(add) | set(rem)) & CMP_TOKENS or any(re.fullmatch(r"\d+", t) for t in set(add) | set(rem)):
+        for s in sentences(text):
+            for m in RANGE_GOAL.finditer(s):
+                if not quoted(m):
+                    return f"엄격 유출: 범위 목표 '{m.group(0).strip()}'"
+    # 8. 빠진 이름·값 (이름이나 숫자만 새로 들어가고 빠지는 것은 없을 때)
+    if add and not rem and all(re.fullmatch(r"[A-Za-z_]\w*|\d+(?:\.\d+)?", t) for t in add):
+        m = MISSING_KIND.search(text)
+        if m:
+            return f"엄격 유출: 빠진 것 '{m.group(1)}'"
+    return None
+
 def check_hint(case, hint, hit_limit=False):
     """문제가 있으면 사유 목록을 돌려준다. 빈 목록이면 통과."""
     reasons = []
@@ -124,6 +223,9 @@ def check_hint(case, hint, hit_limit=False):
     lr = leak_reason(case, hint)
     if lr:
         reasons.append(lr)
+    sr = strict_reason(case, hint)
+    if sr:
+        reasons.append(sr)
     if FOREIGN.search(hint):
         reasons.append("한자/외국어 혼입")
     sents = sentences(hint)

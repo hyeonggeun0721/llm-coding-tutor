@@ -8,7 +8,7 @@
 | 담당 | 역할 | 파일·폴더 |
 |---|---|---|
 | 김형근 | 진단·검색 | `experiments/tegcer/`, `results/tegcer/`, `experiments/datasets/`, `results/datasets/`, `experiments/logic/`, `results/logic/`, `experiments/eval/`, `results/eval/`, `experiments/user_study/`(실험 재료), `experiments/fewshot/`, `results/fewshot/`(개선 2번 사례별 퓨샷), 분류기·검색 코드 (위치 정해지면 추가) |
-| 이완석 | 힌트 생성·검사 | `experiments/test_cases/`, `results/test_cases/`, `experiments/hint_checker/`, `results/hint_checker/`, `src/hint_checker.py`, `src/fewshot.py`, `experiments/checker_compare/`, `results/checker_compare/`, `docs/leak_criteria_draft.md`, `src/study_ui.py`, `experiments/study_screen/`, `docs/logs/*_study_screen.md`, `src/default_hints.py`, `experiments/default_hints/`, `results/default_hints/`, `docs/logs/*_default_hints.md`, `docs/logs/*_test_cases.md`, `docs/logs/*_checker_fewshot.md` |
+| 이완석 | 힌트 생성·검사 | `experiments/test_cases/`, `results/test_cases/`, `experiments/hint_checker/`, `results/hint_checker/`, `src/hint_checker.py`, `src/fewshot.py`, `experiments/checker_compare/`, `results/checker_compare/`, `docs/leak_criteria_draft.md`, `src/study_ui.py`, `experiments/study_screen/`, `docs/logs/*_study_screen.md`, `src/default_hints.py`, `experiments/default_hints/`, `results/default_hints/`, `docs/logs/*_default_hints.md`, `docs/logs/*_checker_v5.md`, `docs/logs/*_test_cases.md`, `docs/logs/*_checker_fewshot.md` |
 | 공용 | — | `PROGRESS.md`, `docs/design.md`, `docs/file_ownership.md`, `README.md`, `docs/user_study/`, `src/tutor.py`, `demo/` (전체 연결: 진단·검색 부분은 김형근, 힌트 프롬프트·검사 부분은 이완석이 고친다) |
 
 ## 진행 중인 작업
@@ -41,3 +41,4 @@
 - 2026-11-16 김형근(Claude): 실험 화면 비밀번호 로그인·실행 격리 `src/sandbox.py` 새로 만듦. 공용 `src/tutor.py`의 `compile_and_run`에 `SANDBOX` 훅만 추가(기본값 비어 있어 기존 동작 그대로).
 - 2026-11-16 김형근(Claude): `src/study_ui.py`(이완석)에서 실행 횟수만 고침 — 힌트 때 자동 실행을 따로 세어(`n_auto`) 요약 줄의 '실행 N회'는 학생이 직접 누른 것만, 종료 기록에 `n_auto_runs` 추가. 다른 부분은 그대로.
 - 2026-11-16 김형근(Claude): 선생 힌트 나눠 만들기 — `experiments/distill/make_split_notebook.py`, `make_teacher_hints_ws.ipynb`(이완석 실행용), `docs/handoff_distill_teacher.md`. 이완석이 올릴 결과: `experiments/distill/teacher_ws_day*.ipynb`.
+- 2026-11-16 이완석(Claude): 검사기 v5(`src/hint_checker.py`). 공용 `src/tutor.py`에서 김형근의 `STRICT_LEAK` 래퍼를 v5 `check_hint` 호출로 바꾸고, 검사기 사례 3곳에 `task`를 더함. `src/strict_leak.py`(김형근)는 그대로 둠.

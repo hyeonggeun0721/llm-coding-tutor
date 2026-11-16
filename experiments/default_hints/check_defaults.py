@@ -35,8 +35,9 @@ for x in json.load(open(os.path.join(ROOT, "results/hint_checker/dev_hints.json"
     dev.setdefault(x["case"], (x["buggy_line"], x["fixed_lines"]))
 for h in json.load(open(os.path.join(ROOT, "experiments/fewshot/pool_handwritten.json"), encoding="utf-8")):
     dev[h["id"] + " " + h["label"]] = (h["buggy_line"], h["fixed_lines"], h["kind"])
-# (4) 2026-11-15 팀 확정 엄격 유출 규칙(src/strict_leak.py, 김형근): 사례마다 실제로 고르는 기본 힌트가 걸리는지
-from strict_leak import strict_leak
+# (4) 팀 확정 엄격 유출 규칙: 2026-11-16부터 검사기 v5(hint_checker.strict_reason, strict_leak.py를 합침 + 범위 목표·빠진 이름)
+from hint_checker import strict_reason
+strict_leak = lambda c, h: [r] if (r := strict_reason(c, h)) else []
 print("\n개발용 사례: 숨은 수정 → 고른 유형 (엄격 규칙 결과)")
 n_strict = 0
 for name, v in dev.items():
