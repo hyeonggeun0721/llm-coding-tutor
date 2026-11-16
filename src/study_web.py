@@ -102,7 +102,7 @@ def create_app(ctrl, assignment):
     return app
 
 
-def launch(ctrl, assignment, port=8000):
+def launch(ctrl, assignment, port=8000, show=True):
     """Colab: 백그라운드로 서버를 띄우고 새 탭 링크를 보여 준다. 다시 실행해도 서버는 하나만 뜬다."""
     import logging
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
@@ -110,6 +110,8 @@ def launch(ctrl, assignment, port=8000):
     if not getattr(launch, "started", False):
         threading.Thread(target=lambda: app.run(host="0.0.0.0", port=port, threaded=True, use_reloader=False), daemon=True).start()
         launch.started = True
+    if not show:
+        return app
     try:
         from google.colab.output import serve_kernel_port_as_window
         serve_kernel_port_as_window(port, path="/", anchor_text="▶ 실험 화면 열기 (새 탭)")
