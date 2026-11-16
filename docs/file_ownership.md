@@ -40,3 +40,4 @@
 - 2026-11-16 김형근(Claude): `study_web.py`에 공개 터널(cloudflared)+비밀 키 추가, 노트북 웹 화면 셀을 `study_web.tunnel`로 바꿈.
 - 2026-11-16 김형근(Claude): 실험 화면 비밀번호 로그인·실행 격리 `src/sandbox.py` 새로 만듦. 공용 `src/tutor.py`의 `compile_and_run`에 `SANDBOX` 훅만 추가(기본값 비어 있어 기존 동작 그대로).
 - 2026-11-16 김형근(Claude): `src/study_ui.py`(이완석)에서 실행 횟수만 고침 — 힌트 때 자동 실행을 따로 세어(`n_auto`) 요약 줄의 '실행 N회'는 학생이 직접 누른 것만, 종료 기록에 `n_auto_runs` 추가. 다른 부분은 그대로.
+- 2026-11-16 김형근(Claude): 선생 힌트 나눠 만들기 — `experiments/distill/make_split_notebook.py`, `make_teacher_hints_ws.ipynb`(이완석 실행용), `docs/handoff_distill_teacher.md`. 이완석이 올릴 결과: `experiments/distill/teacher_ws_day*.ipynb`.
