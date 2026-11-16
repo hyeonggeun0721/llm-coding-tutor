@@ -28,6 +28,11 @@ def run_payload(ctrl, run):
     return {"status": run["status"], "stderr": "", "tests": tests, "n_pass": sum(t["kind"] == "pass" for t in tests), "n_tests": len(tests)}
 
 
+def next_phase(phase):
+    i = study_ui.PHASES.index(phase)
+    return study_ui.PHASES[i + 1] if i + 1 < len(study_ui.PHASES) else None
+
+
 def create_app(ctrl, assignment):
     from flask import Flask, jsonify, request, send_file, Response, redirect
     app = Flask(__name__, static_folder=None)
@@ -57,32 +62,42 @@ def create_app(ctrl, assignment):
         j = request.get_json()
         prob, mode = study_ui.phase_plan(assignment[j["participant"]], j["phase"])
         with LOCK:
+            if ctrl.t0 is not None and not getattr(ctrl, "_ended", True):  # 끝내지 않고 다음 문제로 가면 먼저 기록
+                ctrl.end(reason="다음 문제로")
             code = ctrl.begin(j["participant"], j["phase"], prob, mode)
+            ctrl._ended = False
         p = ctrl.problems[prob]
         limit = study_ui.LIMIT_SEC["전이 문제" if "전이" in j["phase"] else "본 문제"]
         return jsonify(code=code, title=p["title"], task=p["task"], mode=mode, limit=limit, problem=prob,
-                       examples=[{"input": i, "output": o} for i, o in p["tests"]])
+                       next_phase=next_phase(j["phase"]), examples=[{"input": i, "output": o} for i, o in p["tests"]])
 
     @app.post("/api/run")
     def run():
         with LOCK:
+            before = ctrl.sig
             r = ctrl.run(request.get_json()["code"])
             payload = run_payload(ctrl, ctrl.session.run)
-        return jsonify(result=payload, solved=r["solved"], elapsed=r["elapsed"])
+            changed = ctrl.sig != before  # 고쳐서 오류가 바뀌면 화면의 예전 힌트를 지운다
+        return jsonify(result=payload, solved=r["solved"], elapsed=r["elapsed"], changed=changed)
 
     @app.post("/api/hint")
     def hint():
         if ctrl.mode != "튜터":
             return jsonify(error="이 단계에서는 힌트를 쓸 수 없습니다."), 400
         with LOCK:
+            before = ctrl.sig
             h = ctrl.hint(request.get_json()["code"])
             payload = run_payload(ctrl, ctrl.session.run)
-        return jsonify(hint=h, result=payload, elapsed=elapsed())
+            changed = ctrl.sig != before
+        return jsonify(hint=h, result=payload, elapsed=elapsed(), changed=changed)
 
     @app.post("/api/end")
     def end():
+        j = request.get_json(silent=True) or {}
         with LOCK:
-            ctrl.end()
+            if ctrl.t0 is not None and not getattr(ctrl, "_ended", False):  # 같은 문제를 두 번 기록하지 않는다
+                ctrl.end(reason=j.get("reason", "진행자 종료"))
+            ctrl._ended = True
         return jsonify(summary=ctrl.summary_line())
 
     @app.post("/api/repair")
@@ -103,13 +118,19 @@ def create_app(ctrl, assignment):
 
 
 def launch(ctrl, assignment, port=8000, show=True):
-    """Colab: 백그라운드로 서버를 띄우고 새 탭 링크를 보여 준다. 다시 실행해도 서버는 하나만 뜬다."""
-    import logging
+    """Colab: 백그라운드로 서버를 띄우고 새 탭 링크를 보여 준다.
+    다시 실행하면(파일을 고친 뒤 importlib.reload 포함) 서버는 그대로 두고 화면 코드만 새것으로 바꾼다."""
+    import builtins, logging
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
     app = create_app(ctrl, assignment)
-    if not getattr(launch, "started", False):
-        threading.Thread(target=lambda: app.run(host="0.0.0.0", port=port, threaded=True, use_reloader=False), daemon=True).start()
-        launch.started = True
+    servers = builtins.__dict__.setdefault("_study_web_servers", {})  # reload해도 남도록 모듈 밖에 둔다
+    if port in servers:
+        servers[port]["app"] = app
+    else:
+        holder = servers[port] = {"app": app}
+        from werkzeug.serving import run_simple
+        wsgi = lambda env, start: holder["app"](env, start)
+        threading.Thread(target=lambda: run_simple("0.0.0.0", port, wsgi, threaded=True, use_reloader=False), daemon=True).start()
     if not show:
         return app
     try:
@@ -192,6 +213,12 @@ td pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;white-spac
 .tag.pass{background:var(--ok-bg);color:var(--ok)}.tag.fail{background:var(--bad-bg);color:var(--bad)}
 .empty{color:var(--muted);font-size:14px}
 .wait{padding:60px 24px;text-align:center;color:var(--muted)}
+#done{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+#done.hidden{display:none}
+#done .box{background:#fff;border-radius:12px;padding:28px 32px;max-width:440px;width:calc(100% - 32px);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#done h2{margin:0 0 8px;font-size:22px}#done h2.ok{color:var(--ok)}#done h2.time{color:var(--bad)}
+#done p{color:var(--muted);margin:0 0 20px;line-height:1.6}
+#done .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media (max-width:900px){main{grid-template-columns:1fr}.problem{max-height:none}}
 </style>
 </head>
@@ -212,6 +239,7 @@ td pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;white-spac
   <a href="api/logs.zip"><button>기록 내려받기</button></a>
   <span class="summary" id="summary"></span>
 </div>
+<div id="done" class="hidden"><div class="box"><h2 id="doneTitle"></h2><p id="doneMsg"></p><div class="row" id="doneBtns"></div></div></div>
 <main>
   <section class="panel problem" id="problem"><div class="wait">진행자가 시작하면 문제가 나타납니다.</div></section>
   <section class="right">
@@ -238,16 +266,19 @@ const api=(u,b)=>fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type'
 const cm=window.CodeMirror?CodeMirror.fromTextArea($('code'),{mode:'text/x-csrc',lineNumbers:true,indentUnit:4,tabSize:4,matchBrackets:true,readOnly:'nocursor',
   extraKeys:{'Ctrl-Enter':()=>run(),'Cmd-Enter':()=>run(),Tab:c=>c.replaceSelection('    ')}}):plainEditor($('code'));
 P.forEach(p=>$('who').add(new Option(p,p)));PH.forEach(p=>$('phase').add(new Option(p,p)));
-let mode=null,limit=0,t0=0,tick=null,busy=false,level=0;
+let mode=null,limit=0,t0=0,tick=null,busy=false,ended=true,nextPhase=null;
 async function showPlan(){const j=await api(`api/plan?participant=${encodeURIComponent($('who').value)}&phase=${encodeURIComponent($('phase').value)}`);
   $('plan').textContent=`문제 ${j.problem} (${j.title}) · ${j.mode} 모드`;$('repair').checked=j.repair}
 $('who').onchange=$('phase').onchange=showPlan;showPlan();
 $('repair').onchange=()=>api('api/repair',{on:$('repair').checked});
 $('facToggle').onclick=()=>$('fac').classList.toggle('hidden');
 function timer(){const left=limit-(Date.now()-t0)/1000,a=Math.abs(left),m=Math.floor(a/60),s=Math.floor(a%60);
-  $('timer').textContent=(left<0?'+':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('timer').classList.toggle('over',left<0)}
-$('startBtn').onclick=async()=>{const j=await api('api/start',{participant:$('who').value,phase:$('phase').value});
-  mode=j.mode;limit=j.limit;t0=Date.now();clearInterval(tick);tick=setInterval(timer,500);timer();level=0;
+  $('timer').textContent=(left<0?'+':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('timer').classList.toggle('over',left<0);
+  if(left<0&&!ended&&!busy)finish('시간 종료')}  // 제한 시간이 끝나면 그 문제를 닫고 기록한다
+$('startBtn').onclick=()=>begin($('phase').value);
+async function begin(phase){$('phase').value=phase;showPlan();$('done').classList.add('hidden');
+  const j=await api('api/start',{participant:$('who').value,phase});
+  mode=j.mode;limit=j.limit;nextPhase=j.next_phase;ended=false;t0=Date.now();clearInterval(tick);tick=setInterval(timer,500);timer();
   $('crumb').textContent=`${$('phase').value}`;
   $('problem').innerHTML=`<h1>${esc(j.title)}</h1><div class="meta">제한 시간 ${Math.round(j.limit/60)}분 · ${mode==='튜터'?'튜터 사용':'도구 없이'}</div>
    <h2>문제</h2><p>${esc(j.task)}</p>`+j.examples.map((e,i)=>`<h2>예제 ${i+1}</h2><div class="ex"><div><h3>입력</h3><pre class="io">${esc(e.input)}</pre></div><div><h3>출력</h3><pre class="io">${esc(e.output)}</pre></div></div>`).join('');
@@ -256,8 +287,19 @@ $('startBtn').onclick=async()=>{const j=await api('api/start',{participant:$('wh
   $('hintBtn').style.display=mode==='튜터'?'':'none';$('hintBtn').disabled=mode!=='튜터';
   $('hints').innerHTML='';$('result').innerHTML='<div class="empty">코드를 실행하면 결과가 여기에 나옵니다.</div>';$('summary').textContent='';
   $('fac').classList.add('hidden')};
-$('endBtn').onclick=async()=>{const j=await api('api/end',{});$('summary').textContent='기록됨: '+j.summary;clearInterval(tick);
-  cm.setOption('readOnly','nocursor');$('runBtn').disabled=$('hintBtn').disabled=true;$('endBtn').disabled=true};
+$('endBtn').onclick=()=>finish('진행자 종료');
+async function finish(reason){if(ended)return;ended=true;clearInterval(tick);
+  cm.setOption('readOnly','nocursor');$('runBtn').disabled=$('hintBtn').disabled=true;$('endBtn').disabled=true;
+  const j=await api('api/end',{reason});$('summary').textContent='기록됨: '+j.summary;
+  if(reason==='진행자 종료')return;
+  const ok=reason==='해결';$('doneTitle').className=ok?'ok':'time';
+  $('doneTitle').textContent=ok?'맞았습니다!!':'시간이 끝났습니다';
+  $('doneMsg').textContent=nextPhase?(ok?'잘했어요. ':'괜찮아요. ')+'준비되면 다음 문제로 넘어가세요.':'모든 문제가 끝났습니다. 수고했어요!';
+  $('doneBtns').innerHTML='';
+  const b=(t,cls,f)=>{const e=document.createElement('button');e.className='btn '+cls;e.textContent=t;e.onclick=f;$('doneBtns').append(e)};
+  if(nextPhase)b(`다음 문제로 (${nextPhase})`,'run',()=>begin(nextPhase));
+  b(nextPhase?'여기서 멈추기':'닫기','hint',()=>$('done').classList.add('hidden'));
+  $('done').classList.remove('hidden')}
 function showResult(r,solved){
   if(r.status==='compile_error'){$('result').innerHTML=`<div class="verdict ce">컴파일 에러</div><pre class="ce">${esc(r.stderr)}</pre>`;return}
   const head=solved?`<div class="verdict ok">맞았습니다!! (${r.n_tests}개 테스트 모두 통과)</div>`:`<div class="verdict bad">틀렸습니다 (${r.n_tests}개 중 ${r.n_pass}개 통과)</div>`;
@@ -265,18 +307,21 @@ function showResult(r,solved){
   const rows=r.tests.map((t,i)=>`<tr><td>${i+1}</td><td><pre>${esc(t.input)||'(없음)'}</pre></td><td><pre>${esc(t.expected)}</pre></td><td><pre>${t.kind==='timeout'?'(시간 안에 끝나지 않음)':esc(t.actual)||'(출력 없음)'}</pre></td><td><span class="tag ${t.kind==='pass'?'pass':'fail'}">${label[t.kind]||'출력이 다름'}</span></td></tr>`).join('');
   $('result').innerHTML=head+`<table><tr><th>#</th><th>입력</th><th>기대 출력</th><th>내 출력</th><th>결과</th></tr>${rows}</table>`}
 async function run(){if(busy||$('runBtn').disabled)return;busy=true;$('runBtn').disabled=true;$('runBtn').textContent='실행 중…';
-  try{const j=await api('api/run',{code:cm.getValue()});showResult(j.result,j.solved)}catch(e){alert(e.message)}
-  finally{busy=false;$('runBtn').disabled=false;$('runBtn').textContent='실행'}}
+  let solved=false;
+  try{const j=await api('api/run',{code:cm.getValue()});if(j.changed)$('hints').innerHTML='';showResult(j.result,j.solved);solved=j.solved}catch(e){alert(e.message)}
+  finally{busy=false;$('runBtn').textContent='실행';if(!ended)$('runBtn').disabled=false}
+  if(solved)finish('해결')}
 $('runBtn').onclick=run;
 $('hintBtn').onclick=async()=>{if(busy)return;busy=true;$('hintBtn').disabled=true;$('runBtn').disabled=true;
   const wait=document.createElement('div');wait.className='hcard';wait.innerHTML='<div class="loading"><span class="spin"></span>힌트를 준비하고 있어요…</div>';$('hints').prepend(wait);
   try{const j=await api('api/hint',{code:cm.getValue()});wait.remove();const h=j.hint;
-    if(h.level&&h.level<level)$('hints').innerHTML='';level=h.level||level;
+    if(j.changed)$('hints').innerHTML='';  // 앞 오류를 고쳐 새 오류가 되면 그 오류의 힌트는 지운다
     showResult(j.result,j.result.status==='pass');
+    if(j.result.status==='pass'){finish('해결');return}
     const c=document.createElement('div');c.className='hcard l'+(h.level||1);
     c.innerHTML=(h.level?`<span class="lv">${h.level}단계 힌트</span>`+(h.level===3?'<span class="note">가장 자세한 힌트입니다</span>':''):'')+`<div>${esc(h.text).replace(/\n/g,'<br>')}</div>`;
     $('hints').prepend(c)}catch(e){wait.remove();alert(e.message)}
-  finally{busy=false;$('hintBtn').disabled=false;$('runBtn').disabled=false}};
+  finally{busy=false;if(!ended){$('hintBtn').disabled=false;$('runBtn').disabled=false}}};
 </script>
 </body>
 </html>"""

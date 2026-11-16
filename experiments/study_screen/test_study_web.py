@@ -25,23 +25,32 @@ html = cl.get("/").get_data(as_text=True)
 assert "P01" in html and "1차 본 문제" in html and "__PARTICIPANTS__" not in html
 assert cl.get("/api/plan?participant=P01&phase=1차 본 문제").json["mode"] == "튜터"
 s = cl.post("/api/start", json={"participant": "P01", "phase": "1차 본 문제"}).json
-assert s["problem"] == "P" and s["limit"] == 600 and s["examples"], s
+assert s["problem"] == "P" and s["limit"] == 600 and s["examples"] and s["next_phase"] == "1차 전이 문제", s
 r = cl.post("/api/run", json={"code": s["code"]}).json
 assert r["result"]["status"] == "compile_error" and "prog.c" in r["result"]["stderr"], r
 h = [cl.post("/api/hint", json={"code": s["code"]}).json["hint"]["level"] for _ in range(3)]
 assert h == [1, 2, 3], h
+# 컴파일 오류를 고치고 힌트를 누르면 오류가 바뀌었다고 알려 준다(화면은 앞 힌트를 지움) → 다시 1단계
+j = cl.post("/api/hint", json={"code": s["code"].replace("sume", "sum")}).json
+assert j["changed"] and j["hint"]["level"] == 1, j
+assert not cl.post("/api/hint", json={"code": s["code"].replace("sume", "sum")}).json["changed"]
 good = s["code"].replace("sume", "sum").replace("sum / 3", "sum / 3.0")
 r = cl.post("/api/run", json={"code": good}).json
 assert r["solved"] and r["result"]["n_pass"] == r["result"]["n_tests"], r
-assert "해결" in cl.post("/api/end", json={}).json["summary"] or True
+cl.post("/api/end", json={"reason": "해결"}); cl.post("/api/end", json={"reason": "해결"})  # 두 번 눌러도 기록은 한 번
 # 컴파일만 모드: 힌트 요청은 400, 실행 결과는 표로
 s = cl.post("/api/start", json={"participant": "P01", "phase": "1차 전이 문제"}).json
 assert s["mode"] == "컴파일만"
 assert cl.post("/api/hint", json={"code": s["code"]}).status_code == 400
 r = cl.post("/api/run", json={"code": s["code"]}).json["result"]
 assert r["status"] != "compile_error" and any(t["kind"] != "pass" for t in r["tests"]), r
-cl.post("/api/end", json={})
+# 끝내지 않고 다음 문제를 시작하면 앞 문제가 '다음 문제로'로 기록된다
+s = cl.post("/api/start", json={"participant": "P01", "phase": "2차 전이 문제"}).json
+assert s["next_phase"] is None
+cl.post("/api/end", json={"reason": "시간 종료"})
 assert cl.get("/api/logs.zip").status_code == 200
 ev = [json.loads(l)["event"] for l in open(os.path.join(d, "P01.jsonl"), encoding="utf-8")]
-assert ev.count("start") == 2 and ev.count("hint") == 3 and ev.count("end") == 2, ev
+recs = [json.loads(l) for l in open(os.path.join(d, "P01.jsonl"), encoding="utf-8")]
+assert ev.count("start") == 3 and ev.count("hint") == 5 and ev.count("end") == 3, ev
+assert [r["reason"] for r in recs if r["event"] == "end"] == ["해결", "다음 문제로", "시간 종료"], recs
 print("study_web OK:", ev)
