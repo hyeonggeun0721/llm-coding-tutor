@@ -323,6 +323,8 @@ pre.io{margin:0;background:#f8f9fa;border:1px solid var(--line);border-radius:6p
 .actions .kbd{margin-left:auto;color:var(--muted);font-size:12px}
 .notice{font-size:13.5px;color:#7c5800;background:#fff8e6;border:1px solid #f3d38a;border-radius:6px;padding:6px 12px}
 .notice:empty{display:none}
+.notice .gpt{display:inline-block;margin:0 2px;padding:2px 10px;border-radius:5px;background:#10a37f;color:#fff;font-weight:600;text-decoration:none}
+.notice .gpt:hover{background:#0d8a6b}
 .hints{display:flex;flex-direction:column;gap:8px}
 .hcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;line-height:1.7}
 .hcard .lv{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:1px 10px;margin-bottom:6px}
@@ -418,7 +420,8 @@ async function begin(phase){$('phase').value=phase;showPlan();$('done').classLis
   $('crumb').textContent=`${$('phase').value}`;
   // 컴파일만 모드: 전이 문제는 도구 없이, 본 문제는 ChatGPT 조건(옆 탭에서 ChatGPT 사용, 이 화면은 실행만)
   const transfer=phase.includes('전이'), how=mode==='튜터'?'튜터 사용':transfer?'도구 없이':'ChatGPT 사용';
-  $('notice').textContent=mode==='튜터'?'':transfer?'이 문제는 힌트 없이 혼자 풀어요. 실행해서 확인하는 것은 괜찮아요.':'이 화면에서는 실행만 할 수 있어요. 도움은 ChatGPT 탭에서 받으세요.';
+  $('notice').innerHTML=mode==='튜터'?'':transfer?'이 문제는 힌트 없이 혼자 풀어요. 실행해서 확인하는 것은 괜찮아요.'
+    :'궁금한 건 <a class="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기</a> 버튼을 눌러 새 탭에서 물어보세요.';
   $('problem').innerHTML=`<h1>${esc(j.title)}</h1><div class="meta">제한 시간 ${Math.round(j.limit/60)}분 · ${how}</div>
    <h2>문제</h2><p>${esc(j.task)}</p>`+j.examples.map((e,i)=>`<h2>예제 ${i+1}</h2><div class="ex"><div><h3>입력</h3><pre class="io">${esc(e.input)}</pre></div><div><h3>출력</h3><pre class="io">${esc(e.output)}</pre></div></div>`).join('');
   cm.setOption('readOnly',false);cm.setValue(j.code);cm.focus();
