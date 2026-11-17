@@ -16,6 +16,12 @@ import json, base64, torch, random
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from transformers import set_seed
+# 2026-11-17 재현성(교수님 공지): LoRA 초기값·드롭아웃·학습 순서의 무작위를 고정한다(random·numpy·torch·CUDA 모두 0).
+# GPU 역전파의 부동소수 더하기 순서까지는 고정되지 않아 손실이 소수 몇째 자리에서 다를 수 있다.
+SEED = 0
+set_seed(SEED)
+torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = True, False
 NAME = "Qwen/Qwen2.5-Coder-7B-Instruct"
 tok = AutoTokenizer.from_pretrained(NAME)
 model = AutoModelForCausalLM.from_pretrained(NAME, device_map="auto", quantization_config=BitsAndBytesConfig(
@@ -35,7 +41,7 @@ def encode(msgs):
     return torch.tensor(ids), torch.tensor([-100] * len(p_ids) + ids[len(p_ids):])[:len(ids)]
 
 
-random.seed(0)
+random.seed(SEED)
 TR = [encode(d["messages"]) for d in DATA]
 EPOCHS, ACC, LR = 2, 8, 2e-4
 opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=LR)

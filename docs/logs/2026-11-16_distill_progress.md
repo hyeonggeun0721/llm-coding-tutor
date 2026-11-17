@@ -41,3 +41,8 @@
 - `experiments/judge/build_judge_d6.py` → `judge_d6_d5r.ipynb` (D6 50 + D5r 50 = 100개, 기존 judge.py 엄격 기준, 출력 1500토큰).
 - 1차 실행 `judge_d6_d5r_run1.ipynb`: 김형근 Groq 계정 하루 한도로 47번째(D6_S48)에서 중단. D6 47개만 채점됨(파싱 실패 0). D5r은 아직 0개라 비교 불가.
 - 남은 53개: 같은 노트북 마지막 셀의 START를 47로 두고 다시 실행.
+
+## 2026-11-17 오후: 재현성 (김형근 결정 "1번 진행")
+- 증류 학습 셀에 `set_seed(0)`(random·numpy·torch·CUDA)와 cudnn 결정적 설정 추가, 학습 순서 섞기도 같은 SEED. 학습 노트북 다시 만듦(바뀐 셀은 학습 셀 하나).
+- 지금 D6 어댑터는 seed 고정 전 학습 → 다시 학습할지는 김형근 결정 대기.
+- 제출용 결과 다시 계산 노트북과 정리 문서: `docs/reproducibility.md`.
