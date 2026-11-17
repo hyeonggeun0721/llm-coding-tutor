@@ -22,7 +22,8 @@ src = lambda s: s.splitlines(keepends=True)
 # 판정 셀은 기존 판정기 노트북과 같은 코드를 그대로 쓴다(출력 길이 1500).
 base = json.load(open("experiments/judge/judge_hints.ipynb", encoding="utf-8"))
 judge_cell = dict(base["cells"][3])
-judge_cell["source"] = src("".join(judge_cell["source"]).replace("max_completion_tokens=800", "max_completion_tokens=1500"))
+judge_cell["source"] = src("".join(judge_cell["source"]).replace("max_completion_tokens=800", "max_completion_tokens=1500")
+                         .replace("print('하루 한도:', msg[:160])", "print('하루 한도:', msg)"))  # 2026-11-17: 다시 쓸 수 있는 시간이 잘리지 않게 전체 출력
 cells = [
     {"cell_type": "markdown", "metadata": {}, "source": src(
         "# 개선 4번(증류) 판정기 채점: D6 vs D5r (Groq gpt-oss-120b)\n\n"
