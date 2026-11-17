@@ -56,7 +56,7 @@ del model, opt; torch.cuda.empty_cache()
 d5 = json.load(open("experiments/eval/hint_ablation_d5.ipynb", encoding="utf-8"))
 cells = [md("# 개선 4번: 증류 학습(QLoRA) + 평가 D6 (데이터마이닝 텀프로젝트)\n\n"
             f"선생(gpt-oss-120b) 힌트 {len(data)}개(검사기 v4 + 엄격 규칙 + 정답 줄 통과)로 Qwen2.5-Coder 7B에 LoRA를 학습하고, "
-            "같은 런타임에서 지금 튜터(D5)와 똑같이 시험 사례 50개를 평가한다. 런타임: T4 GPU, 모두 실행. 약 1시간.\n"),
+            "같은 런타임에서 지금 튜터(D5)와 똑같이 시험 사례 50개를 평가한다(D6). 이어서 어댑터만 끈 같은 튜터(D5r)로 한 번 더 평가해 어댑터 효과만 비교한다. 런타임: T4 GPU, 모두 실행. 약 1시간 20분.\n"),
          code("!pip -q install -U peft bitsandbytes accelerate\n"),
          code("# 학습 데이터 (내용은 저장소 experiments/distill/train_set.json과 같음)\nimport base64, json\n"
               f"DATA = json.loads(base64.b64decode('{blob}').decode())\nprint(len(DATA))\n"),
@@ -70,6 +70,17 @@ for c in ev:
     if "T = tutor.Tutor(" in s:
         c["source"] = src(s.replace("tegcer_csv='tegcer/data/input/dataset.csv')", "tegcer_csv='tegcer/data/input/dataset.csv', adapter='distill_lora')"))
         assert "adapter='distill_lora'" in "".join(c["source"])
-nb = dict(d5, cells=cells + [md("## 평가 D6: 지금 튜터 + 증류 어댑터 (D5와 같은 셀)\n")] + ev)
+# 2026-11-17 김형근 결정: 저장된 D5는 v5 이전 코드로 돌린 것이라, 같은 런타임에서 어댑터만 끈 D5r을 다시 돌려 어댑터 효과만 비교한다.
+# 튜터가 부르는 llm.chat에 use_adapter=False를 강제한다(숨은 수정도 원래 어댑터를 끄므로 같음). 모델을 다시 올리지 않는다.
+run = "".join(ev[-1]["source"])
+for a, b in (("SUMMARY_START", "BASE_SUMMARY_START"), ("SUMMARY_END", "BASE_SUMMARY_END"), ("INFOS_JSON ", "BASE_INFOS_JSON "),
+             ("ROWS_JSON ", "BASE_ROWS_JSON "), ("ALL_DONE", "BASE_DONE")):
+    assert a in run; run = run.replace(a, b)
+base = code("# ===== D5r: 같은 튜터, 어댑터 끔 (비교 기준) =====\n"
+            "D6_INFOS, D6_ROWS = INFOS, ROWS\n"
+            "_chat = T.llm.chat\n"
+            "T.llm.chat = lambda *a, **k: _chat(*a, **{**k, 'use_adapter': False})\n" + run)
+nb = dict(d5, cells=cells + [md("## 평가 D6: 지금 튜터 + 증류 어댑터 (D5와 같은 셀)\n")] + ev
+          + [md("## 비교 기준 D5r: 같은 런타임, 어댑터만 끔 (약 20분)\n\nD6 결과가 위에 다 나온 뒤 실행된다. 이 셀이 중간에 끊겨도 D6 결과는 남는다.\n"), base])
 json.dump(nb, open("experiments/distill/distill_train_eval.ipynb", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("셀", len(nb["cells"]), "학습 데이터", len(data))
