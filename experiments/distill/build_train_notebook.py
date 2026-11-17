@@ -10,7 +10,10 @@ src = lambda t: t.splitlines(keepends=True)
 code = lambda t: {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": src(t)}
 md = lambda t: {"cell_type": "markdown", "metadata": {}, "source": src(t)}
 train = '''# ===== QLoRA 학습 =====
+import os
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")  # 메모리 조각 줄이기 (torch보다 먼저)
 import json, base64, torch, random
+import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 NAME = "Qwen/Qwen2.5-Coder-7B-Instruct"
@@ -43,8 +46,13 @@ for ep in range(EPOCHS):
     order = list(range(len(TR))); random.shuffle(order); tot = 0
     for k, i in enumerate(order):
         ids, lab = TR[i]
+        # 2026-11-17: 프롬프트(퓨샷 포함 약 2,500토큰) 전체의 어휘 확률(15만 개)을 만들면 T4 메모리가 넘친다(OOM).
+        # 답(선생 힌트) 부분의 마지막 K개 위치만 어휘 확률을 계산해 같은 손실을 낸다.
+        K = int((lab != -100).sum()) + 1
         with torch.autocast("cuda", dtype=torch.float16):
-            loss = model(input_ids=ids[None].cuda(), labels=lab[None].cuda()).loss / ACC
+            logits = model(input_ids=ids[None].cuda(), logits_to_keep=K).logits[0, :-1].float()
+        loss = F.cross_entropy(logits, lab[-(K - 1):].cuda(), ignore_index=-100) / ACC
+        del logits
         loss.backward(); tot += loss.item() * ACC
         if (k + 1) % ACC == 0 or k + 1 == len(order):
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); sched.step(); opt.zero_grad(); step += 1
