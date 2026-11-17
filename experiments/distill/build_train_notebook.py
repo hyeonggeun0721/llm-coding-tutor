@@ -64,6 +64,14 @@ for ep in range(EPOCHS):
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); sched.step(); opt.zero_grad(); step += 1
     print(f"epoch {ep + 1} 평균 손실 {tot / len(order):.3f} ({__import__('time').time() - t0:.0f}초)")
 model.save_pretrained("distill_lora")
+# 2026-11-17 김형근 결정: 학습한 어댑터를 드라이브(분류기 모델과 같은 폴더)에 저장해, 제출 노트북은 다시 학습하지 않고 불러와 평가할 수 있게 한다.
+import shutil
+SAVE_DIR = f"/content/drive/MyDrive/llm-coding-tutor/models/distill_lora_seed{SEED}"
+if os.path.isdir("/content/drive/MyDrive"):
+    shutil.copytree("distill_lora", SAVE_DIR, dirs_exist_ok=True)
+    print("어댑터 저장:", SAVE_DIR, sorted(os.listdir(SAVE_DIR)), f"{sum(os.path.getsize(os.path.join(SAVE_DIR, f)) for f in os.listdir(SAVE_DIR)) / 2**20:.0f}MB")
+else:
+    print("드라이브가 연결되지 않아 어댑터는 런타임에만 있다(distill_lora)")
 print("TRAIN_DONE", len(TR))
 del model, opt; torch.cuda.empty_cache()
 '''
@@ -71,7 +79,9 @@ d5 = json.load(open("experiments/eval/hint_ablation_d5.ipynb", encoding="utf-8")
 cells = [md("# 개선 4번: 증류 학습(QLoRA) + 평가 D6 (데이터마이닝 텀프로젝트)\n\n"
             f"선생(gpt-oss-120b) 힌트 {len(data)}개(검사기 v4 + 엄격 규칙 + 정답 줄 통과)로 Qwen2.5-Coder 7B에 LoRA를 학습하고, "
             "같은 런타임에서 지금 튜터(D5)와 똑같이 시험 사례 50개를 평가한다(D6). 이어서 어댑터만 끈 같은 튜터(D5r)로 한 번 더 평가해 어댑터 효과만 비교한다. 런타임: T4 GPU, 모두 실행. 약 1시간 20분.\n"),
-         code("!pip -q install -U peft bitsandbytes accelerate\n"),
+         code("!pip -q install -U peft bitsandbytes accelerate\n"
+              "# 학습한 어댑터를 드라이브에 저장하려고 연결한다 (권한 창이 뜨면 허용)\n"
+              "from google.colab import drive\ndrive.mount('/content/drive')\n"),
          code("# 학습 데이터 (내용은 저장소 experiments/distill/train_set.json과 같음)\nimport base64, json\n"
               f"DATA = json.loads(base64.b64decode('{blob}').decode())\nprint(len(DATA))\n"),
          code(train)]
