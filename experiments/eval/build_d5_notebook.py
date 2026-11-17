@@ -16,6 +16,7 @@ cells[0]["source"] = src("# D5 평가: 지금 튜터 전체 (데이터마이닝 
                          "유형별 기본 힌트(`default_hints.py`, 이완석), 분류기 clang 18 재학습 모델. 시험 사례 50개, 채점은 v3·v4·v4+엄격.\n")
 cells[1]["source"] = src(''.join(cells[1]["source"]).replace("!apt-get -qq install", "!apt-get -qq update > /dev/null; apt-get -qq install")
                          .replace("1g7RHLNSF2OOnlfrVnmUsaZxquIsumVzM", "1sFf5vKVqLazeNmdxtbACi3b7csBclQV8"))
+cells[2]["source"] = wf("other_templates.py", "experiments/tegcer/other_templates.py")  # 2026-11-17: 1·2단계 템플릿 수정 반영
 cells[4]["source"] = wf("hint_checker.py", "src/hint_checker.py")
 cells[5]["source"] = wf("tutor.py", "src/tutor.py")
 cells[6]["source"] = wf("hint_ablation.py", "experiments/eval/hint_ablation.py")
@@ -28,7 +29,7 @@ run = run.replace("print('SUMMARY_START')", """# v4 + 엄격 유출 규칙 채�
 TCD = {t['id']: t for t in TCS}
 for r in ROWS:
     t = TCD[r['id']]
-    rs = tutor.check_hint({'buggy_line': t['buggy_line'], 'fixed_lines': t['fixed_lines'], 'fix': [], 'code': t['code']}, r['hint'])
+    rs = tutor.check_hint({'buggy_line': t['buggy_line'], 'fixed_lines': t['fixed_lines'], 'fix': [], 'code': t['code'], 'task': t['task']}, r['hint'])  # v5부터 과제 인용 예외(튜터 실행과 같은 조건)
     r['reasons_strict'], r['pass_strict'], r['leak_strict'] = rs, not rs, tutor.is_leak(rs)
 print('SUMMARY_START')""")
 run = run.replace("""    print(f"{c} 유출(v4) 사례: \"""", """    print(f"{c} (v4+엄격 채점) | 검사 통과 {sum(r['pass_strict'] for r in rs)}/{n} | 유출 {sum(r['leak_strict'] for r in rs)}/{n}")
