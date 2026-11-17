@@ -46,3 +46,9 @@
 - 증류 학습 셀에 `set_seed(0)`(random·numpy·torch·CUDA)와 cudnn 결정적 설정 추가, 학습 순서 섞기도 같은 SEED. 학습 노트북 다시 만듦(바뀐 셀은 학습 셀 하나).
 - 지금 D6 어댑터는 seed 고정 전 학습 → 다시 학습할지는 김형근 결정 대기.
 - 제출용 결과 다시 계산 노트북과 정리 문서: `docs/reproducibility.md`.
+
+## 2026-11-17 오후: seed 0 재학습 (김형근 결정 "seed 넣고 다시 학습", 어댑터는 드라이브)
+- `distill_train_eval_seed0_run1.ipynb`: 학습 손실 epoch 1 1.170 / epoch 2 0.768 (seed 없을 때 1.168 / 0.766). 어댑터 드라이브 `models/distill_lora_seed0` (154MB).
+- D5r(어댑터 끔): 이전 실행과 **50개 힌트가 모두 글자까지 같음** → GPU 탐욕 생성이 다시 돌려도 같다는 확인. `results/distill/d5r_rows_seed0run.json`.
+- D6: 실행 중 브라우저 연결이 두 번 끊겨 D6 출력이 노트북에 저장되지 않았고, 다시 출력하려 할 때 런타임이 Colab GPU 사용 한도로 끝남. 어댑터는 드라이브에 있으므로 다시 학습하지 않고 `distill_eval_d6_seed0.ipynb`(빌더 `build_eval_only_notebook.py`)로 D6만 다시 평가한다(GPU 한도 풀린 뒤, 11/18 예약).
+- 판정기는 새 D6가 나온 뒤 100개를 처음부터(어제 47개는 옛 D6).
