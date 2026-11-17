@@ -112,3 +112,4 @@
 - 2026-11-16: (이완석) 증류 선생 힌트 126~224 99개 완료(`experiments/distill/teacher_ws_day1.ipynb`, 하루 한도에 안 걸려 day2 없음). 이 몫만 build_train_set.py로 거르면 선생 힌트 49/99 통과
 - 2026-11-16: (이완석) 증류 2단계 재시도 84개 완료(`experiments/distill/teacher_ws_retry1.ipynb`). run1·run2·ws_day1·ws_retry1 합쳐 거르면 학습 데이터 133개(컴파일 130, 논리 3), 재시도로 살아난 것 11개 — 논리 오류는 다시 만들어도 줄 번호를 안 말해 그대로
 - 2026-11-16: (이완석) 증류 3단계 줄 번호 규칙 51/73개(`experiments/distill/teacher_line_day1.ipynb`, 하루 한도, 남은 22개는 T19551부터). 전부 합쳐 거르면 학습 데이터 133 → 184개, 논리 오류 3 → 26개
+- 2026-11-17: (이완석) 증류 3단계 마무리: 줄 번호 규칙 남은 22개(`experiments/distill/teacher_line_day2.ipynb`, T19551부터, 한도 안 걸림, 22개 모두 줄 번호로 시작). 노트북 8개로 거르면 학습 데이터 218개(컴파일 192, 논리 26), 줄 번호 붙여 살린 것 21개
