@@ -52,3 +52,9 @@
 - D5r(어댑터 끔): 이전 실행과 **50개 힌트가 모두 글자까지 같음** → GPU 탐욕 생성이 다시 돌려도 같다는 확인. `results/distill/d5r_rows_seed0run.json`.
 - D6: 실행 중 브라우저 연결이 두 번 끊겨 D6 출력이 노트북에 저장되지 않았고, 다시 출력하려 할 때 런타임이 Colab GPU 사용 한도로 끝남. 어댑터는 드라이브에 있으므로 다시 학습하지 않고 `distill_eval_d6_seed0.ipynb`(빌더 `build_eval_only_notebook.py`)로 D6만 다시 평가한다(GPU 한도 풀린 뒤, 11/18 예약).
 - 판정기는 새 D6가 나온 뒤 100개를 처음부터(어제 47개는 옛 D6).
+
+## 2026-11-18: seed 0 D6 평가와 판정기
+- `distill_eval_d6_seed0_run1.ipynb`: 드라이브의 seed 0 어댑터로 D6만 다시 평가(GPU 한도가 풀린 뒤). D6 vs D5r(`results/distill/d6_vs_d5r.md`): C 키워드·기호 1 vs 10 (p = 0.012), 검사 통과 49 vs 48, 엄격 유출 1 vs 2, 정답 줄 44 vs 44. 이전(seed 없음) 결과는 `*_noseed`. 새 어댑터의 D6 힌트는 이전 어댑터와 50개 중 9개만 같음.
+- 판정기 `judge_d6_d5r_seed0_run1.ipynb` (김형근 Groq 계정, 100개 한 번에 끝남): D5r_S40 하나가 빈 응답(추론이 출력 한도 1500을 다 씀)이라 같은 노트북 마지막 셀에서 출력 한도만 3000으로 늘려 한 번 다시 판정.
+- 결과(`results/judge/judge_d6_d5r.md`): 세 칸 모두 2점 D6 37 vs D5r 27 (D6만 15, D5r만 5, p = 0.041), 판정기 유출 2 vs 7 (p = 0.180), 정확성·유용성 2점은 차이 없음(p 0.118, 0.109). 다시 판정한 S40을 빼고 49개로 보면 세 칸 모두 2점 p = 0.064 → 경계선 결과라 보고서에 같이 적어야 함.
+- 제출용 노트북(`experiments/final/final_results.ipynb`)에 판정 결과 반영, 두 번 실행 출력 같음.
