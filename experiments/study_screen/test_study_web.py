@@ -64,6 +64,28 @@ sv = [json.loads(l) for l in open(os.path.join(d, "P01.jsonl"), encoding="utf-8"
 assert [(r["kind"], r["tool"]) for r in sv] == [("pre", None), ("round1", "튜터"), ("final", None)], sv
 assert cl.post("/api/start", json={"participant": "P02", "phase": "1차 전이 문제"}).json["tool"] == "ChatGPT"
 cl.post("/api/end", json={"reason": "시간 종료"})
+# 2026-12-01 이완석 점검 반영: 시작 전·종료 뒤 요청, 잘못된 참가자·단계, 진행 중 상태 불러오기
+d2 = tempfile.mkdtemp()
+c2 = study_ui.StudyController(T, PROBLEMS, log_dir=d2)
+e2 = study_web.create_app(c2, assign).test_client()
+assert e2.get("/api/plan?participant=P99&phase=1차 본 문제").status_code == 400
+assert e2.get("/api/plan?participant=P01&phase=3차").status_code == 400
+assert e2.post("/api/start", json={"participant": "P99", "phase": "1차 본 문제"}).status_code == 400
+assert e2.post("/api/run", json={"code": "int main(){}"}).status_code == 409          # 시작 전 실행
+assert e2.post("/api/hint", json={"code": "int main(){}"}).status_code == 409         # 시작 전 힌트
+assert e2.post("/api/end", json={"reason": "해결"}).json["summary"] == "" and os.listdir(d2) == []  # 시작 전 종료는 기록 안 함
+assert e2.get("/api/state").json == {"active": False}
+s2 = e2.post("/api/start", json={"participant": "P03", "phase": "1차 본 문제"}).json
+assert e2.post("/api/run", json={}).status_code == 400                                   # 코드 없음
+e2.post("/api/run", json={"code": s2["code"]})
+st = e2.get("/api/state").json
+assert st["active"] and st["participant"] == "P03" and st["phase"] == "1차 본 문제" and st["code"] == s2["code"] and st["elapsed"] >= 0, st
+e2.post("/api/end", json={"reason": "시간 종료"})
+n_lines = len(open(os.path.join(d2, "P03.jsonl"), encoding="utf-8").readlines())
+assert e2.post("/api/run", json={"code": s2["code"]}).status_code == 409                # 종료 뒤 실행(예전 탭)
+assert e2.post("/api/hint", json={"code": s2["code"]}).status_code == 409
+assert len(open(os.path.join(d2, "P03.jsonl"), encoding="utf-8").readlines()) == n_lines  # 기록에 더해지지 않음
+assert e2.get("/api/state").json == {"active": False}
 # 비밀번호: 로그인 전에는 화면 대신 로그인 창, API는 401. 맞히면 쿠키로 통과. 5번 틀리면 맞는 비밀번호도 거절
 kc = study_web.create_app(c, assign, password="correct-horse").test_client()
 assert "비밀번호" in kc.get("/").get_data(as_text=True) and "C 연습" in kc.get("/").get_data(as_text=True)

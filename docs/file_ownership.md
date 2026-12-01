@@ -43,3 +43,4 @@
 - 2026-11-16 김형근(Claude): `src/study_ui.py`(이완석)에서 실행 횟수만 고침 — 힌트 때 자동 실행을 따로 세어(`n_auto`) 요약 줄의 '실행 N회'는 학생이 직접 누른 것만, 종료 기록에 `n_auto_runs` 추가. 다른 부분은 그대로.
 - 2026-11-16 김형근(Claude): 선생 힌트 나눠 만들기 — `experiments/distill/make_split_notebook.py`, `make_teacher_hints_ws.ipynb`(이완석 실행용), `docs/handoff_distill_teacher.md`. 이완석이 올릴 결과: `experiments/distill/teacher_ws_day*.ipynb`.
 - 2026-11-16 이완석(Claude): 검사기 v5(`src/hint_checker.py`). 공용 `src/tutor.py`에서 김형근의 `STRICT_LEAK` 래퍼를 v5 `check_hint` 호출로 바꾸고, 검사기 사례 3곳에 `task`를 더함. `src/strict_leak.py`(김형근)는 그대로 둠.
+- 2026-12-01 김형근(Claude): `study_web.py`에 웹 설문(사전·각 차·마지막) 추가. 같은 날 이완석 점검 결과 반영(김형근 결정 "Claude가 study_web.py") — 연결 끊김 알림, 종료 기록 실패 시 되돌려 다시 보내기, 시작 실패 표시, 새로고침 경고·진행 중 상태 이어 보기(`/api/state`), 시작 전·종료 뒤 실행·힌트 거절(409), 잘못된 참가자·단계 400, 시작 전 종료는 기록 안 함. `test_study_web.py`에 해당 시험 추가. 이완석은 `study_ui.py`(종료 뒤 기록 막기, 시작 전 end 무시)를 고친다.

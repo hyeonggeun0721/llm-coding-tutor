@@ -106,42 +106,82 @@ def create_app(ctrl, assignment, password=None):
         path = os.path.join(STATIC, name)
         return send_file(path) if os.path.exists(path) else redirect(CDN + STATIC_CDN[name])
 
+    def bad(msg, code=400):
+        return jsonify(error=msg), code
+
+    def check_plan(who, phase):  # 2026-12-01 이완석 점검: 잘못된 참가자·단계는 500 대신 안내
+        if who not in assignment:
+            return "배정표에 없는 참가자입니다."
+        if phase not in study_ui.PHASES:
+            return "알 수 없는 단계입니다."
+        return None
+
+    def active():  # 지금 진행 중인 문제가 있는가 (시작 전·종료 뒤에는 실행·힌트를 받지 않는다)
+        return ctrl.t0 is not None and not getattr(ctrl, "_ended", True)
+
+    def problem_payload(who, phase, prob, mode, code):
+        p = ctrl.problems[prob]
+        limit = study_ui.LIMIT_SEC["전이 문제" if "전이" in phase else "본 문제"]
+        return dict(code=code, title=p["title"], task=p["task"], mode=mode, limit=limit, problem=prob, participant=who, phase=phase,
+                    next_phase=next_phase(phase), examples=[{"input": i, "output": o} for i, o in p["tests"]],
+                    tool=round_tool(assignment[who], phase))
+
+    @app.get("/api/state")
+    def api_state():  # (이름을 state로 하면 로그인 잠금 state와 겹친다)
+        """새로고침해도 진행 중인 문제를 이어서 보여 주기 위한 현재 상태 (2026-12-01)."""
+        if not active():
+            return jsonify(active=False)
+        d = problem_payload(ctrl.participant, ctrl.phase, ctrl.problem_id, ctrl.mode, ctrl.last_code or ctrl.problems[ctrl.problem_id]["code"])
+        return jsonify(active=True, elapsed=elapsed(), **d)
+
     @app.get("/api/plan")
     def plan():
+        err = check_plan(request.args.get("participant"), request.args.get("phase"))
+        if err:
+            return bad(err)
         prob, mode = study_ui.phase_plan(assignment[request.args["participant"]], request.args["phase"])
         return jsonify(problem=prob, title=ctrl.problems[prob]["title"], mode=mode, repair=bool(getattr(ctrl.t, "use_repair", False)))
 
     @app.post("/api/start")
     def start():
-        j = request.get_json()
+        j = request.get_json(silent=True) or {}
+        err = check_plan(j.get("participant"), j.get("phase"))
+        if err:
+            return bad(err)
         prob, mode = study_ui.phase_plan(assignment[j["participant"]], j["phase"])
         with LOCK:
             if ctrl.t0 is not None and not getattr(ctrl, "_ended", True):  # 끝내지 않고 다음 문제로 가면 먼저 기록
                 ctrl.end(reason="다음 문제로")
             code = ctrl.begin(j["participant"], j["phase"], prob, mode)
             ctrl._ended = False
-        p = ctrl.problems[prob]
-        limit = study_ui.LIMIT_SEC["전이 문제" if "전이" in j["phase"] else "본 문제"]
-        return jsonify(code=code, title=p["title"], task=p["task"], mode=mode, limit=limit, problem=prob,
-                       next_phase=next_phase(j["phase"]), examples=[{"input": i, "output": o} for i, o in p["tests"]],
-                       tool=round_tool(assignment[j["participant"]], j["phase"]))
+        return jsonify(**problem_payload(j["participant"], j["phase"], prob, mode, code))
 
     @app.post("/api/run")
     def run():
+        code = (request.get_json(silent=True) or {}).get("code")
         with LOCK:
+            if not active():
+                return bad("지금 진행 중인 문제가 없습니다. 진행자를 불러 주세요.", 409)
+            if not isinstance(code, str):
+                return bad("코드가 비어 있습니다.")
             before = ctrl.sig
-            r = ctrl.run(request.get_json()["code"])
+            r = ctrl.run(code)
             payload = run_payload(ctrl, ctrl.session.run)
             changed = ctrl.sig != before  # 고쳐서 오류가 바뀌면 화면의 예전 힌트를 지운다
         return jsonify(result=payload, solved=r["solved"], elapsed=r["elapsed"], changed=changed)
 
     @app.post("/api/hint")
     def hint():
-        if ctrl.mode != "튜터":
-            return jsonify(error="이 단계에서는 힌트를 쓸 수 없습니다."), 400
+        code = (request.get_json(silent=True) or {}).get("code")
         with LOCK:
+            if not active():
+                return bad("지금 진행 중인 문제가 없습니다. 진행자를 불러 주세요.", 409)
+            if ctrl.mode != "튜터":
+                return bad("이 단계에서는 힌트를 쓸 수 없습니다.")
+            if not isinstance(code, str):
+                return bad("코드가 비어 있습니다.")
             before, runs = ctrl.sig, ctrl.n_runs
-            h = ctrl.hint(request.get_json()["code"])
+            h = ctrl.hint(code)
             payload = run_payload(ctrl, ctrl.session.run)
             changed = ctrl.sig != before
             auto_ran = ctrl.n_runs != runs  # 실행을 누르지 않고 고친 코드로 힌트를 눌러 자동 실행됨
@@ -151,7 +191,9 @@ def create_app(ctrl, assignment, password=None):
     def end():
         j = request.get_json(silent=True) or {}
         with LOCK:
-            if ctrl.t0 is not None and not getattr(ctrl, "_ended", False):  # 같은 문제를 두 번 기록하지 않는다
+            if ctrl.t0 is None:  # 시작 전 종료는 기록하지 않는다(빈 기록 파일이 생기지 않게)
+                return jsonify(summary="")
+            if not getattr(ctrl, "_ended", False):  # 같은 문제를 두 번 기록하지 않는다
                 ctrl.end(reason=j.get("reason", "진행자 종료"))
             ctrl._ended = True
         return jsonify(summary=ctrl.summary_line())
@@ -458,7 +500,10 @@ function plainEditor(t){t.style.cssText='width:100%;height:340px;border:0;paddin
 const P=__PARTICIPANTS__, PH=__PHASES__;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const api=(u,b)=>fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j});
+const LOST='서버 연결이 끊겼어요. 진행자를 불러 주세요.';  // 2026-12-01: 터널이 끊기면 HTML 오류 페이지가 와서 JSON 오류가 그대로 보이던 것
+const api=async(u,b)=>{let r;try{r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})}catch(e){throw new Error(LOST)}
+  let j;try{j=await r.json()}catch(e){throw new Error(r.status===401?'로그인이 풀렸어요. 진행자를 불러 주세요.':LOST)}
+  if(!r.ok)throw new Error(j.error||LOST);return j};
 const cm=window.CodeMirror?CodeMirror.fromTextArea($('code'),{mode:'text/x-csrc',lineNumbers:true,indentUnit:4,tabSize:4,matchBrackets:true,readOnly:'nocursor',
   extraKeys:{'Ctrl-Enter':()=>run(),'Cmd-Enter':()=>run(),Tab:c=>c.replaceSelection('    ')}}):plainEditor($('code'));
 P.forEach(p=>$('who').add(new Option(p,p)));PH.forEach(p=>$('phase').add(new Option(p,p)));
@@ -489,8 +534,8 @@ function askSurvey(kind,tool){const d=SV[kind.startsWith('round')?'round':kind];
     $('svOk').onclick=async()=>{try{await api('api/survey',{participant:$('who').value,kind,answers:d.get()});$('survey').classList.add('hidden');res(true)}
       catch(e){$('svErr').textContent=e.message}};
     $('svSkip').onclick=()=>{if(confirm('설문을 건너뛸까요? (진행자만 누르세요)')){$('survey').classList.add('hidden');res(false)}}})}
-async function showPlan(){const j=await api(`api/plan?participant=${encodeURIComponent($('who').value)}&phase=${encodeURIComponent($('phase').value)}`);
-  $('plan').textContent=`문제 ${j.problem} (${j.title}) · ${j.mode} 모드`;$('repair').checked=j.repair}
+async function showPlan(){try{const j=await api(`api/plan?participant=${encodeURIComponent($('who').value)}&phase=${encodeURIComponent($('phase').value)}`);
+  $('plan').textContent=`문제 ${j.problem} (${j.title}) · ${j.mode} 모드`;$('repair').checked=j.repair}catch(e){$('plan').textContent='⚠ '+e.message}}
 $('who').onchange=$('phase').onchange=showPlan;showPlan();
 $('repair').onchange=()=>api('api/repair',{on:$('repair').checked});
 $('facToggle').onclick=()=>$('fac').classList.toggle('hidden');
@@ -499,8 +544,11 @@ function timer(){const left=limit-(Date.now()-t0)/1000,a=Math.abs(left),m=Math.f
   if(left<0&&!ended&&!busy)finish('시간 종료')}  // 제한 시간이 끝나면 그 문제를 닫고 기록한다
 $('startBtn').onclick=async()=>{if($('phase').value==='1차 본 문제'){$('fac').classList.add('hidden');await askSurvey('pre')}begin($('phase').value)};
 async function begin(phase){$('phase').value=phase;showPlan();$('done').classList.add('hidden');
-  const j=await api('api/start',{participant:$('who').value,phase});
-  mode=j.mode;limit=j.limit;nextPhase=j.next_phase;curPhase=phase;curTool=j.tool;ended=false;t0=Date.now();clearInterval(tick);tick=setInterval(timer,500);timer();
+  let j;try{j=await api('api/start',{participant:$('who').value,phase})}
+  catch(e){$('fac').classList.remove('hidden');$('summary').textContent='⚠ 시작하지 못했어요: '+e.message;return}  // 2026-12-01: 시작 실패를 진행자 칸에 표시
+  render(j,0)}
+function render(j,elapsedSec){const phase=j.phase;$('who').value=j.participant;$('phase').value=phase;showPlan();
+  mode=j.mode;limit=j.limit;nextPhase=j.next_phase;curPhase=phase;curTool=j.tool;ended=false;t0=Date.now()-elapsedSec*1000;clearInterval(tick);tick=setInterval(timer,500);timer();
   $('crumb').textContent=`${$('phase').value}`;
   // 컴파일만 모드: 전이 문제는 도구 없이, 본 문제는 ChatGPT 조건(옆 탭에서 ChatGPT 사용, 이 화면은 실행만)
   const transfer=phase.includes('전이'), how=mode==='튜터'?'튜터 사용':transfer?'도구 없이':'ChatGPT 사용';
@@ -514,9 +562,14 @@ async function begin(phase){$('phase').value=phase;showPlan();$('done').classLis
   $('hints').innerHTML='';$('result').innerHTML='<div class="empty">코드를 실행하면 결과가 여기에 나옵니다.</div>';$('summary').textContent='';
   $('fac').classList.add('hidden')};
 $('endBtn').onclick=()=>finish('진행자 종료');
-async function finish(reason){if(ended)return;ended=true;clearInterval(tick);
+let endRetryAt=0;
+async function finish(reason){if(ended||(reason==='시간 종료'&&Date.now()<endRetryAt))return;ended=true;
   cm.setOption('readOnly','nocursor');$('runBtn').disabled=$('hintBtn').disabled=true;$('endBtn').disabled=true;
-  const j=await api('api/end',{reason});$('summary').textContent='기록됨: '+j.summary;
+  let j;try{j=await api('api/end',{reason})}
+  catch(e){ended=false;endRetryAt=Date.now()+5000;  // 2026-12-01: 종료 기록이 실패하면 되돌려 다시 보낼 수 있게(시간 종료는 5초 뒤 자동 재시도)
+    cm.setOption('readOnly',false);$('runBtn').disabled=false;$('hintBtn').disabled=mode!=='튜터';$('endBtn').disabled=false;
+    $('notice').textContent='⚠ 기록하지 못했어요: '+e.message;return}
+  clearInterval(tick);$('summary').textContent='기록됨: '+j.summary;
   if(curPhase&&curPhase.includes('전이')){await askSurvey(curPhase.startsWith('1차')?'round1':'round2',curTool);  // 각 차가 끝나면 설문 1~3번
     if(curPhase.startsWith('2차'))await askSurvey('final')}  // 모든 문제가 끝나면 4~6번
   if(reason==='진행자 종료')return;
@@ -540,6 +593,9 @@ async function run(){if(busy||$('runBtn').disabled)return;busy=true;$('runBtn').
   finally{busy=false;$('runBtn').textContent='실행';if(!ended)$('runBtn').disabled=false}
   if(solved)finish('해결')}
 $('runBtn').onclick=run;
+// 2026-12-01: 새로고침해도 진행 중인 문제를 이어서 보여 주고, 문제 도중 닫거나 새로고침하려 하면 경고
+window.addEventListener('beforeunload',e=>{if(!ended){e.preventDefault();e.returnValue=''}});
+api('api/state').then(s=>{if(s.active){render(s,s.elapsed);$('notice').textContent='ⓘ 새로고침 전 상태를 이어서 보여 줘요. 받은 힌트는 다시 누르면 이어서 나와요.'}}).catch(()=>{});
 $('hintBtn').onclick=async()=>{if(busy)return;busy=true;$('hintBtn').disabled=true;$('runBtn').disabled=true;
   const wait=document.createElement('div');wait.className='hcard';wait.innerHTML='<div class="loading"><span class="spin"></span>힌트를 준비하고 있어요…</div>';$('hints').prepend(wait);
   try{const j=await api('api/hint',{code:cm.getValue()});wait.remove();const h=j.hint;
