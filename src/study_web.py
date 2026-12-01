@@ -9,6 +9,7 @@ Colab에서:
 화면: 위쪽 바(문제 제목·남은 시간), 접을 수 있는 진행자 칸, 왼쪽 문제(설명·예제 입출력), 오른쪽 코드 편집기·실행·힌트, 아래 채점 결과.
 """
 import io, json, os, re, threading, zipfile
+from datetime import datetime
 
 import study_ui
 
@@ -34,6 +35,20 @@ def next_phase(phase):
 
 
 MAX_TRIES = 5  # 비밀번호를 이만큼 틀리면 잠근다 (터널을 다시 켜면 풀림)
+
+
+# 설문 항목 (docs/user_study/survey.md와 같은 문항, 2026-12-01 웹 화면으로 옮김)
+SURVEY_FIELDS = {
+    "pre": {"C 공부 기간(개월)": "months", "AI 도구 사용 빈도(1~5)": "likert"},
+    "round1": {"이해 쉬움": "likert", "스스로 고친 느낌": "likert", "혼자 고칠 자신감": "likert"},
+    "round2": {"이해 쉬움": "likert", "스스로 고친 느낌": "likert", "혼자 고칠 자신감": "likert"},
+    "final": {"다음에 쓰고 싶은 도구": "choice", "이유": "text", "튜터에서 불편했던 점": "text", "하고 싶은 말": "text"},
+}
+
+
+def round_tool(assign_row, phase):
+    """그 차수에 쓴 도구(튜터 / ChatGPT). 전이 문제는 같은 차수 본 문제의 도구."""
+    return assign_row["1차 도구" if phase.startswith("1차") else "2차 도구"]
 
 
 def create_app(ctrl, assignment, password=None):
@@ -108,7 +123,8 @@ def create_app(ctrl, assignment, password=None):
         p = ctrl.problems[prob]
         limit = study_ui.LIMIT_SEC["전이 문제" if "전이" in j["phase"] else "본 문제"]
         return jsonify(code=code, title=p["title"], task=p["task"], mode=mode, limit=limit, problem=prob,
-                       next_phase=next_phase(j["phase"]), examples=[{"input": i, "output": o} for i, o in p["tests"]])
+                       next_phase=next_phase(j["phase"]), examples=[{"input": i, "output": o} for i, o in p["tests"]],
+                       tool=round_tool(assignment[j["participant"]], j["phase"]))
 
     @app.post("/api/run")
     def run():
@@ -139,6 +155,33 @@ def create_app(ctrl, assignment, password=None):
                 ctrl.end(reason=j.get("reason", "진행자 종료"))
             ctrl._ended = True
         return jsonify(summary=ctrl.summary_line())
+
+    @app.post("/api/survey")
+    def survey():
+        """설문(2026-12-01 김형근 요청: 웹 화면에서 설문). 참가자 기록 파일에 event=survey 한 줄로 남긴다.
+        kind: pre(사전 질문, 1차 시작 전) / round1·round2(각 차 전이 문제 뒤 1~3번) / final(4~6번)"""
+        j = request.get_json(silent=True) or {}
+        who, kind, ans = j.get("participant"), j.get("kind"), j.get("answers") or {}
+        if who not in assignment or kind not in SURVEY_FIELDS:
+            return jsonify(error="참가자나 설문 종류가 올바르지 않습니다."), 400
+        clean = {}
+        for k, typ in SURVEY_FIELDS[kind].items():
+            v = ans.get(k)
+            if typ == "likert" and v not in (1, 2, 3, 4, 5):
+                return jsonify(error=f"'{k}' 항목을 골라 주세요."), 400
+            if typ == "months" and not (isinstance(v, (int, float)) and 0 <= v <= 240):
+                return jsonify(error="C 공부 기간을 개월 수로 적어 주세요."), 400
+            if typ == "choice" and v not in ("튜터", "ChatGPT", "상관없음"):
+                return jsonify(error="다음에 쓸 도구를 골라 주세요."), 400
+            clean[k] = str(v or "")[:500] if typ == "text" else v
+        phase = {"round1": "1차 전이 문제", "round2": "2차 전이 문제"}.get(kind)
+        rec = {"participant": who, "event": "survey", "kind": kind, "tool": round_tool(assignment[who], phase) if phase else None,
+               "time": datetime.now().isoformat(timespec="seconds"), "answers": clean}
+        with LOCK:
+            os.makedirs(ctrl.log_dir, exist_ok=True)
+            with open(os.path.join(ctrl.log_dir, f"{who}.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        return jsonify(ok=True)
 
     @app.post("/api/repair")
     def repair():
@@ -356,6 +399,19 @@ td pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;white-spac
 #done h2{margin:0 0 8px;font-size:22px}#done h2.ok{color:var(--ok)}#done h2.time{color:var(--bad)}
 #done p{color:var(--muted);margin:0 0 20px;line-height:1.6}
 #done .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#survey{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:60}
+#survey.hidden{display:none}
+#survey .box{background:#fff;border-radius:12px;padding:24px 28px;max-width:580px;width:calc(100% - 32px);max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#survey h2{margin:0 0 6px;font-size:20px}#survey .sub{color:var(--muted);margin:0 0 16px;font-size:14px;line-height:1.6}
+#survey .q{margin:0 0 16px}#survey .q>div:first-child{font-weight:500;margin-bottom:8px}
+#survey .opts{display:flex;gap:6px;flex-wrap:wrap}
+#survey .opts label{border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13.5px;display:flex;gap:6px;align-items:center}
+#survey .opts label:has(input:checked){border-color:var(--blue);background:#e8f2fa}
+#survey input[type=number],#survey textarea{font:inherit;border:1px solid #d1d5db;border-radius:6px;padding:6px 10px}
+#survey textarea{width:100%;min-height:54px;resize:vertical}
+#survey .err{color:var(--bad);font-size:14px;min-height:20px;margin:4px 0 10px}
+#survey .row{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+#survey .skip{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;margin-right:auto}
 @media (max-width:900px){main{grid-template-columns:1fr}.problem{max-height:none}}
 </style>
 </head>
@@ -376,6 +432,8 @@ td pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;white-spac
   <a href="api/logs.zip"><button>기록 내려받기</button></a>
   <span class="summary" id="summary"></span>
 </div>
+<div id="survey" class="hidden"><div class="box"><h2 id="svTitle"></h2><p class="sub" id="svSub"></p><div id="svForm"></div>
+  <div class="err" id="svErr"></div><div class="row"><button class="skip" id="svSkip">건너뛰기 (진행자용)</button><button class="btn run" id="svOk">제출</button></div></div></div>
 <div id="done" class="hidden"><div class="box"><h2 id="doneTitle"></h2><p id="doneMsg"></p><div class="row" id="doneBtns"></div></div></div>
 <main>
   <section class="panel problem" id="problem"><div class="wait">진행자가 시작하면 문제가 나타납니다.</div></section>
@@ -404,7 +462,33 @@ const api=(u,b)=>fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type'
 const cm=window.CodeMirror?CodeMirror.fromTextArea($('code'),{mode:'text/x-csrc',lineNumbers:true,indentUnit:4,tabSize:4,matchBrackets:true,readOnly:'nocursor',
   extraKeys:{'Ctrl-Enter':()=>run(),'Cmd-Enter':()=>run(),Tab:c=>c.replaceSelection('    ')}}):plainEditor($('code'));
 P.forEach(p=>$('who').add(new Option(p,p)));PH.forEach(p=>$('phase').add(new Option(p,p)));
-let mode=null,limit=0,t0=0,tick=null,busy=false,ended=true,nextPhase=null;
+let mode=null,limit=0,t0=0,tick=null,busy=false,ended=true,nextPhase=null,curPhase=null,curTool=null;
+// ---- 설문 (2026-12-01): 1차 시작 전 사전 질문, 각 차 전이 문제 뒤 1~3번, 마지막에 4~6번. 답은 참가자 기록 파일에 남는다
+const AGREE=['전혀 아니다','아니다','보통이다','그렇다','매우 그렇다'],FREQ=['전혀 안 씀','가끔','보통','자주','거의 매번'];
+const radios=(n,labels)=>'<div class="opts">'+labels.map((l,i)=>`<label><input type="radio" name="${n}" value="${i+1}">${i+1} ${l}</label>`).join('')+'</div>';
+const SV={
+  pre:{title:'시작하기 전에',sub:'두 가지만 답해 주세요. 이름은 적지 않아요.',
+    html:()=>`<div class="q"><div>C를 공부한 기간</div>약 <input type="number" id="sv_m" min="0" max="240" style="width:80px"> 개월</div>
+      <div class="q"><div>평소 ChatGPT 같은 AI 도구로 코딩 도움을 받는 빈도</div>${radios('sv_f',FREQ)}</div>`,
+    get:()=>({'C 공부 기간(개월)':$('sv_m').value===''?null:Number($('sv_m').value),'AI 도구 사용 빈도(1~5)':Number((document.querySelector('[name=sv_f]:checked')||{}).value)||null})},
+  round:{title:'방금 쓴 도구에 대해',sub:'',
+    html:()=>['도구의 도움(힌트나 답변)이 이해하기 쉬웠다','버그를 내가 스스로 찾아 고쳤다고 느낀다','비슷한 오류가 다시 나오면 혼자 고칠 수 있을 것 같다']
+      .map((q,i)=>`<div class="q"><div>${i+1}. ${q}</div>${radios('sv_r'+i,AGREE)}</div>`).join(''),
+    get:()=>Object.fromEntries(['이해 쉬움','스스로 고친 느낌','혼자 고칠 자신감'].map((k,i)=>[k,Number((document.querySelector(`[name=sv_r${i}]:checked`)||{}).value)||null]))},
+  final:{title:'마지막 질문',sub:'모든 문제가 끝났어요. 수고했어요!',
+    html:()=>`<div class="q"><div>4. 다음 과제에서 하나만 쓸 수 있다면 어느 쪽을 쓰겠어요?</div><div class="opts">${['튜터','ChatGPT','상관없음'].map(v=>`<label><input type="radio" name="sv_p" value="${v}">${v}</label>`).join('')}</div>
+      <textarea id="sv_why" placeholder="이유를 한 줄로 적어 주세요"></textarea></div>
+      <div class="q"><div>5. 튜터의 힌트에서 불편했거나 헷갈렸던 점이 있었나요?</div><textarea id="sv_bad"></textarea></div>
+      <div class="q"><div>6. 그 밖에 하고 싶은 말이 있으면 적어 주세요.</div><textarea id="sv_etc"></textarea></div>`,
+    get:()=>({'다음에 쓰고 싶은 도구':(document.querySelector('[name=sv_p]:checked')||{}).value||null,'이유':$('sv_why').value,'튜터에서 불편했던 점':$('sv_bad').value,'하고 싶은 말':$('sv_etc').value})}};
+function askSurvey(kind,tool){const d=SV[kind.startsWith('round')?'round':kind];
+  $('svTitle').textContent=d.title;
+  $('svSub').textContent=kind.startsWith('round')?`방금 본 문제에서 쓴 도구(${tool==='튜터'?'튜터 — 힌트 버튼':'ChatGPT'})를 떠올리며 답해 주세요. 1 전혀 아니다 ~ 5 매우 그렇다`:d.sub;
+  $('svForm').innerHTML=d.html();$('svErr').textContent='';$('survey').classList.remove('hidden');
+  return new Promise(res=>{
+    $('svOk').onclick=async()=>{try{await api('api/survey',{participant:$('who').value,kind,answers:d.get()});$('survey').classList.add('hidden');res(true)}
+      catch(e){$('svErr').textContent=e.message}};
+    $('svSkip').onclick=()=>{if(confirm('설문을 건너뛸까요? (진행자만 누르세요)')){$('survey').classList.add('hidden');res(false)}}})}
 async function showPlan(){const j=await api(`api/plan?participant=${encodeURIComponent($('who').value)}&phase=${encodeURIComponent($('phase').value)}`);
   $('plan').textContent=`문제 ${j.problem} (${j.title}) · ${j.mode} 모드`;$('repair').checked=j.repair}
 $('who').onchange=$('phase').onchange=showPlan;showPlan();
@@ -413,10 +497,10 @@ $('facToggle').onclick=()=>$('fac').classList.toggle('hidden');
 function timer(){const left=limit-(Date.now()-t0)/1000,a=Math.abs(left),m=Math.floor(a/60),s=Math.floor(a%60);
   $('timer').textContent=(left<0?'+':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('timer').classList.toggle('over',left<0);
   if(left<0&&!ended&&!busy)finish('시간 종료')}  // 제한 시간이 끝나면 그 문제를 닫고 기록한다
-$('startBtn').onclick=()=>begin($('phase').value);
+$('startBtn').onclick=async()=>{if($('phase').value==='1차 본 문제'){$('fac').classList.add('hidden');await askSurvey('pre')}begin($('phase').value)};
 async function begin(phase){$('phase').value=phase;showPlan();$('done').classList.add('hidden');
   const j=await api('api/start',{participant:$('who').value,phase});
-  mode=j.mode;limit=j.limit;nextPhase=j.next_phase;ended=false;t0=Date.now();clearInterval(tick);tick=setInterval(timer,500);timer();
+  mode=j.mode;limit=j.limit;nextPhase=j.next_phase;curPhase=phase;curTool=j.tool;ended=false;t0=Date.now();clearInterval(tick);tick=setInterval(timer,500);timer();
   $('crumb').textContent=`${$('phase').value}`;
   // 컴파일만 모드: 전이 문제는 도구 없이, 본 문제는 ChatGPT 조건(옆 탭에서 ChatGPT 사용, 이 화면은 실행만)
   const transfer=phase.includes('전이'), how=mode==='튜터'?'튜터 사용':transfer?'도구 없이':'ChatGPT 사용';
@@ -433,6 +517,8 @@ $('endBtn').onclick=()=>finish('진행자 종료');
 async function finish(reason){if(ended)return;ended=true;clearInterval(tick);
   cm.setOption('readOnly','nocursor');$('runBtn').disabled=$('hintBtn').disabled=true;$('endBtn').disabled=true;
   const j=await api('api/end',{reason});$('summary').textContent='기록됨: '+j.summary;
+  if(curPhase&&curPhase.includes('전이')){await askSurvey(curPhase.startsWith('1차')?'round1':'round2',curTool);  // 각 차가 끝나면 설문 1~3번
+    if(curPhase.startsWith('2차'))await askSurvey('final')}  // 모든 문제가 끝나면 4~6번
   if(reason==='진행자 종료')return;
   const ok=reason==='해결';$('doneTitle').className=ok?'ok':'time';
   $('doneTitle').textContent=ok?'맞았습니다!!':'시간이 끝났습니다';

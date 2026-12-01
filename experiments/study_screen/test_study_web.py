@@ -54,6 +54,16 @@ ev = [json.loads(l)["event"] for l in open(os.path.join(d, "P01.jsonl"), encodin
 recs = [json.loads(l) for l in open(os.path.join(d, "P01.jsonl"), encoding="utf-8")]
 assert ev.count("start") == 3 and ev.count("hint") == 5 and ev.count("end") == 3, ev
 assert [r["reason"] for r in recs if r["event"] == "end"] == ["해결", "다음 문제로", "시간 종료"], recs
+# 설문(2026-12-01): 올바른 답은 기록 파일에 event=survey로, 빠진 항목·없는 참가자는 400
+assert cl.post("/api/survey", json={"participant": "P01", "kind": "pre", "answers": {"C 공부 기간(개월)": 9, "AI 도구 사용 빈도(1~5)": 3}}).status_code == 200
+assert cl.post("/api/survey", json={"participant": "P01", "kind": "round1", "answers": {"이해 쉬움": 4, "스스로 고친 느낌": 5}}).status_code == 400
+assert cl.post("/api/survey", json={"participant": "P01", "kind": "round1", "answers": {"이해 쉬움": 4, "스스로 고친 느낌": 5, "혼자 고칠 자신감": 3}}).status_code == 200
+assert cl.post("/api/survey", json={"participant": "P01", "kind": "final", "answers": {"다음에 쓰고 싶은 도구": "튜터", "이유": "힌트가 단계별이라"}}).status_code == 200
+assert cl.post("/api/survey", json={"participant": "P99", "kind": "pre", "answers": {}}).status_code == 400
+sv = [json.loads(l) for l in open(os.path.join(d, "P01.jsonl"), encoding="utf-8") if '"survey"' in l]
+assert [(r["kind"], r["tool"]) for r in sv] == [("pre", None), ("round1", "튜터"), ("final", None)], sv
+assert cl.post("/api/start", json={"participant": "P02", "phase": "1차 전이 문제"}).json["tool"] == "ChatGPT"
+cl.post("/api/end", json={"reason": "시간 종료"})
 # 비밀번호: 로그인 전에는 화면 대신 로그인 창, API는 401. 맞히면 쿠키로 통과. 5번 틀리면 맞는 비밀번호도 거절
 kc = study_web.create_app(c, assign, password="correct-horse").test_client()
 assert "비밀번호" in kc.get("/").get_data(as_text=True) and "C 연습" in kc.get("/").get_data(as_text=True)
