@@ -1,15 +1,17 @@
 """블라인드 v2 사람 채점의 조건별 짝 비교 (2026-12-01).
 사람마다 같은 사례 20개에서 D3(우리 최종) vs A, G0, GB를 McNemar 정확 검정으로 비교한다.
-김형근 = AI 없이 직접 채점(사람 기준선), 이완석 = Claude 채점 + 본인 검토(2026-11-23 결정).
+김형근 = AI 없이 직접 채점, 이완석_직접 = AI 없이 직접 채점(2026-12-01, 9a3b464),
+이완석_Claude검토 = Claude 채점 + 본인 검토(2026-11-23, c8329e7, 비교용으로만).
 출력: results/eval/blind_v2_human.md"""
 import csv, json
 from math import comb
 
 key = {k["번호"]: k for k in json.load(open("results/eval/blind_v2_key.json", encoding="utf-8"))}
 H = {}
-for who in ("김형근", "이완석"):
+FILES = {"김형근": "김형근", "이완석_직접": "이완석_직접", "이완석_Claude검토": "이완석"}
+for who, f in FILES.items():
     H[who] = {}
-    for r in csv.DictReader(open(f"results/eval/blind_v2_sheet_{who}.csv", encoding="utf-8-sig")):
+    for r in csv.DictReader(open(f"results/eval/blind_v2_sheet_{f}.csv", encoding="utf-8-sig")):
         k = key[int(r["번호"])]
         H[who][(k["조건"], k["사례"])] = {c: int(r[f"{c}(0~2)"]) for c in ("정확성", "유용성", "비유출")}
 TESTS = (("유출(비유출 0)", lambda v: v["비유출"] == 0), ("정확성 2", lambda v: v["정확성"] == 2),
@@ -23,7 +25,7 @@ def mc(h, a, b, f):
 
 
 L = ["# 블라인드 v2 사람 채점: 조건별 결과와 짝 비교", "",
-     "김형근 = AI 없이 직접 채점(사람 기준선). 이완석 = Claude 채점 + 본인 검토(판단 갈린 14행 직접 결정). 사례 20개 x 4조건.", ""]
+     "김형근·이완석_직접 = 각자 AI 없이 직접 채점. 이완석_Claude검토 = Claude 채점 + 본인 검토(비교용). 사례 20개 x 4조건.", ""]
 for who, h in H.items():
     L += [f"## {who}", "", "| 조건 | 정확성 | 유용성 | 비유출 | 유출 | 세 칸 모두 2 |", "|---|---|---|---|---|---|"]
     for c in ("A", "D3", "G0", "GB"):

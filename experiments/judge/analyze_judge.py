@@ -72,8 +72,8 @@ def wkappa(a, b, k=3):
 
 key = {k["번호"]: k for k in json.load(open("results/eval/blind_v2_key.json", encoding="utf-8"))}
 H = {}
-for who in ("김형근", "이완석"):
-    p = f"results/eval/blind_v2_sheet_{who}.csv"
+for who, f in (("김형근", "김형근"), ("이완석_직접", "이완석_직접"), ("이완석_Claude검토", "이완석")):  # 2026-12-01 이완석 직접 채점 추가
+    p = f"results/eval/blind_v2_sheet_{f}.csv"
     if os.path.exists(p):
         H[who] = {}
         for r in csv.DictReader(open(p, encoding="utf-8-sig")):
