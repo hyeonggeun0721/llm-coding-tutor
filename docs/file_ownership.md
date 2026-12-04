@@ -8,7 +8,7 @@
 | 담당 | 역할 | 파일·폴더 |
 |---|---|---|
 | 김형근 | 진단·검색 | `experiments/tegcer/`, `results/tegcer/`, `experiments/datasets/`, `results/datasets/`, `experiments/logic/`, `results/logic/`, `experiments/eval/`, `results/eval/`, `experiments/user_study/`(실험 재료), `experiments/fewshot/`, `results/fewshot/`(개선 2번 사례별 퓨샷), 분류기·검색 코드 (위치 정해지면 추가) |
-| 이완석 | 힌트 생성·검사 | `experiments/test_cases/`, `results/test_cases/`, `experiments/hint_checker/`, `results/hint_checker/`, `src/hint_checker.py`, `src/fewshot.py`, `experiments/checker_compare/`, `results/checker_compare/`, `docs/leak_criteria_draft.md`, `src/study_ui.py`, `experiments/study_screen/`, `docs/logs/*_study_screen.md`, `src/default_hints.py`, `experiments/default_hints/`, `results/default_hints/`, `docs/logs/*_default_hints.md`, `docs/logs/*_checker_v5.md`, `docs/logs/*_test_cases.md`, `docs/logs/*_checker_fewshot.md` |
+| 이완석 | 힌트 생성·검사 | `experiments/test_cases/`, `results/test_cases/`, `experiments/hint_checker/`, `results/hint_checker/`, `src/hint_checker.py`, `src/fewshot.py`, `experiments/checker_compare/`, `results/checker_compare/`, `docs/leak_criteria_draft.md`, `src/study_ui.py`, `experiments/study_screen/`, `docs/logs/*_study_screen.md`, `src/default_hints.py`, `experiments/default_hints/`, `results/default_hints/`, `docs/logs/*_default_hints.md`, `docs/logs/*_checker_v5.md`, `docs/logs/*_test_cases.md`, `docs/logs/*_checker_fewshot.md` |, `experiments/user_study_analysis/`, `results/user_study/`(후배 실험 웹 기록 분석)
 | 공용 | — | `PROGRESS.md`, `docs/design.md`, `docs/file_ownership.md`, `README.md`, `docs/user_study/`, `src/tutor.py`, `demo/` (전체 연결: 진단·검색 부분은 김형근, 힌트 프롬프트·검사 부분은 이완석이 고친다) |
 
 ## 진행 중인 작업
