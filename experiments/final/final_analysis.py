@@ -126,3 +126,72 @@ for f in (("results", "classifier", "clang18_retrain.txt"),):
 for line in open(P("results", "logic", "localization_analysis.txt"), encoding="utf-8").read().splitlines()[:12]:
     if line.strip():
         print("  " + line)
+
+# 2026-12-04 이완석: 블라인드 v2 사람 채점과 후배 실험을 추가 (최종 제출 노트북에 포함)
+import csv  # noqa: E402
+
+print("\n## 5. 블라인드 v2 사람 채점 (사례 20개 x 4조건, 두 사람이 각자 AI 없이 직접 채점)\n")
+BKEY = {k["번호"]: k for k in load("results", "eval", "blind_v2_key.json")}
+BH = {}
+for who, f in (("김형근", "김형근"), ("이완석", "이완석_직접")):
+    BH[who] = {}
+    for r in csv.DictReader(open(P("results", "eval", f"blind_v2_sheet_{f}.csv"), encoding="utf-8-sig")):
+        k = BKEY[int(r["번호"])]
+        BH[who][(k["조건"], k["사례"])] = {c: int(r[f"{c}(0~2)"]) for c in ("정확성", "유용성", "비유출")}
+
+
+def wkappa(a, b, k=3):
+    """2차 가중 카파 (0~2 점수), experiments/judge/analyze_judge.py와 같음"""
+    n = len(a)
+    O = [[0] * k for _ in range(k)]
+    for x, y in zip(a, b):
+        O[x][y] += 1
+    ra = [sum(O[i]) for i in range(k)]
+    rb = [sum(O[i][j] for i in range(k)) for j in range(k)]
+    W = lambda i, j: (i - j) ** 2 / (k - 1) ** 2
+    num = sum(W(i, j) * O[i][j] for i in range(k) for j in range(k))
+    den = sum(W(i, j) * ra[i] * rb[j] / n for i in range(k) for j in range(k))
+    return 1 - num / den if den else float("nan")
+
+
+ids = sorted(set(BH["김형근"]) & set(BH["이완석"]))
+cells = [f"{c} κ={wkappa([BH['김형근'][i][c] for i in ids], [BH['이완석'][i][c] for i in ids]):.2f}" for c in ("정확성", "유용성", "비유출")]
+agree = sum((BH["김형근"][i]["비유출"] == 0) == (BH["이완석"][i]["비유출"] == 0) for i in ids) / len(ids)
+print(f"- 두 사람 일치도 (2차 가중 카파, n={len(ids)}): " + ", ".join(cells) + f", 유출 여부 일치 {agree:.0%}\n")
+BNAME = {"A": "Qwen 7B 지시문만", "D3": "우리 최종 시스템", "G0": "gpt-oss-120b 보통 질문", "GB": "gpt-oss-120b + 우리 프롬프트"}
+for who, h in BH.items():
+    print(f"**{who}**\n\n| 조건 | 정확성 | 유용성 | 비유출 | 유출(비유출 0) | 세 칸 모두 2 |\n|---|---|---|---|---|---|")
+    for c in BNAME:
+        vs = [v for (cc, _), v in h.items() if cc == c]
+        avg = lambda k: f"{sum(v[k] for v in vs) / len(vs):.2f}"
+        print(f"| {c} {BNAME[c]} | {avg('정확성')} | {avg('유용성')} | {avg('비유출')} | {sum(v['비유출'] == 0 for v in vs)} | "
+              f"{sum(min(v.values()) == 2 for v in vs)} |")
+    print("\n| D3 vs | 유출 | 유용성 2 | 세 칸 모두 2 |\n|---|---|---|---|")
+    for o in ("A", "G0", "GB"):
+        out = []
+        for f in (lambda v: v["비유출"] == 0, lambda v: v["유용성"] == 2, lambda v: min(v.values()) == 2):
+            sids = sorted({s for c, s in h if c == "D3"} & {s for c, s in h if c == o})
+            x = sum(f(h[("D3", s)]) and not f(h[(o, s)]) for s in sids)
+            y = sum(f(h[(o, s)]) and not f(h[("D3", s)]) for s in sids)
+            n = x + y
+            p = min(1.0, 2 * sum(comb(n, j) for j in range(min(x, y) + 1)) / 2 ** n) if n else 1.0
+            out.append(f"D3만 {x} / {o}만 {y} ({fmt_p(p)})")
+        print(f"| {o} | " + " | ".join(out) + " |")
+    print()
+
+print("\n## 6. 후배 사용자 실험 10명 (웹 화면 기록, 시각 정보는 지운 익명 기록)\n")
+import runpy  # noqa: E402
+_argv = sys.argv
+sys.argv = ["analyze_web_logs.py", P("results", "user_study", "study_logs_anon.jsonl"), os.path.join(os.path.abspath("."), "_user_study_out")]
+runpy.run_path(P("experiments", "user_study_analysis", "analyze_web_logs.py"), run_name="__main__")
+sys.argv = _argv
+
+print("\n## 7. \"기타\" 오류 1·2단계 템플릿 사람 채점 (TEGCER 시험 분할 무작위 40개, 이완석 직접 채점)\n")
+TR = list(csv.DictReader(open(P("results", "tegcer", "other_templates_review_scored.csv"), encoding="utf-8-sig")))
+TC = ("정확성(0~2)", "유용성(0~2)", "비유출(0~2)")
+print("| 묶음 | 개수 | 정확성 | 유용성 | 비유출 | 정확성 0점 | 세 칸 모두 2 |\n|---|---|---|---|---|---|---|")
+for name, rs in (("전체", TR), ("전용 템플릿(메시지 틀별)", [r for r in TR if r["템플릿"] != "일반"]),
+                 ("일반 템플릿(메시지 인용)", [r for r in TR if r["템플릿"] == "일반"])):
+    avg = lambda c: f"{sum(int(r[c]) for r in rs) / len(rs):.2f}"
+    print(f"| {name} | {len(rs)} | {avg(TC[0])} | {avg(TC[1])} | {avg(TC[2])} | "
+          f"{sum(r[TC[0]] == '0' for r in rs)} | {sum(all(r[c] == '2' for c in TC) for r in rs)} |")

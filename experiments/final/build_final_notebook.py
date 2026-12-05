@@ -12,6 +12,11 @@ FILES = [
     "results/distill/d5r_rows.json", "results/distill/d6_rows.json",
     "results/judge/judge_scores.json", "results/judge/judge_scores_d5.json", "results/judge/judge_scores_d6_d5r.json",
     "results/classifier/clang18_retrain.txt", "results/logic/localization_analysis.txt",
+    # 2026-12-04 이완석: 블라인드 v2 사람 채점, 후배 실험(익명 기록)
+    "results/eval/blind_v2_key.json", "results/eval/blind_v2_sheet_김형근.csv", "results/eval/blind_v2_sheet_이완석_직접.csv",
+    "results/user_study/study_logs_anon.jsonl", "experiments/user_study/assignment.csv",
+    "experiments/user_study_analysis/analyze_web_logs.py",
+    "results/tegcer/other_templates_review_scored.csv",
 ]
 FILES = [f for f in FILES if os.path.exists(f)]  # 증류 판정 저장본은 생긴 뒤에만 들어간다
 
@@ -37,7 +42,8 @@ cells = [
        "| 힌트 채점(검사기 v3, 최종 v5), 줄 번호, 코드 단어, McNemar 검정 | **다시 계산** | — |\n"
        "| 시험 사례 50개 힌트(Qwen2.5-Coder 7B, 탐욕 생성·후보는 seed 고정) | 저장본 불러옴 | `experiments/eval/hint_ablation_*.ipynb`, `experiments/distill/distill_train_eval_run1.ipynb` (T4 GPU) |\n"
        "| 대형 모델 힌트, LLM 판정기 점수, 증류 선생 힌트 (Groq gpt-oss-120b) | 저장본 불러옴 | `experiments/eval/groq_compare.ipynb`, `experiments/judge/*.ipynb`, `experiments/distill/teacher_*.ipynb` |\n"
-       "| 분류기·검색(UniXcoder 학습), 논리 오류 위치 찾기 | 저장된 출력 불러옴 | `experiments/classifier/unixcoder_k56_clang18_run.ipynb`, `experiments/logic/logic_localization.ipynb` |\n\n"
+       "| 분류기·검색(UniXcoder 학습), 논리 오류 위치 찾기 | 저장된 출력 불러옴 | `experiments/classifier/unixcoder_k56_clang18_run.ipynb`, `experiments/logic/logic_localization.ipynb` |\n"
+       "| 블라인드 v2 사람 채점(두 사람 직접 채점) 일치도·조건 비교, 후배 실험 10명 검정, 기타 오류 템플릿 40개 사람 채점 | **다시 계산** (채점지·익명 기록에서) | `results/eval/blind_v2_sheet_*.csv`, `experiments/study_screen/study_screen.ipynb` 웹 기록 |\n\n"
        "외부 API 결과는 그날 서버·한도에 따라 다시 만들면 달라질 수 있어 실행 당시 저장본을 쓴다. "
        f"넣은 파일 {len(FILES)}개 (zip SHA-256 `{digest}`):\n{listing}\n"),
     code("# 저장된 결과와 채점 코드를 푼다 (내용은 저장소의 같은 경로 파일과 같다)\n"
