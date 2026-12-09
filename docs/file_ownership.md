@@ -46,3 +46,4 @@
 - 2026-12-01 김형근(Claude): `study_web.py`에 웹 설문(사전·각 차·마지막) 추가. 같은 날 이완석 점검 결과 반영(김형근 결정 "Claude가 study_web.py") — 연결 끊김 알림, 종료 기록 실패 시 되돌려 다시 보내기, 시작 실패 표시, 새로고침 경고·진행 중 상태 이어 보기(`/api/state`), 시작 전·종료 뒤 실행·힌트 거절(409), 잘못된 참가자·단계 400, 시작 전 종료는 기록 안 함. `test_study_web.py`에 해당 시험 추가. 이완석은 `study_ui.py`(종료 뒤 기록 막기, 시작 전 end 무시)를 고친다.
 - 2026-12-04 이완석(Claude): 남은 작업 전체를 이완석이 맡음(이완석 결정). `experiments/final/final_analysis.py`·`build_final_notebook.py`(김형근 작성)에 블라인드 v2 사람 채점(5절)·후배 실험(6절) 추가, `results/user_study/study_logs_anon.jsonl`(시각 지운 익명 기록) 추가.
 - 2026-12-07 김형근(Claude): `experiments/final/build_final_notebook.py`에 최종 공지 요구(설치, 실행 환경, 실행 순서, 원본 노트북 지도)와 T4 튜터 시연 절 추가 → 제출용 실행본 `experiments/final/final_results_run3.ipynb`. `final_analysis.py`는 그대로.
+- 2026-12-09 김형근(Claude): 빌더가 zip을 넣지 않고 공개 저장소 고정 커밋을 받도록 바꾸고 파일 확인을 SHA-256 목록 해시로 변경 → `final_results_run3.ipynb` T4 재실행본으로 교체.

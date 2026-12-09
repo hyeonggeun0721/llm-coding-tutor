@@ -2,7 +2,7 @@
 저장된 결과 파일과 채점 코드를 노트북 안에 zip으로 넣는다. Colab 기본 런타임(CPU)에서 '모두 실행'하면
 GPU·API·인터넷(저장소 접근) 없이 final_analysis.py가 보고서 표를 다시 계산한다.
 사용법: python3 experiments/final/build_final_notebook.py experiments/final/final_results.ipynb"""
-import base64, hashlib, io, json, os, sys, zipfile
+import hashlib, json, os, sys
 
 FILES = [
     "src/hint_checker.py", "experiments/hint_quality/checker_v3.py", "experiments/final/final_analysis.py",
@@ -22,17 +22,15 @@ FILES = [
 ]
 FILES = [f for f in FILES if os.path.exists(f)]  # 증류 판정 저장본은 생긴 뒤에만 들어간다
 
-buf = io.BytesIO()
-with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-    for f in sorted(FILES):
-        info = zipfile.ZipInfo(f, date_time=(2026, 1, 1, 0, 0, 0))  # 날짜를 고정해 같은 파일이면 같은 zip
-        info.compress_type = zipfile.ZIP_DEFLATED
-        z.writestr(info, open(f, "rb").read())
-raw = buf.getvalue()
-blob, digest = base64.b64encode(raw).decode(), hashlib.sha256(raw).hexdigest()
+# 파일 목록의 SHA-256: 파일마다 "내용 SHA-256  경로" 한 줄씩(sha256sum 형식) 이어 붙인 글의 SHA-256.
+# zip 해시는 압축 라이브러리(zlib, zlib-ng)에 따라 바이트가 달라져 쓰지 않는다 (2026-12-09 Colab에서 확인).
+manifest = "".join(f"{hashlib.sha256(open(f, 'rb').read()).hexdigest()}  {f}\n" for f in sorted(FILES))
+digest = hashlib.sha256(manifest.encode()).hexdigest()
+REPO = "hyeonggeun0721/llm-coding-tutor"
+COMMIT = os.environ.get("DATA_COMMIT") or os.popen("git rev-parse HEAD").read().strip()  # 데이터 파일이 들어 있는 커밋
 
 src = lambda s: s.splitlines(keepends=True)
-md = lambda s: {"cell_type": "markdown", "metadata": {}, "source": src(s)}
+md = lambda s: {"cell_type": "markdown", "metadata": {}, "source": src(s.replace("~", "\\~"))}  # Colab은 ~ 두 개 사이를 취소선으로 그린다
 code = lambda s: {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": src(s)}
 listing = "\n".join(f"- `{f}`" for f in sorted(FILES))
 DEMO_IDS = ["S01", "S06", "S07", "S33"]  # 시험 사례 종류(컴파일·링크·경고·논리)마다 번호가 가장 앞선 사례
@@ -45,7 +43,7 @@ cells = [
        "| 절 | 내용 | GPU |\n|---|---|---|\n"
        "| 1 | 설치: clang(학생 코드 컴파일·실행), 4비트 모델 라이브러리, 공유 폴더 내려받기 도구 | — |\n"
        "| 2 | 실행 환경 출력 (파이썬, OS, CPU·RAM, GPU, 라이브러리 버전) | — |\n"
-       "| 3 | 데이터 불러오기: 저장된 결과·채점 코드·튜터 코드를 노트북 안 zip에서 푼다 (저장소 접근 불필요) | — |\n"
+       "| 3 | 데이터 불러오기: 공개 저장소의 고정 커밋에서 저장된 결과·채점 코드·튜터 코드를 받는다 | — |\n"
        "| 4 | 보고서 표와 검정 다시 계산 | 필요 없음 |\n"
        "| 5 | 최종 튜터 시연: 시험 사례 4개로 1~3단계 힌트를 실제로 만들고 저장본과 비교 | T4 |\n\n"
        "## 무엇을 다시 계산하고 무엇을 불러오는가\n"
@@ -89,17 +87,19 @@ cells = [
          "    try: print(f'  {p} {im.version(p)}')\n"
          "    except im.PackageNotFoundError: print(f'  {p} 없음')\n"),
     md("## 3. 데이터 불러오기\n"
-       "저장된 결과, 채점 코드, 튜터 코드를 zip으로 노트북 안에 넣어 두었다 (내용은 저장소의 같은 경로 파일과 같다). "
-       f"넣은 파일 {len(FILES)}개 (zip SHA-256 `{digest}`):\n{listing}\n\n"
+       f"공개 저장소 `github.com/{REPO}`의 고정 커밋 `{COMMIT[:7]}`에서 저장된 결과, 채점 코드, 튜터 코드를 받는다. "
+       f"쓰는 파일 {len(FILES)}개의 목록 해시(파일마다 `내용 SHA-256  경로` 한 줄, `sha256sum` 형식)의 SHA-256이 `{digest}`와 같은지 확인한다 (같으면 이 노트북을 만들 때와 같은 파일이다):\n{listing}\n\n"
        "5절은 여기에 더해 공개 데이터 TEGCER(GitHub `umairzahmed/tegcer`, 검색 사례 원문)와 학습해 둔 UniXcoder 분류기(링크 공유 Google Drive 폴더), "
        "Qwen2.5-Coder-7B-Instruct(Hugging Face)를 내려받는다.\n"),
-    code("import base64, hashlib, io, zipfile\n"
-         f"RAW = base64.b64decode('{blob}')\n"
-         "print('SHA-256', hashlib.sha256(RAW).hexdigest())\n"
-         "os.makedirs('project', exist_ok=True)\n"
-         "zipfile.ZipFile(io.BytesIO(RAW)).extractall('project')\n"
-         "sys.path[:0] = ['project/src', 'project/experiments/hint_quality', 'project/experiments/tegcer']\n"
-         "print(sorted(zipfile.ZipFile(io.BytesIO(RAW)).namelist()))\n"),
+    code("import hashlib\n"
+         f"REPO, COMMIT = 'https://github.com/{REPO}.git', '{COMMIT}'\n"
+         "print(sh(f'rm -rf project && git clone -q {REPO} project && git -C project checkout -q {COMMIT} && git -C project log -1 --format=%h_%ad --date=short'))\n"
+         f"FILES = {sorted(FILES)!r}\n"
+         "manifest = ''.join(f\"{hashlib.sha256(open('project/' + f, 'rb').read()).hexdigest()}  {f}\\n\" for f in FILES)\n"
+         "digest = hashlib.sha256(manifest.encode()).hexdigest()\n"
+         "print('파일', len(FILES), '개 | 목록 SHA-256', digest)\n"
+         f"print('만들 때와 같은 파일:', digest == '{digest}')\n"
+         "sys.path[:0] = ['project/src', 'project/experiments/hint_quality', 'project/experiments/tegcer']\n"),
     md("## 4. 보고서 표와 검정 다시 계산 (GPU 필요 없음)\n"),
     code("import runpy\n"
          "sys.argv = ['final_analysis.py', 'project']\n"
@@ -155,4 +155,4 @@ cells = [
 nb = {"cells": cells, "metadata": {"colab": {"provenance": []}, "kernelspec": {"display_name": "Python 3", "name": "python3"},
                                    "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 0}
 json.dump(nb, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print(f"파일 {len(FILES)}개, zip {len(raw) // 1024}KB, SHA-256 {digest} → {sys.argv[1]}")
+print(f"파일 {len(FILES)}개, 목록 SHA-256 {digest} → {sys.argv[1]}")
